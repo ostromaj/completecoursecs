@@ -1,0 +1,147 @@
+## How likely is it?
+
+**Probability** measures how likely something is, from 0 (impossible) to 1 (certain). A fair coin lands heads with probability 0.5.
+
+But flip a coin 10 times and you often *won't* get exactly 5 heads. So what does 0.5 really mean? Let's find out by flipping a lot of coins.
+
+```run
+import random
+
+flips = []
+for i in range(10):
+    flips.append(random.choice(["H", "T"]))
+
+print(flips)
+print("Share of heads:", flips.count("H") / len(flips))
+```
+
+Press Run five times. The share jumps around.
+
+## The law of large numbers
+
+```run
+import random
+import matplotlib.pyplot as plt
+
+heads = 0
+shares = []
+for n in range(1, 2001):
+    if random.random() < 0.5:
+        heads += 1
+    shares.append(heads / n)
+
+plt.plot(shares, color="#2446d8")
+plt.axhline(0.5, color="#d6246e", linestyle="--")
+plt.ylim(0, 1)
+plt.title("The share of heads settles near one half")
+plt.xlabel("Number of flips")
+plt.ylabel("Share of heads so far")
+plt.show()
+```
+
+Wild at the start, then calm. That's the **law of large numbers**: as you repeat a random event more and more, the share of times it happens gets closer to its true probability.
+
+> **The coin has no memory.** After five heads in a row, the next flip is still 50/50. The law doesn't say tails are "due." Early streaks don't get cancelled. They get *drowned out* by all the flips that follow.
+
+Believing that a result is due is called the **gambler's fallacy**, and casinos earn a lot of money from it.
+
+```task 3-2a | Roll for it
+import random
+
+# Roll a six-sided die 10,000 times.
+# Count how many times you get a 6.
+# Store the share of sixes in share.
+
+--- hint
+random.randint(1, 6) gives one roll.
+Start a counter at 0, loop with range(10000), and add 1 when the roll equals 6.
+share = sixes / 10000
+--- check
+assert "random" in code and "for " in code, "Use the random library inside a loop."
+assert 0.14 < share < 0.195, f"Your share is {share}. With a fair die it should land near 1/6, about 0.167."
+```
+
+## Is that surprising?
+
+A friend flips a coin 20 times and gets 15 heads. Is the coin unfair? Don't argue. Simulate a fair coin doing 20 flips, thousands of times, and see how often it gets 15 or more.
+
+```run
+import random
+import matplotlib.pyplot as plt
+
+results = []
+for trial in range(5000):
+    heads = sum(random.random() < 0.5 for flip in range(20))
+    results.append(heads)
+
+plt.hist(results, bins=range(0, 22), color="#0b8457", edgecolor="white")
+plt.title("Heads in 20 fair flips, repeated 5,000 times")
+plt.xlabel("Number of heads")
+plt.ylabel("How often it happened")
+plt.show()
+
+rare = sum(r >= 15 for r in results) / len(results)
+print("Share with 15 or more heads:", rare)
+```
+
+It happens only about 2% of the time. That's unusual, but not impossible. If a whole school of 1,000 students each flipped 20 coins, about 20 of them would do it with perfectly fair coins.
+
+```task 3-2b | The multiple choice guesser
+import random
+
+# A quiz has 10 questions with 4 choices each.
+# A student guesses every answer.
+# Simulate 5,000 students and store the share who get 6 or more right in pass_share.
+
+--- hint
+Each guess is right with probability 0.25. Use random.random() < 0.25.
+Use a loop inside a loop: the outer one for students and the inner one for questions.
+--- check
+assert "random" in code, "Use random to simulate the guesses."
+assert 0.008 < pass_share < 0.035, f"You got {pass_share}. It should be close to 0.02. Check the chance of a right guess and the pass mark."
+```
+
+So much for guessing!
+
+## Same random every time
+
+Computers make *pretend* random numbers from a starting value called a **seed**. Write `random.seed(7)` at the top and you'll get the same "random" results each run. That lets other people check your work.
+
+```vocab
+Probability: A number from 0 to 1 that says how likely something is.
+Simulation: Using a computer to act out a chance event many times.
+Law of large numbers: With more repeats, the share of an outcome gets closer to its true probability.
+Gambler's fallacy: The mistaken belief that past random results change the next one.
+Seed: A starting number that makes random results repeatable.
+```
+
+```links
+DataCamp: Statistical Thinking in Python (Part 1) | https://www.datacamp.com/courses/statistical-thinking-in-python-part-1 | More simulation practice
+```
+
+```quiz
+? A fair coin lands heads six times in a row. What's the chance of heads next?
+- Less than half
++ One half
+- More than half
+- Zero
+! The coin has no memory.
+? Which is more likely to show exactly 100% heads?
++ 3 flips
+- 30 flips
+- 300 flips
+- They're equally likely
+! Small samples swing wildly. Three heads in a row happens 1 time in 8.
+? What does the law of large numbers promise?
+- You'll get exactly half heads
+- Tails will catch up
++ The share gets closer to the true probability as you repeat more
+- Big numbers are more likely
+! It's about the share settling down, not about results being due.
+? Why set a random seed?
+- To get better luck
+- To make code faster
++ So others can repeat your exact results
+- To remove randomness from the world
+! Repeatable work can be checked.
+```

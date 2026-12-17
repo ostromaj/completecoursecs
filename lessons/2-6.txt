@@ -1,0 +1,144 @@
+## Meet Pandas
+
+**Pandas** is a free add-on for Python, called a **library**, built for tables. A table in Pandas is a **DataFrame**. One column by itself is a **Series**.
+
+```run
+import pandas as pd
+
+snacks = pd.read_csv("snacks.csv")
+snacks.head()
+```
+
+- `import pandas as pd` loads the library and gives it the nickname `pd`
+- `read_csv` opens a **CSV**, a plain text file where commas separate the columns
+- `head()` shows the first five rows
+
+In a notebook, the last line of a cell shows its value without `print`.
+
+## Four questions for every new table
+
+```run
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+print(snacks.shape)          # How big is it?
+print(snacks.columns)        # What's in it?
+snacks.info()                # What types? Anything missing?
+snacks.describe()            # What do the numbers look like?
+```
+
+How to read the `describe()` table:
+
+| Row | Meaning |
+|---|---|
+| `count` | How many values aren't missing |
+| `mean` and `std` | Average and standard deviation |
+| `min` and `max` | Smallest and largest |
+| `25%`, `50%`, `75%` | Q1, the median and Q3 |
+
+One line of code just did your whole Center and Spread lesson. Because you did it by hand first, you know what it means.
+
+## Working with one column
+
+Write the column name in square brackets.
+
+```run
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+print(snacks["units_sold"].mean())
+print(snacks["units_sold"].median())
+print(snacks["item"].unique())
+print(snacks["category"].value_counts())
+```
+
+`value_counts()` counts each category. It's the quickest way to understand a categorical column.
+
+## Making a new column
+
+Do the math once, and Pandas applies it to every row. No loop. No dragging.
+
+```run
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+snacks["revenue"] = snacks["price"] * snacks["units_sold"]
+print("Total:", snacks["revenue"].sum())
+snacks.head()
+```
+
+```task 2-6a | Meet the survey
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Store the median commute time in median_commute
+# 2. Store the longest commute in longest
+# 3. Store the number of students who ride the bus in bus_riders
+#    (Look at value_counts() first, then use ["Bus"] to pick one count)
+
+--- hint
+survey["commute_min"].median() gives the median.
+survey["transport"].value_counts() gives every count. Add ["Bus"] to the end to take one.
+--- check
+assert median_commute == 19, "median_commute should be the median of commute_min."
+assert longest == 67, "longest should be the largest commute_min."
+assert int(bus_riders) == 94, "bus_riders should be the count for Bus only."
+```
+
+```task 2-6b | Hours from minutes
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Add a column named commute_hours that shows commute_min in hours.
+# Then store its mean in mean_hours.
+
+--- hint
+There are 60 minutes in an hour.
+survey["commute_hours"] = survey["commute_min"] / 60
+--- check
+assert "commute_hours" in survey.columns, "Add a column named commute_hours to survey."
+assert abs(survey["commute_hours"].iloc[0] - survey["commute_min"].iloc[0]/60) < 0.001, "Divide the minutes by 60."
+assert abs(mean_hours - survey["commute_min"].mean()/60) < 0.001, "mean_hours should be the mean of the new column."
+```
+
+## Opening files in Colab
+
+On this site, the practice files are already waiting. In Colab, click the **folder** icon on the left and upload the CSV first. If you see `FileNotFoundError`, Python can't find a file with that exact name in that place.
+
+```vocab
+Library: Extra code you can import to gain new tools.
+Pandas: A Python library for working with tables.
+DataFrame: A table in Pandas.
+Series: A single column of a DataFrame.
+CSV: A plain text table with commas between values.
+```
+
+```links
+DataCamp: Data Manipulation with pandas | https://www.datacamp.com/courses/data-manipulation-with-pandas | Good for this lesson and the next
+```
+
+```quiz
+? What does describe() show as 50%?
+- The mean
++ The median
+- The mode
+- Half the rows
+! Half the values sit below the 50% mark.
+? Which shows the first five rows of df?
+- df.first()
+- df.top(5)
++ df.head()
+- df.describe()
+! head() shows five rows unless you ask for another number.
+? Which is best for a categorical column?
+- mean()
++ value_counts()
+- std()
+- describe by hand
+! Counting groups is what you do with categories.
+? You get FileNotFoundError. What's the likely cause?
+- Pandas is broken
++ The file name or location doesn't match
+- The file has too many rows
+- You forgot print
+! Check spelling, capital letters and the folder.
+```

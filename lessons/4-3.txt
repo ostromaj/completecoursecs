@@ -1,0 +1,138 @@
+## Before you download
+
+Check the source like a detective:
+
+- **Who** made it, and why?
+- **When** was it last updated?
+- **May I use it?** Look for a license or terms page.
+- Is there a **data dictionary**?
+
+Save the original file and **never edit it**. Do your cleaning in code, so you can always start over.
+
+## Meet some messy data
+
+Our file `messy_survey.csv` has everything that can go wrong.
+
+```run
+import pandas as pd
+df = pd.read_csv("messy_survey.csv")
+
+print("Shape:", df.shape)
+print("\nMissing values:")
+print(df.isna().sum())
+print("\nDuplicate rows:", df.duplicated().sum())
+print("\nTransport labels:")
+print(df["transport"].value_counts())
+print("\nSleep range:", df["sleep_hours"].min(), "to", df["sleep_hours"].max())
+```
+
+Make a list before you read on. How many problems can you find?
+
+## The five usual suspects
+
+### 1. Duplicates
+Check that they're real copies, then remove them: `df = df.drop_duplicates()`
+
+### 2. Inconsistent labels
+To a computer, `Bus`, `bus`, `BUS` and `" Bus "` are four different things. Remove stray spaces and fix the capitals:
+
+`df["transport"] = df["transport"].str.strip().str.title()`
+
+### 3. Impossible values
+Nobody sleeps 77 hours a night. It was probably 7.7, but **probably** isn't **definitely**. Usually the honest choice is to mark it as missing, and say so.
+
+### 4. Missing values
+Pandas shows them as `NaN`. Your choices:
+
+| Choice | When | Risk |
+|---|---|---|
+| Drop the rows | Only a few are missing, at random | You lose people |
+| Fill with the median | You need every row | You make the data look more typical than it is |
+| Leave them | Pandas skips them in a mean | You must report the count |
+
+Ask **why** it's missing. If students who sleep the least skipped the question, your average will look too high, and no formula can fix that.
+
+### 5. Wrong types
+Numbers stored as text can't be averaged. Use `pd.to_numeric(df["col"], errors="coerce")`, which turns anything unreadable into `NaN`.
+
+```task 4-3a | Clean it up
+import pandas as pd
+df = pd.read_csv("messy_survey.csv")
+
+# 1. Remove duplicate rows
+# 2. Fix the transport labels (spaces and capitals)
+# 3. Keep only rows where sleep_hours is between 3 and 14
+#    (this also drops rows where it's missing)
+
+print(df.shape)
+print(df["transport"].unique())
+--- hint
+Put drop_duplicates first and save the result back into df.
+.str.strip() removes spaces and .str.title() fixes capitals.
+df = df[df["sleep_hours"].between(3, 14)]
+--- check
+assert df.duplicated().sum() == 0, "There are still duplicate rows."
+assert set(df["transport"].unique()) <= {"Bus","Car","Walk","Bike"}, "Some transport labels still don't match: " + str(list(df["transport"].unique()))
+assert df["sleep_hours"].max() <= 14 and df["sleep_hours"].min() >= 3, "Impossible sleep values are still there."
+assert len(df) == 54, f"You have {len(df)} rows. After all three steps there should be 54."
+```
+
+## Did it matter?
+
+```run
+import pandas as pd
+raw = pd.read_csv("messy_survey.csv")
+clean = raw.drop_duplicates()
+clean = clean[clean["sleep_hours"].between(3, 14)]
+
+print("Mean sleep before cleaning:", round(raw["sleep_hours"].mean(), 2))
+print("Mean sleep after cleaning: ", round(clean["sleep_hours"].mean(), 2))
+```
+
+A single typo of 77 was enough to change the answer by more than an hour.
+
+## Keep a cleaning log
+
+Put a table like this in your notebook. It's worth points, and it lets others trust your work.
+
+| Problem | Rows | What I did | Why |
+|---|---|---|---|
+| Exact duplicates | 3 | Removed | Same student entered twice |
+| Labels like "bus" | 10 | Standardized | Same meaning, different typing |
+| Sleep of 77 and 0.7 | 2 | Removed | Not possible or not believable |
+| Sleep missing | 4 | Removed | Can't study sleep without it |
+
+```vocab
+NaN: How Pandas shows a missing value. Short for "not a number."
+Duplicate: A row entered more than once.
+Standardize: To make labels or formats match.
+Cleaning log: A record of each problem, what you did and why.
+Raw data: The original data, before any changes.
+```
+
+```quiz
+? Why keep the original file unchanged?
+- It's too big to edit
++ So you can start over and others can check your work
+- Because it has no errors
+- To save space
+! Clean with code, not by overwriting the source.
+? A column contains "Yes", "yes " and "YES". What's the fix?
+- Delete the column
++ Strip spaces and standardize capitals
+- Average them
+- Leave it
+! They mean the same thing but look different to a computer.
+? People with the longest commutes skipped the commute question. What happens to the mean?
+- Nothing
+- It's too high
++ It's too low
+- It becomes zero
+! The biggest values are missing, so the average looks smaller than it really is.
+? You find an age of 199. What's the most honest choice?
+- Change it to 19
+- Leave it and say nothing
++ Mark it as missing and record that in your log
+- Change it to the average
+! You can't be sure what was meant, so don't guess.
+```

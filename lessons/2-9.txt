@@ -1,0 +1,79 @@
+## Your job
+
+Take the brief you wrote in Quarter 1 and rebuild it as a **Python notebook**. Same question, new tools, and one new discovery.
+
+Use the **starter notebook** on this page's button below, or begin with a blank one in the Notebook Lab or Colab.
+
+```notebook
+q2-project.ipynb | Quarter 2 project starter
+```
+
+## What to include
+
+1. A **title and introduction** in a text cell: your question, where the data came from, and what one row stands for
+2. A cell that **loads the data** and shows its size
+3. At least **two filters or groups** that help answer your question
+4. Your Quarter 1 **statistics**, recalculated with code
+5. A **match check:** do your Python answers equal your spreadsheet answers? If not, find out why.
+6. **One new finding** that would have been hard in a spreadsheet
+7. A **conclusion** with a limit
+
+## Writing in Markdown
+
+Text cells use **Markdown**, a quick way to format writing.
+
+| You type | You get |
+|---|---|
+| `# Big heading` | A large heading |
+| `## Smaller heading` | A medium heading |
+| `**bold**` | **bold** |
+| `*italic*` | *italic* |
+| `- item` | A bullet point |
+| `[text](https://example.com)` | A link |
+
+A good rhythm is **say, show, explain**. A text cell says what you're about to do. A code cell does it. Another text cell explains what it means.
+
+> **Weak:** a notebook with 12 code cells and no words.
+>
+> **Strong:** a reader who skips all the code can still follow the story.
+
+## Before you publish
+
+- Choose **Restart and run all**. Your notebook must work from top to bottom. Cells run out of order are the number one cause of "but it worked for me!"
+- Remove cells you don't need
+- Give variables clear names
+- Ask a partner to read only the text cells and tell you your finding
+
+## Publish it
+
+1. Download your notebook as an `.ipynb` file
+2. Open your `data-portfolio` repository on GitHub
+3. Choose **Add file**, then **Upload files**
+4. Write a short message, such as "Add Quarter 2 notebook"
+
+GitHub shows notebooks right in the browser, so anyone can read yours.
+
+## How you'll be graded
+
+| | 4 Strong | 3 Good | 2 Getting there | 1 Beginning |
+|---|---|---|---|---|
+| **Code** | Runs top to bottom, clear names | Runs with a small fix | Parts don't run | Doesn't run |
+| **Analysis** | Matches Q1 and adds a real finding | Matches Q1 with a small addition | Partly repeats Q1 | Missing |
+| **Filtering** | Filters or groups chosen to fit the question | Two correct filters or groups | One correct | None |
+| **Writing** | Story is clear without the code | Most cells explained | A few notes | No text cells |
+| **Limits** | Specific to this data | Present | Generic | Missing |
+
+```quiz
+? Why restart and run everything before sharing?
+- To make it faster
++ To prove it works from top to bottom for someone else
+- To change the colors
+- To delete the data
+! Leftover variables can hide missing steps.
+? Which Markdown makes a heading?
+- **Heading**
++ ## Heading
+- <Heading>
+- =Heading
+! Number signs make headings. More signs mean smaller headings.
+```

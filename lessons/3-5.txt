@@ -1,0 +1,105 @@
+## Three questions for any article
+
+1. **What's the question?** What were they trying to find out?
+2. **What's the evidence?** Where did the data come from, and how much is there?
+3. **What's the claim?** What do they want you to believe, and does the evidence reach that far?
+
+Practice on this short example, written for this course:
+
+> **Teens Who Skip Breakfast Fail More Tests**
+>
+> *A survey of 85 students at one high school found that those who skip breakfast had test averages 6 points lower. "Breakfast makes you smarter," said the survey's author.*
+
+| | Answer |
+|---|---|
+| Question | Do students who eat breakfast do better on tests? |
+| Evidence | 85 students, one school, they reported their own habits |
+| Claim | Breakfast makes you smarter |
+
+Can you see the gap? The evidence shows a **link** at one school. The claim says breakfast **causes** better scores for everyone. Maybe students who skip breakfast have long commutes or early jobs. And look at the headline: "Fail More Tests" isn't what the survey measured at all.
+
+## Match your words to your evidence
+
+| Too strong | Careful |
+|---|---|
+| Screens ruin sleep | Students with more screen time tended to sleep less |
+| This proves | This suggests |
+| Teenagers think | The 200 students we asked said |
+| The bus makes you tired | Bus riders reported less sleep |
+
+Being careful doesn't mean being boring. It means your reader can trust you.
+
+```task 3-5a | Check the headline
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Headline: "Bus riders sleep less than everyone else"
+# 1. Find the mean sleep_hours of bus riders: bus_sleep
+# 2. Find the mean sleep_hours of everyone else: other_sleep
+# 3. Store the difference in MINUTES (other minus bus): gap_minutes
+
+--- hint
+Use != "Bus" to get everyone else.
+Hours times 60 gives minutes.
+--- check
+t = pd.read_csv("survey.csv")
+b = t[t.transport=="Bus"].sleep_hours.mean(); o = t[t.transport!="Bus"].sleep_hours.mean()
+assert abs(bus_sleep - b) < 0.01, "Check bus_sleep."
+assert abs(other_sleep - o) < 0.01, "Check other_sleep. Use != to leave out bus riders."
+assert abs(gap_minutes - (o-b)*60) < 0.1, "Subtract bus from other, then multiply by 60."
+```
+
+Now that you know the gap in minutes, would you still write that headline? What would a fair one say?
+
+## The shape of a data story
+
+Strong data stories often have four beats:
+
+1. **Hook.** Why should anyone care? "Four in ten freshmen we surveyed start their day on a bus."
+2. **Context.** What's normal? Give the reader something to compare with.
+3. **Finding.** Your clearest chart, with the point in its title.
+4. **So what?** What should happen next, and what don't you know?
+
+Each chart should answer the question raised by the one before it. If you can shuffle your charts and nothing is lost, you have a slideshow, not a story.
+
+## Put a face on the number
+
+"The average commute is 21.9 minutes" slides right off the brain. Try: "In a class of 30, about five students spend more than 35 minutes getting here." Counting people is easier to picture than percentages.
+
+```try Data journalism dig
+Choose a news article with at least one chart. Write its question, evidence and claim. Then write one sentence the author *could* have added to be more honest about the limits. Share it with a partner who hasn't read the article and see if they can guess the headline.
+```
+
+```vocab
+Claim: A statement someone wants you to accept.
+Evidence: The data that supports a claim.
+Causation: When one thing actually makes another happen.
+Overreach: A claim that goes further than its evidence.
+Data journalism: News reporting built on analyzing data.
+```
+
+```links
+Our World in Data | https://ourworldindata.org/ | Free articles and charts with sources and downloadable data
+NYT: What's Going On in This Graph? | https://www.nytimes.com/column/whats-going-on-in-this-graph | Weekly charts for discussion; may need a subscription
+```
+
+```quiz
+? A study finds that towns with more ice cream sales have more sunburns. Which claim is fair?
+- Ice cream causes sunburn
+- Sunburn makes people buy ice cream
++ The two rise together, perhaps because of sunny weather
+- Ice cream should be banned
+! A third factor, sunny weather, likely drives both.
+? Which sentence matches a survey of 60 students at one school?
+- Teenagers hate homework
++ Most of the 60 students we surveyed wanted less homework
+- Homework is bad for learning
+- Everyone agrees about homework
+! It claims only what was measured.
+? What should come last in a data story?
+- The hook
+- A list of every number
++ What it means and what is still unknown
+- Your code
+! End with "so what?" and your limits.
+```

@@ -1,0 +1,84 @@
+## From fuzzy to focused
+
+"I want to do something about music" is an interest. It isn't a question yet. Squeeze it:
+
+1. **Interest:** music
+2. **Narrower:** how songs have changed
+3. **Question:** Have popular songs gotten shorter since 2000?
+4. **Sharper:** Is the *median length* of songs on a yearly top-100 chart shorter in the 2020s than in the 2000s?
+
+The last one tells you exactly what to measure, for whom and when.
+
+## Four tests
+
+| Test | Fails | Passes |
+|---|---|---|
+| **Measurable?** | Is our school good? | Has attendance gone up since 2022? |
+| **Right size?** | Why is there crime? | Which months have the most bike thefts in our county? |
+| **Is there data?** | What do dogs dream about? | Which dog breeds are adopted fastest from shelters? |
+| **Not obvious?** | Is summer hotter than winter? | How many days over 90°F did we have each year? |
+
+Also watch for words like *best*, *good* and *should*. Data can't decide what's "best" until you say what that means. Best *price*? Best *rating*? Best for *whom*?
+
+## Three question shapes
+
+- **Compare:** Do A and B differ?
+- **Change:** How has something moved over time?
+- **Connect:** Do two things go together?
+
+Almost any good Year 1 capstone fits one of these. And notice that none of them asks *why*. Our tools can show *what* and *how much*. "Why" needs stronger methods, which come later.
+
+## Fix these
+
+Rewrite each one so it passes all four tests. Say which shape it is.
+
+1. Is social media bad?
+2. Are restaurants in our county clean?
+3. What's the best video game?
+
+## Predict before you look
+
+Write down what you expect to find, and why, **before** you open the data. That's your **hypothesis**. If you decide afterward, it's too easy to believe you knew all along. Being wrong is fine. It's often the more interesting result.
+
+## Your proposal
+
+Write one page that answers:
+
+1. What's my question, and which shape is it?
+2. Why do I care, and who else might?
+3. Where's the data, who made it, and what does one row stand for?
+4. Which columns will I use?
+5. What do I predict?
+6. Who might be missing from this data? Who could be harmed if I get it wrong?
+7. What's my backup plan?
+
+```try Question clinic
+Work in groups of four. Each person has five minutes. Read your question aloud, then stay quiet while the others run the four tests and suggest one improvement each. Write the new version before the next person starts.
+```
+
+```vocab
+Hypothesis: A prediction you make before looking at the data.
+Measurable: Able to be counted or recorded.
+Scope: How big or small a project is.
+```
+
+```quiz
+? Which question can data answer?
+- Should homework exist?
++ Do students at schools with later start times report more sleep?
+- What is the meaning of art?
+- Is blue a good color?
+! It compares groups using something you can measure.
+? Why write a hypothesis before seeing the data?
+- It's the law
+- To make sure you're right
++ So you can't fool yourself about what you expected
+- To save time on charts
+! It keeps you honest.
+? What's missing from "What's the best phone?"
+- A chart
++ A definition of best
+- A bigger sample
+- A comma
+! Best in price, battery life or camera are three different questions.
+```

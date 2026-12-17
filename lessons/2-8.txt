@@ -1,0 +1,167 @@
+## Where does big data live?
+
+Imagine every grocery store in the country sharing one Google Sheet. It would be slow, easy to wreck, and thousands of people would be typing at once. Big organizations use a **database** instead.
+
+| | Spreadsheet | Database |
+|---|---|---|
+| Size | Thousands of rows | Millions or billions |
+| People at once | A few | Thousands |
+| Rules | Type anything anywhere | Every column has a set type |
+| Access | Whole file | Controlled table by table |
+
+The most common kind, a **relational database**, stores data in tables that connect to each other.
+
+## Talking to a database
+
+You ask questions in **SQL**, often said "sequel." A question is a **query**. The tables below come from the same files you've been using.
+
+```run-sql
+SELECT item, units_sold, temp_f
+FROM snacks
+LIMIT 5;
+```
+
+It reads like a sentence: select these columns, from this table, and stop at five rows. To get every column, use `*`.
+
+### WHERE keeps some rows
+
+```run-sql
+SELECT date, units_sold, temp_f
+FROM snacks
+WHERE item = 'Lemonade' AND temp_f > 80
+ORDER BY units_sold DESC;
+```
+
+You already know this! It's a mask in different clothes.
+
+| In Pandas | In SQL |
+|---|---|
+| `df[["a","b"]]` | `SELECT a, b` |
+| `df[df["a"] > 5]` | `WHERE a > 5` |
+| `sort_values("a", ascending=False)` | `ORDER BY a DESC` |
+| `head(5)` | `LIMIT 5` |
+| `groupby("a")` | `GROUP BY a` |
+
+Watch out: SQL uses a **single** `=` to compare and **single quotes** around text.
+
+```task-sql 2-8a | Long commutes
+-- Show student_id, transport and commute_min
+-- for students who travel MORE than 50 minutes,
+-- with the longest commute first.
+-- The table is named survey.
+
+SELECT *
+FROM survey;
+--- hint
+Replace * with the three column names, separated by commas.
+Add WHERE commute_min > 50 before the semicolon.
+Add ORDER BY commute_min DESC at the end.
+--- check
+t = pd.read_csv("survey.csv")
+e = t[t.commute_min > 50]
+assert list(result.columns) == ["student_id","transport","commute_min"], "Select exactly these columns in this order: student_id, transport, commute_min."
+assert len(result) == len(e), f"You have {len(result)} rows. Use WHERE to keep commutes over 50."
+assert result.commute_min.is_monotonic_decreasing, "Put the longest commute first with ORDER BY ... DESC."
+```
+
+### GROUP BY summarizes
+
+```run-sql
+SELECT transport, COUNT(*) AS students, ROUND(AVG(commute_min), 1) AS avg_minutes
+FROM survey
+GROUP BY transport
+ORDER BY students DESC;
+```
+
+`AS` gives a column a friendlier name.
+
+```task-sql 2-8b | Revenue by snack
+-- For each item in snacks, show the item
+-- and its total revenue, named revenue.
+-- Put the biggest first.
+
+--- hint
+Revenue for one row is price * units_sold. Wrap it in SUM( ).
+GROUP BY item makes one row per item.
+--- check
+cols = [c.lower() for c in result.columns]
+assert cols == ["item","revenue"], "Show two columns: item and revenue. Use AS revenue to name the second."
+assert len(result) == 5, "There should be one row for each of the five items. Did you use GROUP BY?"
+assert abs(result.iloc[0,1] - 1512) < 0.01 and result.iloc[0,0] == "Popcorn", "The top row should be the biggest earner. Check the calculation and the order."
+```
+
+## Data pipelines
+
+Data rarely appears ready to use. A **pipeline** is a set of automatic steps that moves it along:
+
+1. **Ingest:** bring data in, for example from a cash register each night
+2. **Clean and transform:** fix types, remove duplicates, add columns
+3. **Store:** save it in a database
+4. **Use:** feed dashboards, reports or models
+
+Here's a whole pipeline in a few lines. Each function does one job.
+
+```run
+import pandas as pd
+
+def ingest():
+    return pd.read_csv("messy_survey.csv")
+
+def clean(df):
+    df = df.drop_duplicates()
+    df["transport"] = df["transport"].str.strip().str.title()
+    return df[df["sleep_hours"].between(3, 14)]
+
+def summarize(df):
+    return df.groupby("transport")["sleep_hours"].mean().round(2)
+
+raw = ingest()
+tidy = clean(raw)
+print("Rows before:", len(raw), " Rows after:", len(tidy))
+print(summarize(tidy))
+```
+
+Why bother? When next month's file arrives, you run the same steps again and get a result you can trust.
+
+Pipelines and storage often run in **the cloud**, which means computers in a data center that you rent over the internet. Colab runs in the cloud. This website doesn't. Its code runs right on your own device.
+
+```vocab
+Database: An organized system for storing data that many people can use at once.
+Relational database: A database made of tables that connect to each other.
+SQL: The language used to ask questions of relational databases.
+Query: A question written in SQL.
+Pipeline: Automatic steps that bring in, clean, store and deliver data.
+Ingest: To bring raw data into a system.
+Cloud: Computers in data centers that you use over the internet.
+```
+
+```links
+DataCamp: Introduction to SQL | https://www.datacamp.com/courses/introduction-to-sql | A head start on Year 2
+```
+
+```quiz
+? What does WHERE do?
+- Picks columns
++ Keeps rows that match a condition
+- Sorts rows
+- Names a table
+! SELECT picks columns. WHERE picks rows.
+? Which query counts students in each grade?
+- SELECT grade FROM survey
+- SELECT COUNT(*) FROM survey
++ SELECT grade, COUNT(*) FROM survey GROUP BY grade
+- SELECT * FROM survey WHERE grade
+! GROUP BY makes one row per grade, and COUNT(*) counts the rows in it.
+? Which comes first in a pipeline?
+- Use
+- Store
++ Ingest
+- Clean
+! You have to bring the data in before you can do anything else.
+? Why use a database instead of a spreadsheet?
+- It's more colorful
++ It handles more data, more people and stricter rules
+- It never has errors
+- It doesn't need a computer
+! Databases are built for size, sharing and control.
+```

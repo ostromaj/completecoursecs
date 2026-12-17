@@ -1,0 +1,157 @@
+## Again, again, again
+
+Suppose you want to check 200 students for too little sleep. A **loop** lets you write the check once.
+
+```run
+for lunch in ["Pizza", "Tacos", "Noodles"]:
+    print("Voting for", lunch)
+print("Done!")
+```
+
+Read it aloud: "For each lunch in the list, print it." The variable `lunch` takes a new value on each trip. The unindented line runs once, after the loop ends.
+
+## Three patterns you'll use forever
+
+### Total
+Start at zero *before* the loop, then add each time.
+
+```run
+cups = [38, 31, 27, 35, 44]
+total = 0
+for c in cups:
+    total = total + c
+    print("Added", c, "and now total is", total)
+```
+
+### Count
+Add one only when a test passes.
+
+```run
+cups = [38, 31, 27, 35, 44]
+busy_days = 0
+for c in cups:
+    if c > 30:
+        busy_days = busy_days + 1
+print(busy_days)
+```
+
+### Filter
+Start with an empty list and keep only what you want.
+
+```run
+cups = [38, 31, 27, 35, 44]
+big = []
+for c in cups:
+    if c >= 35:
+        big.append(c)
+print(big)
+```
+
+These are SUM, COUNTIF and FILTER from your spreadsheet. Now you know how they work inside.
+
+`total += c` is a shortcut for `total = total + c`.
+
+```task 2-4a | Who needs more sleep?
+sleep = [7.4, 8.1, 6.2, 9.0, 5.8, 7.9, 8.5, 6.9]
+
+# Use one for loop to build:
+#   tired_count : how many values are under 7
+#   tired       : a list of those values
+tired_count = 0
+tired = []
+
+print(tired_count, tired)
+--- hint
+Write for s in sleep: and put an if inside the loop.
+Inside the if, add 1 to tired_count and append s to tired.
+--- check
+assert "for " in code, "Use a for loop."
+assert tired == [6.2, 5.8, 6.9], "tired should hold every value under 7, in order."
+assert tired_count == 3, "tired_count should be 3."
+```
+
+## Counting with range
+
+`range(5)` gives 0, 1, 2, 3, 4. `range(1, 6)` gives 1 through 5. Like a slice, it stops **before** the last number.
+
+```run
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+cups = [38, 31, 27, 35, 44]
+for i in range(len(days)):
+    print(days[i], "#" * (cups[i] // 4))
+```
+
+You just drew a bar chart out of text. `//` divides and drops the remainder.
+
+```task 2-4b | Build your own average
+cups = [38, 31, 27, 35, 44]
+
+# Find the mean WITHOUT using sum().
+# Use a loop to total the values, then divide by len(cups).
+
+--- hint
+Start with total = 0 above the loop.
+After the loop, with no indentation, write average = total / len(cups).
+--- check
+assert "for " in code, "Use a for loop to build the total."
+assert "sum(" not in code, "Try it without sum() this time."
+assert abs(average - 35) < 0.001, "average should be the total divided by the number of items."
+```
+
+## While loops
+
+A `for` loop runs once per item. A `while` loop keeps going **as long as** a test is true. Use it when you don't know how many trips you'll need.
+
+```run
+money = 10
+weeks = 0
+while money < 50:
+    money = money + 6
+    weeks = weeks + 1
+print(f"It takes {weeks} weeks to reach ${money}.")
+```
+
+> If the test never becomes false, the loop never ends. That's an **infinite loop**. If it happens, press **Stop**. Everyone does it once.
+
+```try Away from the screen: human loop
+One student is the variable `total` and holds a whiteboard that says 0. Five others hold numbers. Walk down the line, updating the board at each stop. Then repeat with a rule: "Only add numbers over 30."
+```
+
+```vocab
+Loop: Code that repeats.
+Iteration: One trip through a loop.
+Accumulator: A variable that builds up a result during a loop, like total.
+range: A function that produces a run of whole numbers.
+Infinite loop: A loop that never stops because its test is always true.
+```
+
+```links
+DataCamp: Intermediate Python | https://www.datacamp.com/courses/intermediate-python | Chapter 4 covers loops
+```
+
+```quiz
+? What does range(1, 4) produce?
+- 1, 2, 3, 4
++ 1, 2, 3
+- 0, 1, 2, 3
+- 1, 4
+! It starts at 1 and stops before 4.
+? Where should total = 0 go?
++ Before the loop
+- Inside the loop
+- After the loop
+- It isn't needed
+! Inside the loop, it would reset to zero on every trip.
+? When is a while loop the better choice?
+- For every item in a list
++ When you don't know how many repeats you need
+- When you have exactly five items
+- Never
+! While loops repeat until a condition changes.
+? x = 5, then while x > 0: print(x). What happens?
+- Prints 5, 4, 3, 2, 1
+- Prints nothing
++ Never stops
+- Prints 5 once
+! Nothing inside the loop changes x, so the test is always true.
+```

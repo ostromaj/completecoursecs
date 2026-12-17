@@ -1,0 +1,216 @@
+## The pattern behind every chart
+
+**Matplotlib** is Python's best-known charting library. Every chart follows the same steps: prepare data, draw, label, show.
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+
+snacks = pd.read_csv("snacks.csv")                        # 1. prepare
+cocoa = snacks[snacks["item"] == "Hot cocoa"]
+
+plt.figure(figsize=(7, 3.5))
+plt.plot(range(1, 31), cocoa["units_sold"], color="#e8590c")  # 2. draw
+plt.title("Cocoa sales climb as fall gets colder")            # 3. label
+plt.xlabel("School day")
+plt.ylabel("Cups sold")
+plt.show()                                                    # 4. show
+```
+
+| Chart | Command |
+|---|---|
+| Line | `plt.plot(x, y)` |
+| Bar | `plt.bar(names, values)` |
+| Sideways bar | `plt.barh(names, values)` |
+| Scatter | `plt.scatter(x, y)` |
+| Histogram | `plt.hist(values)` |
+| Box plot | `plt.boxplot(list_of_groups)` |
+
+## Bar charts from grouped data
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+snacks = pd.read_csv("snacks.csv")
+snacks["revenue"] = snacks["price"] * snacks["units_sold"]
+totals = snacks.groupby("item")["revenue"].sum().sort_values()
+
+plt.barh(totals.index, totals.values, color="#0b8457")
+plt.title("Popcorn brings in the most money")
+plt.xlabel("Revenue in dollars")
+plt.show()
+```
+
+Two small choices make this easy to read: the bars are sorted, and they run sideways so long names fit.
+
+```task 3-4a | Chart the lunch vote
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+votes = survey["favorite_lunch"].value_counts()
+
+# Draw a bar chart of votes.
+# Give it a title that states the winner, and label the axis that shows the counts.
+
+plt.show()
+--- hint
+votes.index holds the lunch names and votes.values holds the counts.
+plt.bar(votes.index, votes.values) draws it. Put everything before plt.show().
+--- check
+axs = plt.gcf().axes
+assert axs, "No chart yet. Use plt.bar or plt.barh."
+ax = axs[0]
+assert len(ax.patches) == 5, "There should be five bars, one for each lunch."
+assert "pizza" in ax.get_title().lower(), "Name the winning lunch in the title."
+assert ax.get_ylabel().strip() or ax.get_xlabel().strip(), "Label the axis that shows the counts."
+```
+
+## Scatter plots
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+plt.scatter(survey["screen_hours"], survey["sleep_hours"], color="#2446d8", alpha=0.5)
+plt.title("Students with more screen time tend to sleep less")
+plt.xlabel("Screen time (hours per day)")
+plt.ylabel("Sleep (hours per night)")
+plt.show()
+```
+
+`alpha=0.5` makes the dots see-through, so you can spot where they pile up.
+
+Remember our question from the first day of class? There *is* a pattern. But does screen time **cause** less sleep? Maybe students who can't sleep pick up their phones. Maybe homework causes both. A scatter plot can't tell you. Year 2 digs into this.
+
+## Box plots
+
+A box plot draws the **five-number summary**: minimum, Q1, median, Q3, maximum.
+
+- The **box** covers the middle half, from Q1 to Q3. Its width is the IQR.
+- The **line inside** is the median.
+- The **whiskers** reach to the last value that isn't an outlier.
+- **Dots** past the whiskers are possible outliers.
+
+The usual rule calls a value an outlier if it's more than **1.5 × IQR** beyond the box. Being flagged doesn't make it wrong. It means, "Go look."
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+names = ["Walk", "Bike", "Car", "Bus"]
+groups = [survey[survey["transport"] == n]["commute_min"] for n in names]
+
+plt.boxplot(groups, tick_labels=names)
+plt.title("Bus riders have the longest and least predictable trips")
+plt.ylabel("Commute (minutes)")
+plt.show()
+```
+
+Box plots are great for comparing groups side by side. They're bad at showing two hills, because the box hides them. Use a histogram for that.
+
+```task 3-4b | Find the fences
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+commute = survey["commute_min"]
+
+# 1. Find q1, q3 and iqr
+# 2. Find upper_fence, which is q3 plus 1.5 times the IQR
+# 3. Store how many commutes are above the fence in how_many
+
+--- hint
+commute.quantile(0.25) gives Q1. Use 0.75 for Q3.
+(commute > upper_fence).sum() counts the values above.
+--- check
+t = pd.read_csv("survey.csv").commute_min
+a, b = t.quantile(.25), t.quantile(.75)
+assert abs(q1 - a) < 0.01 and abs(q3 - b) < 0.01, "Use quantile(0.25) and quantile(0.75)."
+assert abs(iqr - (b - a)) < 0.01, "iqr is q3 minus q1."
+assert abs(upper_fence - (b + 1.5*(b-a))) < 0.01, "upper_fence is q3 + 1.5 * iqr."
+assert int(how_many) == int((t > b + 1.5*(b-a)).sum()), "Count the values greater than upper_fence."
+```
+
+## Design like Tufte
+
+Edward Tufte, a famous expert on charts, argued that ink should show data. Anything else should earn its place. Before you publish, ask:
+
+1. Can I **remove** it? Extra gridlines, borders, 3D effects, a legend with only one item
+2. Can I **label directly** instead of making people look back and forth?
+3. Does **color mean something**? Use one strong color for what matters and gray for the rest.
+4. Does the **title state the finding**?
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+med = survey.groupby("transport")["commute_min"].median().sort_values()
+
+colors = ["#d6246e" if name == "Bus" else "#b9c0d4" for name in med.index]
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.barh(med.index, med.values, color=colors)
+for i, v in enumerate(med.values):
+    ax.text(v + 0.4, i, f"{v:g} min", va="center")
+ax.set_title("The bus takes nearly twice as long as a car", loc="left")
+ax.spines[["top", "right", "bottom"]].set_visible(False)
+ax.set_xticks([])
+plt.show()
+```
+
+## Charts for everyone
+
+About 1 in 12 men and 1 in 200 women have some form of color blindness. Others use screen readers or print in black and white.
+
+- Don't rely on color alone. Add labels, patterns or different markers.
+- Avoid pairing red with green.
+- Use text at least as large as the text around your chart.
+- Write **alt text**, one or two sentences that say what the chart shows. Example: "Bar chart of median commute. Bus, 27.5 minutes, is nearly double car, 15 minutes."
+
+```try Chart makeover
+Trade an old chart with a partner, such as one from your Quarter 1 brief. List three things to remove and one thing to add. Rebuild your partner's chart in Matplotlib and write its alt text.
+```
+
+```vocab
+Matplotlib: Python's most widely used charting library.
+Five-number summary: Minimum, Q1, median, Q3 and maximum.
+Box plot: A chart that draws the five-number summary and possible outliers.
+Whisker: The line from a box plot's box to the last value that isn't an outlier.
+Alt text: A short written description of an image for people who can't see it.
+```
+
+```links
+DataCamp: Introduction to Data Visualization with Matplotlib | https://www.datacamp.com/courses/introduction-to-data-visualization-with-matplotlib | A full course on this lesson's tools
+```
+
+```quiz
+? What does the line inside a box plot's box show?
+- The mean
++ The median
+- The mode
+- The outliers
+! The box runs from Q1 to Q3, with the median inside.
+? Q1 = 10 and Q3 = 20. Above what value is a point flagged as an outlier?
+- 25
+- 30
++ 35
+- 40
+! IQR is 10, and 20 + 1.5 × 10 = 35.
+? Which is the best use of color?
+- A different bright color for every bar
++ One strong color for the key bar, gray for the rest
+- Red for good and green for bad
+- As many as possible
+! Color should point the reader to what matters.
+? Why might a box plot mislead you about weekend wake times?
+- It can't show times
++ It hides the two peaks
+- It shows too many dots
+- It needs more colors
+! A box summarizes the middle and hides a bimodal shape.
+? A point lies past the whisker. What should you do?
+- Delete it
++ Investigate it
+- Ignore it
+- Change it to the median
+! An outlier can be a mistake or your most interesting fact.
+```

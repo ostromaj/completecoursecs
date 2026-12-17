@@ -1,0 +1,83 @@
+## Everything comes together
+
+For the rest of the year, you'll answer **one question that matters to you**, with real data, from start to finish. At the end you'll present it and publish it.
+
+You already have every skill you need. What's new is that nobody will hand you the question.
+
+## What you'll turn in
+
+1. **A proposal:** your question, dataset and plan
+2. **A notebook:** cleaning, exploring and explaining, all in order
+3. **A presentation:** 5 to 7 minutes, to a real audience
+4. **A reflection:** what you learned, and what you'd change
+
+```notebook
+capstone.ipynb | Capstone starter notebook
+```
+
+## Your timeline
+
+| Week | Focus |
+|---|---|
+| 1 | Meet the capstone and begin your question |
+| 2 | Finish your question and proposal |
+| 3 | Find and clean data |
+| 4 and 5 | Explore |
+| 6 | Machine learning and careers |
+| 7 | Draft the narrative |
+| 8 | Practice presenting |
+| 9 | Present and reflect |
+
+Week boundaries may shift by a few days. Your teacher will post exact dates.
+
+## Dataset menu
+
+| Source | Good for |
+|---|---|
+| Montgomery County open data | Local topics such as traffic, food inspections and parks |
+| CORGIS | Clean, student-friendly files on many topics |
+| Our World in Data | Global topics across many years |
+| Data.gov | U.S. government data of every kind |
+| NOAA Climate Data Online | Weather where you live |
+| Our course datasets | Practice, or if your first choice falls through |
+
+Links are below and on the Data page.
+
+## The rubric
+
+| | 4 Strong | 3 Good | 2 Getting there | 1 Beginning |
+|---|---|---|---|---|
+| **Question** | Specific, interesting and answered | Clear and answered | Broad or partly answered | Unclear |
+| **Cleaning** | Every choice explained | Main choices explained | Some steps missing | Not documented |
+| **Analysis** | Correct, deep, compares groups or trends | Correct and complete | Some errors or gaps | Major errors |
+| **Charts** | Honest, clear, accessible | Small problems | Hard to read | Misleading |
+| **Story** | Careful claims that flow | Mostly clear | Choppy or overreaching | Confusing |
+| **Presentation** | Confident, clear, handles questions | Clear | Reads from slides | Not ready |
+| **Reflection and limits** | Honest and specific | Present | Generic | Missing |
+
+```try Grade a sample
+In a group, score one of your own Quarter 3 projects, with permission, or a sample from your teacher. Use this rubric. Compare your scores with another group. Where you disagree, find the words in the rubric that settle it.
+```
+
+```links
+Montgomery County open data | https://data.montgomerycountymd.gov/ | Local government data
+CORGIS datasets (CSV) | https://corgis-edu.github.io/corgis/csv/ | Built for students
+Our World in Data | https://ourworldindata.org/ | Global data with sources
+Data.gov | https://data.gov/ | U.S. government data
+NOAA Climate Data Online | https://www.ncei.noaa.gov/cdo-web/ | Weather records
+```
+
+```quiz
+? What's the best reason to choose a topic?
+- It's the easiest
+- Your friend picked it
++ You're curious about the answer
+- It has the biggest file
+! You'll live with this question for nine weeks. Curiosity is fuel.
+? What should you do if your first dataset doesn't work out?
+- Make up numbers
+- Give up
++ Choose another from the menu or change the question
+- Hide the problem
+! It happens to professionals too. Never invent data.
+```

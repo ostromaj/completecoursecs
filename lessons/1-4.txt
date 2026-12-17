@@ -1,0 +1,156 @@
+## Cells have addresses
+
+A spreadsheet is a grid. Columns have letters and rows have numbers. The box in column B, row 3 is cell **B3**. Think of it like a seat in a theater.
+
+A **range** is a block of cells. `B2:B6` means every cell from B2 down to B6. Read the colon as "through."
+
+## Formulas start with an equals sign
+
+Type `5*3` and you get the text "5*3". Type `=5*3` and you get 15. The equals sign tells the sheet to *calculate* instead of just showing what you typed.
+
+The real power comes from **cell references**. If B2 holds a price and C2 holds how many you sold, then `=B2*C2` is the money you made. Change the price and the answer updates by itself. That's why you should point at cells rather than retype numbers.
+
+| You want to | Symbol | Example |
+|---|---|---|
+| Add | `+` | `=A1+A2` |
+| Subtract | `-` | `=A1-A2` |
+| Multiply | `*` | `=A1*A2` |
+| Divide | `/` | `=A1/A2` |
+
+Spreadsheets follow the same order of operations you use in math class.
+
+```sheet 1-4a | Money made at the snack stand
+Find the money made for popcorn in D2, then for pretzels in D3 and fruit cups in D4. Multiply price by units sold, and use cell references.
+--- grid
+Item | Price | Units sold | Money made
+Popcorn | 2 | 22 | 
+Pretzel | 2.5 | 20 | 
+Fruit cup | 3 | 9 | 
+--- check
+D2 | 44 | B2 | Multiply B2 by C2. Start with an equals sign.
+D3 | 50 | B3 | Use row 3 this time: B3 and C3.
+D4 | 27 | B4 | Use row 4 this time: B4 and C4.
+```
+
+In real Google Sheets you wouldn't retype that formula three times. Click D2, then drag the small dot in its corner downward. The row numbers change by themselves. That's called **filling down**.
+
+Sometimes you *don't* want a reference to change. Dollar signs lock it: `$B$1` stays B1 wherever you copy it.
+
+## Functions do the boring part
+
+A **function** is a ready-made calculation with a name. Give it a range and it hands back an answer.
+
+| Function | What it does |
+|---|---|
+| `=SUM(B2:B6)` | Adds the numbers |
+| `=AVERAGE(B2:B6)` | Finds the mean |
+| `=COUNT(B2:B6)` | Counts cells that hold numbers |
+| `=MIN(B2:B6)` | Finds the smallest |
+| `=MAX(B2:B6)` | Finds the largest |
+| `=COUNTIF(B2:B6,">20")` | Counts cells that pass a test |
+
+```sheet 1-4b | Five days of lemonade
+Use functions on B2:B6 to fill in the total, the average, the best day, and the number of days with more than 30 sales.
+--- grid
+Day | Cups sold
+Mon | 38
+Tue | 31
+Wed | 27
+Thu | 35
+Fri | 44
+Total | 
+Average | 
+Best day | 
+Days over 30 | 
+--- check
+B7 | 175 | SUM | Use SUM with the range B2:B6.
+B8 | 35 | AVERAGE | Use AVERAGE with B2:B6. Leave the total out of the range.
+B9 | 44 | MAX | Which function finds the largest value?
+B10 | 4 | COUNTIF | Try COUNTIF(B2:B6,">30"). The test goes in quotation marks.
+```
+
+## Making a choice with IF
+
+`IF` asks a yes-or-no question and gives a different answer for each case:
+
+`=IF(test, value if true, value if false)`
+
+For example, `=IF(B2>30,"Busy","Quiet")` writes Busy when B2 is more than 30. Words need quotation marks. Numbers don't.
+
+```sheet 1-4c | Busy or quiet?
+In C2, C3 and C4, write Busy if more than 30 cups were sold and Quiet if not.
+--- grid
+Day | Cups sold | Label
+Mon | 38 | 
+Tue | 31 | 
+Wed | 27 | 
+--- check
+C2 | Busy | IF | Try =IF(B2>30,"Busy","Quiet").
+C3 | Busy | IF | Copy your formula, but point it at B3.
+C4 | Quiet | IF | Copy your formula, but point it at B4.
+```
+
+## Now use the real thing
+
+1. Go to the **Data** page and download `snacks.csv`.
+2. Open a new Google Sheet. Choose **File**, then **Import**, then **Upload**.
+3. Add a column named `revenue` that multiplies `price` by `units_sold`.
+4. Fill the formula down all 150 rows.
+5. Click the header row and turn on a **filter** from the Data menu. Show only Lemonade.
+
+Sort carefully. Always select the **whole table** before sorting. If you sort only one column, its values slide away from their rows, and now Popcorn costs what Lemonade costs.
+
+### Reading spreadsheet errors
+
+| Error | Usually means |
+|---|---|
+| `#DIV/0!` | You divided by zero or an empty cell |
+| `#NAME?` | You misspelled a function or forgot quotation marks |
+| `#VALUE!` | You did math on text |
+| `#REF!` | The formula points at a cell that was deleted |
+
+```vocab
+Cell: One box in a spreadsheet, named by its column and row, like B3.
+Range: A block of cells, like B2:B6.
+Formula: An instruction that begins with = and calculates a value.
+Cell reference: Using a cell's address in a formula instead of its value.
+Function: A named, ready-made calculation like SUM or AVERAGE.
+Filter: A tool that hides rows that don't match a rule, without deleting them.
+```
+
+```links
+DataCamp: Introduction to Statistics in Google Sheets | https://www.datacamp.com/courses/introduction-to-statistics-in-google-sheets | Extra practice; needs an account and, for some ages, parent consent
+```
+
+```quiz
+? Which one will calculate an answer?
+- SUM(A1:A5)
++ =SUM(A1:A5)
+- A1:A5=SUM
+- "SUM(A1:A5)"
+! Formulas must begin with an equals sign.
+? Why is =B2*C2 better than =2*22?
+- It runs faster
++ It updates when the numbers in B2 or C2 change
+- It uses fewer letters
+- It never shows errors
+! Cell references stay connected to the data.
+? How many cells are in the range B2:B6?
+- 4
++ 5
+- 6
+- 2
+! B2, B3, B4, B5 and B6. Both ends are included.
+? You sort only the Price column. What goes wrong?
+- Nothing
+- The prices are deleted
++ Prices no longer match their items
+- The sheet changes to text
+! The other columns stay still, so the rows get scrambled.
+? What does #DIV/0! mean?
+- A function name is misspelled
++ You divided by zero or an empty cell
+- The sheet is too small
+- The answer is zero
+! Check the cell on the bottom of the division.
+```

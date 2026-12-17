@@ -1,0 +1,137 @@
+## One picture, 200 students
+
+Center and spread squeeze a column into a couple of numbers. That's handy, but you lose a lot. A **histogram** shows the whole column at once.
+
+It splits the number line into equal sections called **bins**, then draws a bar for how many values fall in each one.
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+plt.hist(survey["sleep_hours"], bins=12, color="#d6246e", edgecolor="white")
+plt.title("Most students sleep between 6 and 8.5 hours")
+plt.xlabel("Hours of sleep")
+plt.ylabel("Number of students")
+plt.show()
+```
+
+> A histogram isn't a bar chart. A bar chart compares **categories**. A histogram shows how one **numerical** column is spread out. Its bars touch because the number line has no gaps.
+
+## Four shapes to know
+
+**Symmetric.** The left and right sides look alike, with a hill in the middle. Sleep hours above are close to this. The mean and median are nearly equal.
+
+**Skewed right.** A long tail stretches toward big numbers. Commute times do this, because a few students live far away. The tail pulls the mean **above** the median.
+
+**Skewed left.** The tail stretches toward small numbers. Scores on an easy test often look like this.
+
+**Bimodal.** Two hills. It usually means two different groups are mixed together.
+
+The tail names the skew. If the tail points right, it's skewed right, even though the hill is on the left.
+
+```task 3-1a | Which way does it lean?
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# 1. Change the column to commute_min and run it
+column = "sleep_hours"
+
+plt.hist(survey[column], bins=15, color="#2446d8", edgecolor="white")
+plt.title(column)
+plt.show()
+
+mean = survey[column].mean()
+median = survey[column].median()
+print("mean", round(mean, 1), "median", round(median, 1))
+
+# 2. Write "symmetric", "skewed right", "skewed left" or "bimodal"
+shape = ""
+--- hint
+Look for the long tail. Which direction does it point?
+Compare the mean and median. Which one is bigger?
+--- check
+assert column == "commute_min", "Set column to commute_min first."
+assert shape != "", "Name the shape."
+assert shape.strip().lower() == "skewed right", "Look at the long tail and which side it's on. Is the mean above or below the median?"
+```
+
+## Bins change the story
+
+Too few bins hide the shape. Too many turn it into noise. Run this and compare.
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+fig, axes = plt.subplots(1, 3, figsize=(10, 3))
+for ax, n in zip(axes, [3, 14, 80]):
+    ax.hist(survey["weekend_wake"], bins=n, color="#e8590c")
+    ax.set_title(f"{n} bins")
+plt.tight_layout()
+plt.show()
+```
+
+This is the time students wake up on weekends. In the middle chart you can see **two hills**. What two groups of students could explain that? The mean, about 9.5, lands in the valley between the hills, at a time when hardly anybody wakes up. A single average would have fooled you completely.
+
+```task 3-1b | Split the two hills
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Early risers wake before 9. Late risers wake at 9 or later.
+# Store the mean weekend_wake of each group.
+early_mean = 0
+late_mean = 0
+
+print(round(early_mean, 1), round(late_mean, 1))
+--- hint
+Filter first: survey[survey["weekend_wake"] < 9].
+Then choose the weekend_wake column and take its mean.
+--- check
+t = pd.read_csv("survey.csv").weekend_wake
+assert abs(early_mean - t[t<9].mean()) < 0.01, "Check early_mean: filter for times before 9, then average weekend_wake."
+assert abs(late_mean - t[t>=9].mean()) < 0.01, "early_mean is right. Now use >= 9 for late_mean."
+```
+
+```vocab
+Histogram: A chart that shows how many values fall into each section of a number line.
+Bin: One section of the number line in a histogram.
+Distribution: The overall pattern of how values are spread out.
+Symmetric: Left and right sides look about the same.
+Skewed right: The long tail points toward larger values.
+Skewed left: The long tail points toward smaller values.
+Bimodal: Having two clear peaks.
+```
+
+```links
+DataCamp: Statistical Thinking in Python (Part 1) | https://www.datacamp.com/courses/statistical-thinking-in-python-part-1 | Goes deeper into histograms and simulation
+```
+
+```quiz
+? In a right-skewed distribution, which is usually larger?
++ The mean
+- The median
+- They're equal
+- The mode
+! The long right tail pulls the mean toward big values.
+? What does a bimodal shape often tell you?
+- The data is wrong
++ Two different groups may be mixed together
+- There are only two values
+- You used too few bins
+! Look for a variable that separates the groups.
+? Which needs a histogram rather than a bar chart?
+- Favorite lunch
+- Number of students per transport type
++ Distribution of sleep hours
+- Sales by snack
+! Sleep hours is one numerical column.
+? You use 100 bins for 50 values. What happens?
+- The chart is more accurate
++ It looks like random spikes
+- The mean changes
+- Python stops
+! Most bins hold zero or one value, so the shape disappears.
+```

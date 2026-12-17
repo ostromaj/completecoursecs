@@ -1,0 +1,164 @@
+## Code that decides
+
+You met `IF` in Google Sheets. Python has the same idea with more room to think.
+
+```run
+temp = 81
+
+if temp > 75:
+    print("Stock extra lemonade.")
+else:
+    print("Stock extra cocoa.")
+```
+
+Change `temp` to 60 and run it again.
+
+Two details matter:
+
+1. A **colon** ends the `if` line.
+2. The lines inside are **indented** with four spaces. Indentation is how Python knows what belongs to the `if`.
+
+## Comparisons
+
+Each comparison gives back `True` or `False`.
+
+| Symbol | Means |
+|---|---|
+| `>` and `<` | Greater than, less than |
+| `>=` and `<=` | At least, at most |
+| `==` | Equal to |
+| `!=` | Not equal to |
+
+> One `=` stores a value. Two `==` asks a question. Mixing them up is the most famous beginner bug there is.
+
+## More than two choices
+
+Use `elif`, short for "else if." Python checks from the top and stops at the **first** test that is true.
+
+```run
+sleep = 7.4
+
+if sleep >= 8:
+    group = "Enough"
+elif sleep >= 6.5:
+    group = "A little short"
+else:
+    group = "Very short"
+
+print(group)
+```
+
+Order matters. If you tested `sleep >= 6.5` first, a student who slept 9 hours would be called "A little short."
+
+```task 2-3a | Snack stand planner
+temp = 68
+
+# Set plan to:
+#   "lemonade" when temp is 75 or more
+#   "cocoa"    when temp is 60 or less
+#   "both"     for anything in between
+plan = ""
+
+print(plan)
+--- hint
+You need if, elif and else.
+Watch the words "or more" and "or less". They mean >= and <=.
+--- check
+def _try(t):
+    import re
+    src = re.sub(r"(?m)^temp\s*=.*$", f"temp = {t}", code)
+    g = {}
+    exec(src, g)
+    return g.get("plan")
+assert plan == "both", "At 68 degrees the plan should be both."
+assert _try(75) == "lemonade", "I tested 75 degrees. It should be lemonade."
+assert _try(90) == "lemonade", "I tested 90 degrees. It should be lemonade."
+assert _try(60) == "cocoa", "I tested 60 degrees. It should be cocoa."
+assert _try(61) == "both", "I tested 61 degrees. It should be both."
+```
+
+Notice how your code was checked: it was run with several temperatures, including the exact edges 75 and 60. Testing edges is a great habit, because that's where bugs hide.
+
+## Combining tests
+
+- `and` needs **both** sides to be true
+- `or` needs **at least one**
+- `not` flips True and False
+
+```run
+day = "Fri"
+temp = 80
+
+if day == "Fri" and temp > 75:
+    print("All hands on deck!")
+
+if day == "Sat" or day == "Sun":
+    print("We're closed.")
+```
+
+Write out each side in full. `day == "Sat" or "Sun"` doesn't do what it sounds like.
+
+```task 2-3b | Catch impossible answers
+hours = 77
+
+# Real sleep is between 0 and 24 hours.
+# Set valid to True if hours is in that range, and False if not.
+
+print(valid)
+--- hint
+You need two tests joined with and.
+You can use if and else, or simply write valid = (first test) and (second test).
+--- check
+def _try(h):
+    import re
+    src = re.sub(r"(?m)^hours\s*=.*$", f"hours = {h}", code)
+    g = {}
+    exec(src, g)
+    return g.get("valid")
+assert valid == False, "77 hours of sleep isn't possible, so valid should be False."
+assert _try(8) == True, "I tested 8 hours. That should be valid."
+assert _try(-2) == False, "I tested -2 hours. That should not be valid."
+assert _try(24) == True and _try(0) == True, "Include the edges: 0 and 24 both count as possible."
+```
+
+That little test is real **data validation**. You'll use it on messy data in your capstone.
+
+```vocab
+Conditional: Code that runs only when a test is true.
+Comparison operator: A symbol like > or == that compares two values.
+Indentation: Spaces at the start of a line that show what belongs together.
+elif: A second test, tried only if the ones above were false.
+Edge case: An input right at the boundary, where mistakes are common.
+Data validation: Checking that values are possible before you use them.
+```
+
+```links
+DataCamp: Intermediate Python | https://www.datacamp.com/courses/intermediate-python | Chapter 3 covers logic and control flow
+```
+
+```quiz
+? Which line asks whether lunch is Tacos?
+- if lunch = "Tacos":
++ if lunch == "Tacos":
+- if lunch is = "Tacos"
+- if "Tacos":
+! Two equals signs compare. One stores.
+? score = 92. The code tests score >= 70 first, then score >= 90. Which branch runs?
++ The >= 70 branch
+- The >= 90 branch
+- Both
+- Neither
+! Python stops at the first true test. Put the strictest test first.
+? When is A and B true?
+- When either is true
++ Only when both are true
+- When neither is true
+- Always
+! and needs both sides.
+? What tells Python which lines belong to an if?
+- Commas
+- Curly braces
++ Indentation
+- Capital letters
+! The lines must be indented under the if.
+```

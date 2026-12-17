@@ -1,0 +1,117 @@
+## Why types matter
+
+What's the average of Bus, Car and Walk? There isn't one. You can't average words. Knowing the **type** of a column tells you what you're allowed to do with it.
+
+## Categories and numbers
+
+**Categorical data** puts things into groups: transport, favorite lunch, eye color. You can count groups and find the most common one.
+
+**Numerical data** measures or counts an amount: minutes, hours, price. You can add it, average it and put it on a number line.
+
+Numerical data comes in two flavors:
+
+- **Discrete** data is counted in separate steps. You can have 2 pets or 3 pets, not 2.4.
+- **Continuous** data is measured and can land anywhere. You might sleep 7.25 hours.
+
+### The trick question: numbers that aren't numerical
+
+A ZIP code is made of digits. So is a locker number. But is the "average ZIP code" meaningful? No. Those digits are names, so ZIP codes are **categorical**.
+
+> **The average test:** Ask, "Would the average of this column mean something?" If the answer is no, treat it as categorical, even when it's made of digits.
+
+## Categories with an order
+
+Some categories have a natural order: small, medium, large. Or never, sometimes, always. That's **ordinal data**. You can rank it, but the gaps between steps aren't equal. Is "large" exactly twice "small"? Nobody knows.
+
+Star ratings are ordinal too. People average them all the time, but be careful. The jump from 1 star to 2 may not feel the same as the jump from 4 to 5.
+
+## Data over time
+
+**Time-series data** records the same thing again and again over time: the temperature each hour, or snack sales each day. Its order is part of its meaning. Shuffle the rows and you lose the story.
+
+## Structured and unstructured
+
+**Structured data** fits neatly in rows and columns. Our survey is structured.
+
+**Unstructured data** doesn't: photos, songs, essays, videos, voice messages. Most of the data people create is unstructured. Computers can use it, but somebody first has to turn it into numbers. A photo becomes a grid of brightness values. A sentence becomes a list of numbers. You'll see how in Quarter 3.
+
+There's also a middle kind, **semi-structured data**, such as an email. The sender and date are tidy. The message is not.
+
+## Let Python guess
+
+Python labels each column with a type. Run this, then look for a label that disagrees with the average test.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+print(survey.dtypes)
+```
+
+Here's how to read it: `int64` means whole numbers, `float64` means decimals, and `str` or `object` means text. Python sees that `student_id` contains digits and calls it a number. **You** know it's a label. Computers sort by appearance. People sort by meaning.
+
+```task 1-3a | Sort the columns
+# Put each column name into the list where it belongs.
+# Columns: transport, commute_min, pets, favorite_lunch, student_id, sleep_hours
+
+categorical = ["transport"]
+numerical = ["commute_min"]
+--- hint
+Use the average test. Would an average student ID tell you anything?
+Put quotation marks around each name and a comma between names, like ["red", "blue"].
+--- check
+c, n = set(categorical), set(numerical)
+every = {"transport","commute_min","pets","favorite_lunch","student_id","sleep_hours"}
+assert not (c & n), "A column is in both lists: " + ", ".join(c & n)
+assert not ((c | n) - every), "Check the spelling of: " + ", ".join((c | n) - every)
+assert (c | n) == every, "You still need to place: " + ", ".join(sorted(every - c - n))
+assert "student_id" in c, "Try the average test on student_id."
+assert c == {"transport","favorite_lunch","student_id"}, "Close. One or more columns are in the wrong list. Try the average test."
+```
+
+```try Away from the screen: type-sort relay
+Write 16 examples on index cards, such as jersey number, shoe size, T-shirt size, a playlist, hourly temperature and a selfie. In teams, sort them into categorical, ordinal, discrete, continuous, time series and unstructured. Some cards could fit in two places. Be ready to defend your choice.
+```
+
+```vocab
+Categorical data: Data that names groups or labels.
+Numerical data: Data that measures or counts an amount.
+Discrete data: Numerical data counted in separate steps, like number of pets.
+Continuous data: Numerical data that can take any value in a range, like height.
+Ordinal data: Categories with a natural order but uneven or unknown gaps.
+Time-series data: The same measurement recorded repeatedly over time.
+Structured data: Data that fits into rows and columns.
+Unstructured data: Data with no fixed table form, like images, audio and free text.
+```
+
+```quiz
+? What type of data is a soccer player's jersey number?
++ Categorical
+- Discrete numerical
+- Continuous numerical
+- Time series
+! The number is a label. An average jersey number has no meaning.
+? "Rarely, sometimes, often" is an example of what?
+- Continuous data
+- Discrete data
++ Ordinal data
+- Unstructured data
+! The categories have an order, but the gaps between them are not measured.
+? Which dataset is a time series?
+- Favorite colors of 30 students
++ The height of one plant, measured every Monday
+- The prices of ten different shoes
+- A folder of photos
+! It tracks the same measurement again and again over time.
+? Which is unstructured data?
+- A class attendance sheet
+- A table of prices
++ A voice message
+- A list of test scores
+! Audio doesn't come in rows and columns.
+? The number of siblings you have is...
++ Discrete numerical
+- Continuous numerical
+- Categorical
+- Ordinal
+! You count siblings in whole steps.
+```

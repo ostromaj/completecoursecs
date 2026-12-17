@@ -1,0 +1,83 @@
+## Presentation day
+
+You're ready. Arrive early, test your slides, and have a PDF backup. When you aren't presenting, you have a job too: be the audience you'd want.
+
+For each talk, write down:
+
+1. The main finding, in your own words
+2. One thing the presenter did well
+3. One real question
+
+## Publish your capstone
+
+Give it its own repository on GitHub, named for the topic, such as `bike-thefts-by-season`. Include:
+
+- Your finished notebook
+- Your slides as a PDF
+- The data file, **only if you're allowed to share it**. If not, link to the source.
+- A **README**, the page visitors see first
+
+A good README is short:
+
+```text
+# Bike thefts peak in July
+
+Are bikes stolen more often in summer? I looked at five
+years of public county reports to find out.
+
+**What I found:** one or two sentences with your key number.
+**Data:** source, link, and the date you downloaded it.
+**Tools:** Python, Pandas, Matplotlib.
+**Limits:** what this can't tell you.
+```
+
+### Last checks before you go public
+
+- The notebook runs from top to bottom
+- No personal information about you or anyone else
+- Every source has credit
+- Links work in a private browser window
+
+## Reflect
+
+Write one page. Use details, not general statements. Answer at least four:
+
+1. What did you believe about your topic before, and what changed?
+2. Which decision mattered most, and what if you'd chosen differently?
+3. Where did you get stuck, and what got you unstuck?
+4. Who could be helped or harmed by your findings?
+5. What feedback changed your project?
+6. Find your very first project from Quarter 1. What would you tell that person?
+
+> **Weak:** "I learned a lot about Python and it was fun."
+>
+> **Strong:** "I dropped 40 rows without checking them. When my partner asked who they were, I found that most came from one neighborhood. I put them back, and my main finding got smaller but more honest."
+
+## What's next?
+
+In **Machine Learning and Data Science II** you'll combine messy datasets, write longer SQL queries, build dashboards in Tableau and fit models that make predictions. You've already seen the first page of each chapter.
+
+Over the summer, keep one small thing going. Track something you care about. Remake a chart you dislike. Help someone in your family make sense of a number in the news.
+
+You started the year by changing one word in a line of code. Look at what you can do now.
+
+```quiz
+? What's the purpose of a README?
+- To store passwords
++ To tell visitors what the project is and what you found
+- To hold all the code
+- To slow people down
+! It's the front door of your project.
+? You can't legally share your data file. What should you do?
+- Upload it anyway
+- Delete the project
++ Link to the original source
+- Rename the file
+! Readers can still find the data, and you respect the owner's rules.
+? Which reflection is strongest?
+- It was good
+- I worked hard
++ I changed my question after learning who was missing from my data
+- Python is cool
+! It names a specific decision and the reason for it.
+```

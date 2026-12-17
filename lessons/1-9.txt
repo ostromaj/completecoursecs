@@ -1,0 +1,77 @@
+## Your job
+
+Write a **one-page brief** that answers one question with data. Your reader is a busy principal who will give you two minutes.
+
+## Choose a dataset
+
+All of these are on the Data page:
+
+| Dataset | Questions to get you going |
+|---|---|
+| `survey.csv` | Do bus riders sleep less? Which lunch wins in each grade? |
+| `snacks.csv` | Which snack earns the most? How does the weather matter? |
+| `songs.csv` | What's a typical song length? Is one genre more popular? |
+
+These datasets are **simulated**, meaning made up by a computer for practice. Say so in your brief.
+
+## What goes on the page
+
+1. **A title that states your finding.** "Bus riders lose the most time," not "Transport data."
+2. **The question,** in one sentence.
+3. **The data:** where it came from, how many rows, and what one row stands for.
+4. **Two statistics:** one for center and one for spread. Say why you picked them.
+5. **One honest chart,** with a title and labels.
+6. **The answer,** in two or three sentences.
+7. **One limit and one ethics note.** What can't this data tell you? Who is missing?
+
+## Plan for the week
+
+- **Day 1:** Choose a dataset and question. Get your question approved.
+- **Day 2:** Analyze in Google Sheets.
+- **Day 3:** Make the chart and write the first draft.
+- **Day 4:** Trade with a partner. Give one "I understood..." and one "I got lost when..."
+- **Day 5:** Revise and publish.
+
+## Show what a strong paragraph looks like
+
+> **Weak:** "The data shows sales were good and the weather affected it."
+>
+> **Strong:** "Lemonade sold a median of 25.5 cups a day. On days above 75°F, sales were usually higher. We only have 30 school days from one fall, so we can't say whether this holds in spring."
+
+The strong version has a number, a comparison and a limit.
+
+## Put it on GitHub
+
+GitHub is where many data scientists keep their work. Your **portfolio** will grow all year.
+
+1. Make an account. Use a **personal email**, not your school one, so you keep your work after you graduate. Your school requires a parent or guardian to agree first, so check with your teacher.
+2. Choose a username you'd be happy for a college or employer to see. Leave out your full name, birthday and school.
+3. Click **New repository**, name it `data-portfolio`, and check **Add a README file**.
+4. Choose **Add file**, then **Upload files**, and upload your brief as a PDF.
+
+Never upload data about real classmates.
+
+## How you'll be graded
+
+| | 4 Strong | 3 Good | 2 Getting there | 1 Beginning |
+|---|---|---|---|---|
+| **Question** | Clear, specific and answered | Clear and mostly answered | Vague or partly answered | Missing |
+| **Analysis** | Right statistics, correct, with reasons | Right statistics, small errors | Statistics don't fit the data | Major errors |
+| **Chart** | Right type, honest, labeled, states the finding | Right type, one thing missing | Hard to read or misleading | Missing |
+| **Writing** | Clear to someone outside class | Mostly clear | Needs explaining | Very hard to follow |
+| **Limits and ethics** | Specific and thoughtful | Present | Generic | Missing |
+
+```quiz
+? Which title is best for a brief?
+- My Project
+- Snack Data Analysis
++ Hot days double our lemonade sales
+- Data from September
+! It tells the reader the finding. Just be sure your data backs up "double."
+? What should every brief admit?
+- That the author is a student
++ What the data can't tell you
+- That data is boring
+- The password to the file
+! Limits make your claim more believable, not less.
+```

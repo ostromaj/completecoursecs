@@ -1,0 +1,95 @@
+## The software that couldn't see everyone
+
+In 2018, researchers Joy Buolamwini and Timnit Gebru published a study named *Gender Shades*. They tested three commercial programs that guess a person's gender from a photo of their face.
+
+The programs did very well on lighter-skinned men, with error rates under 1%. On darker-skinned women, error rates climbed as high as about **35%**.
+
+Nobody typed "be unfair" into the code. One big reason was the **training data**: the photos used to teach and test systems like these included far more lighter-skinned faces than darker-skinned ones. The software got good at what it saw most.
+
+> A system learns the world in its data. If some people are missing from the data, the system works worse for them.
+
+### Averages can hide it
+
+Suppose a test has 1,000 photos. 900 are from Group A and 100 from Group B. The software is right 98% of the time for Group A and 65% for Group B.
+
+- Group A correct: 882
+- Group B correct: 65
+- Overall: 947 of 1,000, or **94.7%**
+
+"Almost 95% accurate!" sounds wonderful, unless you're in Group B. Always ask for results **by group**, not just overall.
+
+```task 1-7a | Break the average apart
+# Same software, new test: 800 photos from Group A, 200 from Group B.
+a_photos = 800
+a_correct = 784
+b_photos = 200
+b_correct = 130
+
+overall = (a_correct + b_correct) / (a_photos + b_photos) * 100
+print("Overall accuracy:", overall)
+
+# Find the accuracy for each group, as a percent
+a_accuracy = 0
+b_accuracy = 0
+print(a_accuracy, b_accuracy)
+--- hint
+Accuracy is the number correct divided by the number of photos, times 100.
+Follow the pattern in the overall line.
+--- check
+assert abs(a_accuracy - 98) < 0.01, "Check Group A: correct divided by photos, times 100."
+assert abs(b_accuracy - 65) < 0.01, "Group A is right. Now do the same for Group B."
+```
+
+## Privacy
+
+A single fact about you may seem harmless. Put many together and they can point straight at you. A dataset with no names might still include a birth date, ZIP code and gender, and that combination is unique for a lot of people. Removing names is a start, not a guarantee.
+
+**Consent** means a person understands what's being collected and why, and can say no. Ask yourself whether a 40-page agreement nobody reads is really consent.
+
+There's also **intellectual property**. Photos, songs and writing belong to someone. "I found it online" isn't permission to put it in a dataset.
+
+## Four questions to ask every time
+
+1. **Who is missing** from this data?
+2. **Did people agree** to be in it, and do they know how it's used?
+3. **Who gets hurt** if it's wrong?
+4. **Who benefits?**
+
+Put these in every project brief this year.
+
+```try Discussion: should our school use it?
+A company offers free cameras that take attendance by recognizing faces. Split into four groups: students, parents, teachers and the company. Each group answers the four questions from its own point of view. Then the class writes rules the school should follow, or explains why it should say no.
+```
+
+```vocab
+Bias: A pattern of error that pushes results in one direction or treats some groups unfairly.
+Training data: The examples used to teach a computer program.
+Privacy: A person's control over information about themselves.
+Consent: Agreeing to something after understanding it, with a real chance to say no.
+Intellectual property: Creative work that belongs to the person or company who made it.
+```
+
+```links
+Gender Shades, the 2018 research paper | https://proceedings.mlr.press/v81/buolamwini18a.html | The original study; the summary at the top is the place to start
+```
+
+```quiz
+? Why did the face software make more mistakes on some groups?
+- The programmers typed unfair rules
++ Those groups were under-represented in the data
+- The cameras were broken
+- The test was too long
+! Systems learn from examples. Fewer examples usually means worse results.
+? A program is 95% accurate overall. What should you ask next?
+- What color is the logo?
+- Can we round up to 100%?
++ How accurate is it for each group?
+- Nothing, 95% is an A
+! A high average can hide a group that gets poor results.
+? Is a dataset with the names removed always anonymous?
+- Yes, always
++ No, other details combined can still identify someone
+- Only if it's in a spreadsheet
+- Only if it's small
+! Birth date, ZIP code and gender together can point to one person.
+```

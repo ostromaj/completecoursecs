@@ -1,0 +1,147 @@
+## Recipes for code
+
+You've been using functions all along: `print()`, `len()`, `sum()`. Now you'll write your own.
+
+A function is like a recipe. You write it once. Then you can *call* it whenever you're hungry.
+
+```run
+def revenue(price, units):
+    money = price * units
+    return money
+
+print(revenue(1.50, 38))
+print(revenue(2.00, 22))
+```
+
+The parts:
+
+- `def` says you're defining a function
+- `revenue` is its name
+- `price` and `units` are **parameters**, the ingredients it needs
+- `return` hands back the answer
+
+The actual values you pass in, like `1.50` and `38`, are **arguments**.
+
+Defining a function doesn't run it. Nothing happens until you call it with parentheses.
+
+## Return is not print
+
+`print` shows a value to a person. `return` gives a value back to the code so it can be used again.
+
+```run
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)
+y = add_return(2, 3)
+print("x is", x)
+print("y is", y)
+```
+
+`x` is `None`, Python's word for "nothing here," because `add_print` didn't return anything.
+
+```task 2-5a | Write a range finder
+# Write a function named spread.
+# It takes a list of numbers and RETURNS the largest minus the smallest.
+
+--- hint
+Start with def spread(numbers): and indent the next line.
+max(numbers) and min(numbers) are already built in.
+Use return, not print.
+--- check
+assert callable(spread), "Define a function named spread."
+r = spread([8, 10, 12, 12, 58])
+assert r is not None, "Your function didn't return anything. Did you use print instead?"
+assert r == 50, "spread([8, 10, 12, 12, 58]) should be 50."
+assert spread([5]) == 0, "I tried a list with one number. The spread should be 0."
+```
+
+## Functions with decisions inside
+
+```run
+def sleep_group(hours):
+    if hours >= 8:
+        return "Enough"
+    elif hours >= 6.5:
+        return "A little short"
+    return "Very short"
+
+for h in [8.5, 7.1, 5.9]:
+    print(h, sleep_group(h))
+```
+
+A function ends the moment it hits `return`.
+
+## Default values
+
+Give a parameter a default and it becomes optional.
+
+```run
+def price_with_tax(price, rate=0.06):
+    return round(price * (1 + rate), 2)
+
+print(price_with_tax(10))         # uses the default rate
+print(price_with_tax(10, 0.08))   # uses 8% instead
+```
+
+```task 2-5b | Median, the function
+# Write median(numbers).
+#   Odd count:  return the middle item.
+#   Even count: return the mean of the two middle items.
+# Remember to sort first!
+
+--- hint
+Let n = len(numbers) and mid = n // 2.
+If n % 2 == 1, the count is odd, and the answer is ordered[mid].
+If the count is even, average ordered[mid - 1] and ordered[mid].
+--- check
+assert median([3, 9, 4, 1, 7]) is not None, "Your function should return a value."
+assert median([3, 9, 4, 1, 7]) == 4, "median([3, 9, 4, 1, 7]) should be 4. Did you sort?"
+assert median([1, 2, 3, 10]) == 2.5, "With an even count, average the two middle values. [1, 2, 3, 10] should give 2.5."
+assert median([10]) == 10, "A list with one number should return that number."
+```
+
+You just rebuilt a tool that professionals use every day. From now on you're allowed to use the ready-made version.
+
+```vocab
+Function: A named block of code you can reuse.
+Parameter: A name in a function's definition that stands for an input.
+Argument: The actual value passed into a function.
+Return value: What a function hands back.
+Call: To run a function by writing its name with parentheses.
+Default value: A value used when no argument is given.
+```
+
+```links
+DataCamp: Introduction to Python | https://www.datacamp.com/courses/introduction-to-python | Chapter 3 covers using functions
+```
+
+```quiz
+? What is price in def revenue(price, units)?
+- An argument
++ A parameter
+- A return value
+- A string
+! Parameters are the names in the definition. Arguments are the values you pass in.
+? A function has no return line. What does it give back?
+- 0
+- An error
++ None
+- The last variable
+! Without return, Python hands back None.
+? Why write a function?
+- To make the file longer
++ To reuse steps and fix them in one place
+- Because Python requires it
+- To hide mistakes
+! If the rule changes, you update it once.
+? What happens if you define a function but never call it?
+- It runs once
+- Python shows an error
++ Nothing happens
+- It runs forever
+! A recipe in a drawer doesn't cook dinner.
+```

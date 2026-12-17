@@ -1,0 +1,115 @@
+## Data is what's left after something happens
+
+You scanned a bus pass. Your phone counted 4,112 steps. The cafeteria sold 63 slices of pizza. Each event ended, but a **record** of it stayed behind. That record is data.
+
+Two things must happen before something becomes data:
+
+1. **Someone or something observes it.** A person, a sensor, an app.
+2. **It gets recorded.** On paper, in a file, in a database.
+
+A thought you never tell anybody isn't data. A thought you post is.
+
+> **Data isn't the same as truth.** It's a recording, made by someone, for a reason. Scales can be off. People can fib on surveys. Good data scientists always ask, "Who recorded this, and how?"
+
+## Rows, columns and values
+
+Most data in this course lives in a table:
+
+| student_id | grade | transport | commute_min |
+|---|---|---|---|
+| 1001 | 10 | Bus | 34 |
+| 1002 | 10 | Bus | 30 |
+| 1003 | 10 | Bus | 49 |
+
+- A **row** is one thing you observed. Here, each row is one student. Data scientists call it an **observation**.
+- A **column** is one fact you recorded about every thing. It's also called a **variable**.
+- A **value** is what sits in one box.
+
+The most useful question you can ask about a new table is: **"What does one row stand for?"** If you can't answer that, stop. Everything after it will be confused.
+
+Two more ideas to know. The description of a dataset, such as who made it, when, and what each column means, is called **metadata**. A table explaining each column is a **data dictionary**. You'll find data dictionaries on this site's Data page.
+
+## The data life cycle
+
+Data has a life story. Here it is, using our school survey:
+
+1. **Ask.** Do students who travel longer sleep less?
+2. **Collect.** Survey 200 students.
+3. **Store.** Save the answers in a file that only the right people can open.
+4. **Clean.** Fix the student who typed "77" hours of sleep.
+5. **Analyze.** Compare, count, average and chart.
+6. **Share.** Tell the principal what you found, and what you aren't sure about.
+
+After sharing, you usually have a better question, so the circle begins again. Cleaning often takes more time than any other stage. That isn't you being slow. That's the job.
+
+## Look at a real table
+
+The code below prints the first five rows. Change the `5` to see more.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+survey.head(5)
+```
+
+```task 1-2a | How big is this table?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Run this line to see (rows, columns)
+print(survey.shape)
+
+# Replace the zeros with what you see
+rows = 0
+columns = 0
+--- hint
+Press Run first. The output looks like (200, 9). The first number counts rows.
+--- check
+assert rows != 0 and columns != 0, "Replace both zeros with the numbers you see."
+assert not (rows == 9 and columns == 200), "You have them swapped. Rows come first."
+assert rows == 200 and columns == 9, "Not quite. Look at the two numbers printed by survey.shape."
+```
+
+```try Away from the screen: a day of data
+Draw a timeline of yesterday from waking up to going to bed. Mark at least eight moments when you created data. For each one, write who recorded it and what they could learn from it. Circle the one that surprised you most.
+```
+
+```vocab
+Observation: One thing you recorded facts about. Usually one row of a table.
+Variable: One characteristic recorded for every observation. Usually one column.
+Value: The content of a single cell.
+Metadata: Data that describes other data, such as who collected it and when.
+Data dictionary: A table that explains what each column means.
+Data life cycle: The stages data passes through: ask, collect, store, clean, analyze, share.
+```
+
+```links
+Youcubed, Unit 1: Data Tells a Story | https://hsdatascience.youcubed.org/section/unit-1-section-1/ | Free, longer activities about variability and personal data
+```
+
+```quiz
+? A table has one row for each game a soccer team played. What is one observation?
+- One player
++ One game
+- One goal
+- The whole season
+! Each row is one game, so one observation is one game.
+? Which of these is metadata for our survey?
+- A student's commute time
++ The date the survey was given
+- The average sleep time
+- The number in row 7
+! Metadata describes the dataset itself. The survey date does that.
+? Which stage usually takes the most time?
+- Ask
++ Clean
+- Share
+- Store
+! Real data is messy. Cleaning often takes longer than analysis.
+? A bathroom scale always reads 3 pounds too high. Are its readings data?
+- No, because they are wrong
++ Yes, but the recordings have an error
+- Only if you fix them
+- Only if they are saved in a computer
+! Recorded observations are data even when they are flawed. That is why you ask how data was recorded.
+```

@@ -1,0 +1,97 @@
+## Start with a question
+
+Here's a question people argue about: **do students who spend more time on screens sleep less?**
+
+You could argue about it all lunch. Or you could ask 200 students, write down the answers, and look. That second choice is data science. You start with a question, collect evidence, and let the evidence push back on what you believed.
+
+Data science mixes three things:
+
+- **Statistics**, which helps you tell a real pattern from a lucky one
+- **Computing**, which lets you handle 200 rows, or 200 million, without losing your mind
+- **Storytelling**, which turns your result into something another person can use
+
+You don't need experience with any of them. This course starts at zero.
+
+## Your year in four quarters
+
+1. **Data and spreadsheets.** What data is, how to summarize it, and how charts can help or mislead.
+2. **Python.** Writing code that does in one second what took you an afternoon by hand.
+3. **Statistics and stories.** Chance, samples, better charts, and a look inside AI chatbots.
+4. **Your capstone.** A project on a question *you* choose.
+
+## Run your first code
+
+You won't learn to write Python until Quarter 2, but you can run it today. The box below holds real code and 200 survey answers from an imaginary school. Press **Run**. The first run takes a little while because your browser is loading Python.
+
+```run
+import pandas as pd
+
+survey = pd.read_csv("survey.csv")
+print("Number of students:", len(survey))
+print("Average hours of sleep:", round(survey["sleep_hours"].mean(), 1))
+```
+
+Doctors recommend 8 to 10 hours of sleep for teenagers. What do you notice about this school?
+
+Now change something. That's how you learn code: poke it and see what happens.
+
+```task 1-1a | Ask a different question
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Change "sleep_hours" to "screen_hours", then press Check
+answer = survey["sleep_hours"].mean()
+print(round(answer, 1))
+--- hint
+Only the word inside the quotation marks needs to change. Keep the quotation marks.
+--- check
+assert abs(answer - 4.6365) < 0.02, "The answer is still the old average. Did you change sleep_hours to screen_hours?"
+```
+
+## When you see red text
+
+Error messages look scary. They aren't grades. They're the computer telling you which line confused it. Professional programmers see them every single day. Read the **last line** of an error first, because that's where the useful part is.
+
+## Where your work lives
+
+This site has no accounts and never asks for your name. Your code and progress are saved **only in this browser on this device**. That has two effects:
+
+- Nobody else can see your work unless you give it to them.
+- If you switch computers or clear your browser, your work won't follow you.
+
+So download anything important. Every lesson has a **Download as notebook** button, and the Progress page can save a backup file.
+
+```try Away from the screen: one question, ten people
+Choose a question with a short answer, such as "How many minutes did it take you to get to school?" Ask ten classmates and write the answers on paper. Then answer these three questions:
+1. What was the most surprising answer?
+2. Did everyone understand your question the same way?
+3. What would you ask next?
+```
+
+```vocab
+Data: Facts, measurements or observations that have been recorded.
+Data science: Using statistics, computing and communication to answer questions with data.
+Code: Instructions written in a language a computer can follow.
+Error message: The computer's explanation of what it could not do, and where.
+```
+
+```quiz
+? Which of these is the best first step in a data science project?
+- Open a spreadsheet
+- Make a colorful chart
++ Ask a clear question
+- Learn every Python command
+! Tools come later. A clear question tells you which data and tools you need.
+? Your code shows a long red error. What should you read first?
+- The first line
++ The last line
+- Only the line numbers
+- Nothing, just delete everything
+! The last line names the problem. The lines above show where it happened.
+? Where does this site save your work?
+- In your school account
+- On the teacher's computer
++ In this browser, on this device
+- Nowhere
+! There are no accounts. Download your work if you need it somewhere else.
+```

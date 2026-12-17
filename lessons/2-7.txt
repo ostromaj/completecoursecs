@@ -1,0 +1,162 @@
+## Choosing columns
+
+One column uses one pair of brackets. Several columns use a **list** inside the brackets, so you'll see two pairs.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+survey[["grade", "sleep_hours"]].head()
+```
+
+## Choosing rows
+
+Here's the big idea. A comparison on a column gives a True or False for **every row**.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+long_trip = survey["commute_min"] > 45
+print(long_trip.head(8))
+print("How many are True:", long_trip.sum())
+```
+
+That column of True and False is called a **mask**. Put it inside brackets and Pandas keeps only the True rows.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+far = survey[survey["commute_min"] > 45]
+print(len(far), "students travel more than 45 minutes")
+far.head()
+```
+
+Read it as: "survey, **where** survey's commute is more than 45."
+
+## Combining conditions
+
+Pandas uses symbols instead of words, and each condition needs its own parentheses.
+
+| Meaning | Symbol |
+|---|---|
+| and | `&` |
+| or | `\|` |
+| not | `~` |
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+tired_riders = survey[(survey["transport"] == "Bus") & (survey["sleep_hours"] < 6.5)]
+print(len(tired_riders))
+
+on_foot = survey[survey["transport"].isin(["Walk", "Bike"])]
+print(len(on_foot))
+```
+
+`isin` is a tidy way to say "any of these."
+
+```task 2-7a | Grade 9 bus riders
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Keep only students who are in grade 9 AND ride the bus. Call it group.
+# 2. Store how many there are in how_many.
+# 3. Store their mean sleep_hours in mean_sleep.
+
+--- hint
+Use == for each test, & between them, and parentheses around each one.
+len(group) counts rows.
+--- check
+t = pd.read_csv("survey.csv")
+e = t[(t.grade == 9) & (t.transport == "Bus")]
+assert len(group) == len(e), f"Your group has {len(group)} rows. Check both conditions."
+assert how_many == len(e), "how_many should be the number of rows in group."
+assert abs(mean_sleep - e.sleep_hours.mean()) < 0.01, "mean_sleep should be the average sleep of this group only."
+```
+
+## Rows and columns together with loc
+
+`loc` takes rows first, then columns: `df.loc[rows, columns]`.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+survey.loc[survey["sleep_hours"] < 5.5, ["student_id", "grade", "sleep_hours", "screen_hours"]]
+```
+
+## Sorting
+
+```run
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+songs.sort_values("plays", ascending=False).head(3)
+```
+
+Pandas moves whole rows together, so you can't scramble your data the way you can in a sheet.
+
+## Comparing groups
+
+`groupby` splits the table, calculates for each group, and stacks the answers.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+survey.groupby("transport")["commute_min"].median()
+```
+
+```task 2-7b | Which snack earns the most?
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# 1. Add a revenue column (price times units_sold)
+# 2. Use groupby to total revenue for each item. Call it by_item.
+# 3. Store the name of the top earner in winner (a string).
+
+--- hint
+snacks.groupby("item")["revenue"].sum() gives one total per item.
+by_item.idxmax() returns the name with the biggest value. You can also read the table and type the name.
+--- check
+assert "revenue" in snacks.columns, "Add a revenue column first."
+assert abs(by_item["Popcorn"] - 1512) < 0.01, "by_item should hold the total revenue for each item."
+assert winner == "Popcorn", "Look at by_item again. Which total is largest?"
+```
+
+Lemonade sold the most *cups*. Popcorn earned the most *money*. "Best seller" depends on what you measure, so always say which.
+
+```vocab
+Mask: A column of True and False values used to pick rows.
+Boolean indexing: Filtering a table with a mask.
+loc: A way to choose rows and columns by label or condition.
+groupby: Split a table into groups and summarize each one.
+```
+
+```links
+DataCamp: Data Manipulation with pandas | https://www.datacamp.com/courses/data-manipulation-with-pandas | Practice with filtering and grouping
+```
+
+```quiz
+? What does survey["grade"] == 10 give you?
+- The grade 10 rows
++ A True or False for every row
+- The number 10
+- An error
+! That's the mask. Put it inside survey[...] to get the rows.
+? Which one is written correctly?
+- df[df["a"] > 1 and df["b"] < 5]
+- df[df["a"] > 1 & df["b"] < 5]
++ df[(df["a"] > 1) & (df["b"] < 5)]
+- df[(df["a"] > 1) + (df["b"] < 5)]
+! Use & with parentheses around each condition.
+? How do you select two columns?
+- df["a", "b"]
++ df[["a", "b"]]
+- df("a", "b")
+- df["a"]["b"]
+! Put a list of names inside the brackets.
+? mask.sum() gives 12. What does that mean?
+- The values add up to 12
++ 12 rows match the condition
+- 12 columns
+- The mask is broken
+! True counts as 1 and False as 0.
+```

@@ -1,0 +1,88 @@
+## Data jobs hide everywhere
+
+You don't have to work at a tech company. Hospitals, sports teams, farms, newsrooms, city governments and game studios all need people who can read data.
+
+| Job | What they do | You've already tried it |
+|---|---|---|
+| **Data analyst** | Answer questions and build reports | Your Quarter 1 brief |
+| **Data engineer** | Build pipelines and databases | Lesson 2-8 |
+| **Data scientist** | Explore, test ideas and build models | Your capstone |
+| **Machine learning engineer** | Put models into working products | Lesson 4-5 |
+| **Data journalist** | Tell stories with numbers | Your three-chart story |
+| **Statistician** | Design studies and measure uncertainty | Samples and polls |
+
+Paths vary. Many data jobs ask for a bachelor's degree, and some ask for more. Others are open to people with certificates, an associate degree or an apprenticeship plus strong projects. Look at real job listings to see what employers near you want.
+
+## Research one job
+
+Use the U.S. government's *Occupational Outlook Handbook*. Choose one job and write down:
+
+1. What does a normal day look like?
+2. What education do most people have?
+3. What's the typical pay, and what year is that number from?
+4. Is the number of jobs expected to grow?
+5. Which of your skills fits? Which is missing?
+
+Hold on, you know a trick question when you see one. "Typical pay" is usually a **median**. Why would they choose that?
+
+## The informational interview
+
+An **informational interview** is a short talk where you ask a person about their work. You aren't asking for a job. Your teacher will arrange or approve each one.
+
+Good questions:
+
+- What did you do yesterday at work?
+- What's the most annoying part of your job?
+- What do you wish you'd learned in high school?
+- How do you check your work when the answer matters?
+- What would you look for in an intern?
+
+Be on time, take notes, and send a thank-you message within a day. Mention one specific thing you learned.
+
+## Start your résumé
+
+A student résumé fits on one page. For each project, write what you **did**, with what **tool**, and what **came of it**.
+
+> **Weak:** "Worked on a data project."
+>
+> **Strong:** "Analyzed 150 snack sales records in Python and found that popcorn earned the most money even though lemonade sold more units."
+
+Sections to include: name and contact, education, projects with a portfolio link, skills, activities and jobs. Be honest about your level. "Beginning Python" is a fine thing to write.
+
+Keep your résumé private. Don't upload your address or phone number to a public portfolio.
+
+```try Practice interview
+In pairs, take turns as interviewer and candidate. Ask: "Tell me about a project you're proud of." Answer in under a minute: what was the question, what did you do, what did you find, and what would you do differently? Give one compliment and one suggestion.
+```
+
+```vocab
+Portfolio: A collection of your best work that others can see.
+Résumé: A one-page summary of your education, skills and experience.
+Informational interview: A short conversation to learn about someone's job.
+Internship: Supervised work meant for learning.
+```
+
+```links
+Occupational Outlook Handbook: Data Scientists | https://www.bls.gov/ooh/math/data-scientists.htm | Official U.S. information on pay, education and growth
+```
+
+```quiz
+? Which job focuses on building pipelines and databases?
+- Data journalist
++ Data engineer
+- Statistician
+- Data analyst
+! Data engineers make sure clean data arrives where it's needed.
+? What's the goal of an informational interview?
+- To get hired on the spot
++ To learn about someone's work
+- To sell something
+- To test the other person
+! You're there to ask and listen.
+? Which résumé line is strongest?
+- Good at computers
+- Did a project
++ Cleaned a 63-row survey in Pandas and removed 9 bad records
+- Hard worker
+! It names the action, the tool and the result.
+```

@@ -1,0 +1,122 @@
+## What is EDA?
+
+**Exploratory data analysis**, or EDA, is the stage where you wander on purpose. You make quick, ugly charts to learn what's there. Later you'll choose a few and make them beautiful.
+
+## A path to follow
+
+1. **Look.** `head`, `shape`, `info`
+2. **One variable at a time.** Histogram for numbers, `value_counts` for categories
+3. **Two at a time.** Scatter, box plot or grouped bars
+4. **Ask "compared with what?"** A number alone means little
+5. **Chase surprises.** Is it real, or a mistake?
+
+Write one sentence after every chart. If you can't say what you learned, you don't need that chart.
+
+## Watch it happen
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# One variable
+print(survey["sleep_hours"].describe().round(2))
+
+# Two variables: does sleep differ by grade?
+print(survey.groupby("grade")["sleep_hours"].agg(["count", "mean", "median"]).round(2))
+```
+
+Look at `count` before you trust `mean`. A group of 5 people can have a wild average just by luck.
+
+## Do two numbers move together?
+
+**Correlation** puts a number on it, from −1 to 1.
+
+| Value | Meaning |
+|---|---|
+| Near 1 | As one goes up, so does the other |
+| Near 0 | No straight-line pattern |
+| Near −1 | As one goes up, the other goes down |
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+print("Screen time and sleep:", round(survey["screen_hours"].corr(survey["sleep_hours"]), 2))
+print("Commute and sleep:    ", round(survey["commute_min"].corr(survey["sleep_hours"]), 2))
+```
+
+Always plot it too. Correlation sees only straight lines, and one outlier can fool it. And remember: a correlation isn't proof that one thing causes the other.
+
+```task 4-4a | Which drink loves the cold?
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# Find the correlation between temp_f and units_sold for:
+#   Lemonade  -> lemonade_r
+#   Hot cocoa -> cocoa_r
+
+--- hint
+Filter to one item first, then use df["temp_f"].corr(df["units_sold"]).
+--- check
+t = pd.read_csv("snacks.csv")
+f = lambda i: t[t.item==i].temp_f.corr(t[t.item==i].units_sold)
+assert abs(lemonade_r - f("Lemonade")) < 0.01, "Check lemonade_r. Did you filter to Lemonade first?"
+assert abs(cocoa_r - f("Hot cocoa")) < 0.01, "Check cocoa_r. Did you filter to Hot cocoa first?"
+```
+
+## The danger of digging too long
+
+Test enough combinations and something will look amazing by pure luck. If you check 20 unrelated pairs, finding one "pattern" is normal. This is called **data dredging**.
+
+Protect yourself:
+
+- Keep your original question on the screen
+- Say how many things you tried
+- Call a surprise a *lead*, not a *discovery*
+
+## Choosing your figures
+
+By the end of two weeks you may have 20 charts. Pick **three to five**. For each one, ask:
+
+1. Does it help answer my question?
+2. Does it say something the others don't?
+3. Would the story break without it?
+
+Save the rest in a section called "Other things I tried." It shows your work without burying your reader.
+
+## Weekly checkpoints
+
+**End of week 1:** data loaded and cleaned, one chart per important variable, three surprises written down.
+
+**End of week 2:** at least two comparisons, your three to five figures chosen, and a one-sentence answer to your question.
+
+```try Gallery walk
+Post one unfinished chart on the wall with a blank sheet below it. Walk around and leave sticky notes: one "I notice" and one "I wonder" for each chart. Take yours down and use the best question.
+```
+
+```vocab
+EDA: Exploratory data analysis; looking through data to find patterns, problems and questions.
+Correlation: A number from -1 to 1 that measures how closely two variables follow a straight line.
+Data dredging: Searching so many combinations that a lucky pattern looks real.
+```
+
+```quiz
+? One group has a mean of 9.5 hours of sleep, but a count of 2. What should you think?
+- Amazing discovery
++ Too few people to trust
+- The mean is calculated wrong
+- Remove the other groups
+! Small groups swing wildly, as you saw with coins.
+? A correlation of -0.9 means what?
+- No relationship
+- A weak one
++ As one goes up, the other strongly tends to go down
+- One causes the other to fall
+! The sign gives direction, and 0.9 is strong. It still isn't proof of cause.
+? You tried 30 comparisons and one looks striking. What's the honest report?
+- Show only that one
++ Say you tried 30 and treat it as a lead
+- Try 30 more
+- Round it up
+! With 30 tries, luck will usually hand you something.
+```

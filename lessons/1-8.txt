@@ -1,0 +1,106 @@
+## You collected it, so you protect it
+
+When people give you data, they trust you with it. Losing it can hurt them, even if you meant well. Three habits prevent most trouble.
+
+### 1. Collect less
+Data you never collected can't leak. Do you really need birthdays to study sleep? Ask for the grade level instead.
+
+### 2. Limit who can open it
+**Access control** means deciding who may see or change data. Use the rule of **least privilege**: give people only the access they need, and only for as long as they need it.
+
+In Google Drive, sharing has levels:
+
+| Level | Can do |
+|---|---|
+| Viewer | Read only |
+| Commenter | Read and leave comments |
+| Editor | Change or delete anything |
+
+Careful with "Anyone with the link." Links get forwarded.
+
+### 3. Scramble it
+**Encryption** turns readable information into nonsense using a secret **key**. Only someone with the right key can turn it back. When a web address starts with `https`, your browser and the site are encrypting what they send.
+
+## Build a tiny cipher
+
+About 2,000 years ago, Julius Caesar shifted each letter in his messages. With a key of 3, A becomes D. Run it, then change the key.
+
+```run
+def shift(text, key):
+    result = ""
+    for letter in text.upper():
+        if letter.isalpha():
+            result += chr((ord(letter) - 65 + key) % 26 + 65)
+        else:
+            result += letter
+    return result
+
+secret = shift("MEET AT THE SNACK STAND", 3)
+print(secret)
+print(shift(secret, -3))
+```
+
+Don't worry about how every line works yet. Notice that the *same key* locks and unlocks the message.
+
+```task 1-8a | Crack the code
+def shift(text, key):
+    result = ""
+    for letter in text.upper():
+        if letter.isalpha():
+            result += chr((ord(letter) - 65 + key) % 26 + 65)
+        else:
+            result += letter
+    return result
+
+mystery = "KHAH PZ WVDLY"
+
+# Try different keys until the message makes sense
+key = 1
+message = shift(mystery, -key)
+print(message)
+--- hint
+There are only 25 keys worth trying. Change the number and run it again.
+The key is between 5 and 10.
+--- check
+assert message == "DATA IS POWER", "Not readable yet. Try another key."
+```
+
+You just broke encryption by trying every key. That's called **brute force**, and it worked because there are only 25 choices. Modern encryption uses so many possible keys that trying them all would take far longer than the universe has existed. **Never use a Caesar cipher to protect anything real.**
+
+## When something goes wrong
+
+A **data breach** is when people see data they shouldn't. If you share something by accident: stop sharing it, tell an adult or the data's owner right away, and don't hide it. Fast and honest limits the damage.
+
+```try Write a data safety plan
+Your class will survey students about sleep. In five sentences or fewer, say: what you'll collect, what you'll leave out, who can open the file and at what level, where it will be kept, and when it will be deleted.
+```
+
+```vocab
+Access control: Rules about who may see or change data.
+Least privilege: Giving people only the access they need.
+Encryption: Scrambling information so only someone with the key can read it.
+Key: The secret used to lock or unlock encrypted information.
+Brute force: Trying every possible key until one works.
+Data breach: When data is seen or taken by someone who shouldn't have it.
+```
+
+```quiz
+? A classmate needs to read your survey results but not change them. Which level should you give?
+- Editor
++ Viewer
+- Owner
+- Anyone with the link
+! Least privilege: reading only needs Viewer.
+? Why is a Caesar cipher unsafe today?
+- It uses letters
+- It's too old to run
++ There are so few keys that a computer can try them all
+- It makes the message longer
+! Twenty-five keys take a computer less than a blink.
+? What's the safest way to protect a birthday you don't need?
+- Encrypt it twice
+- Email it to yourself
++ Don't collect it
+- Put it in a hidden column
+! Hidden columns can be unhidden. Data you never collected can't leak.
+```

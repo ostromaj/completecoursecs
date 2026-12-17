@@ -1,0 +1,156 @@
+## It's a guessing game
+
+Finish this sentence: "Peanut butter and ___."
+
+You probably thought *jelly*. You didn't look it up. You've heard that pattern many times. A **large language model**, the engine inside chatbots like ChatGPT, Claude and Gemini, plays that same game. It predicts what comes next, adds it, and then predicts again.
+
+## Build one yourself
+
+This tiny model reads some text and counts which word follows which. Then it writes by picking a likely next word, over and over.
+
+```run
+import random
+
+text = """the cat sat on the mat the cat ate the fish
+the dog sat on the rug the dog chased the cat
+the fish swam in the bowl the cat watched the fish"""
+words = text.split()
+
+# Learn: which words follow each word?
+follows = {}
+for now, nxt in zip(words, words[1:]):
+    follows.setdefault(now, []).append(nxt)
+
+print("After 'the':", follows["the"])
+
+# Write: keep choosing a next word
+word = "the"
+story = [word]
+for i in range(12):
+    word = random.choice(follows.get(word, ["the"]))
+    story.append(word)
+print(" ".join(story))
+```
+
+Run it several times. It sounds *almost* right, and it means nothing. Your model doesn't know what a cat is. It only knows what tends to come after "cat."
+
+```task 3-6a | What comes next?
+words = "i like pizza i like tacos i like pizza i want pizza".split()
+
+follows = {}
+for now, nxt in zip(words, words[1:]):
+    follows.setdefault(now, []).append(nxt)
+
+# 1. Store the list of words that follow "like" in after_like
+# 2. Store the most common one in best_guess
+# 3. Store the probability of that word in chance (count divided by total)
+
+--- hint
+after_like = follows["like"]
+after_like.count("pizza") counts one word. len(after_like) is the total.
+--- check
+assert after_like == ["pizza","tacos","pizza"], "Look up 'like' in follows."
+assert best_guess == "pizza", "Which word shows up most after like?"
+assert abs(chance - 2/3) < 0.001, "chance is the count of your best guess divided by how many words follow like."
+```
+
+## What the big models add
+
+### 1. Tokens
+Large models don't work with whole words. They break text into **tokens**, which are common chunks. "Unbelievable" might become `un`, `believ`, `able`. This lets the model handle words it has never seen. Splitting text this way is called **tokenization**.
+
+### 2. Embeddings
+Computers need numbers, so each token becomes a long list of numbers called an **embedding**. You can think of it as a spot on a map of meaning, where similar words sit close together.
+
+Here's a make-believe map with only two directions. Real ones use hundreds or thousands.
+
+```run
+import matplotlib.pyplot as plt
+
+words = {"cat": (2, 8), "dog": (2.6, 7.6), "hamster": (1.7, 7.1),
+         "pizza": (8, 2.4), "taco": (8.5, 2.9), "noodle": (7.6, 1.7),
+         "bus": (7.5, 8.2), "bike": (8.2, 7.7)}
+
+for w, (x, y) in words.items():
+    plt.scatter(x, y, color="#2446d8")
+    plt.text(x + 0.15, y, w)
+plt.xlim(0, 10); plt.ylim(0, 10)
+plt.title("Words with similar meanings sit close together")
+plt.xlabel("Direction 1"); plt.ylabel("Direction 2")
+plt.show()
+```
+
+### 3. Attention
+Your tiny model looked back exactly one word. Read this:
+
+> "The trophy didn't fit in the suitcase because **it** was too big."
+
+What does *it* mean? You looked back, linked *it* to *trophy*, and understood. **Self-attention** lets a model do something similar. For each token, it weighs how much every earlier token matters, then mixes in information from the important ones.
+
+A model design built on attention is a **transformer**. Chatbots mostly use a **decoder-only transformer**, which looks only at the tokens that came before and predicts the next one.
+
+### 4. Practice on an enormous scale
+Your model read 30-some words. Large models train on huge amounts of text, adjusting billions of internal numbers to make their guesses better. People then give feedback to make answers more useful and safer.
+
+## Why they get things wrong
+
+The model was built to produce *likely* text, not to check facts. So watch for:
+
+- **Hallucinations.** A confident answer that is simply made up, including fake quotes, sources and statistics
+- **Old information.** Training stops on some date, called the knowledge cutoff. Unless the tool can search, it may not know about later events.
+- **Bias.** It learned from human writing, including unfair parts
+- **Privacy.** What you type may be stored. Never enter personal details about you or anyone else.
+
+## Using AI well in this class
+
+1. Follow your teacher's rule for each assignment.
+2. Use it to **understand**, not to skip thinking. "Explain this error" teaches you more than "Write my project."
+3. **Check every fact, number and line of code** against something else.
+4. **Say when you used it** and what for.
+
+If you can't explain your own code, it isn't yours yet.
+
+```try Catch the mistake
+With your teacher's approval, or with your teacher driving on the projector, ask a chatbot a question you already know well: your neighborhood, your sport, your favorite game. Mark what's right, what's wrong, and what sounds sure but can't be checked. Report your findings as a small table.
+```
+
+```vocab
+Large language model: A program trained on huge amounts of text to predict what comes next.
+Token: A chunk of text, often a word or part of a word.
+Tokenization: Splitting text into tokens.
+Embedding: A list of numbers that stands for a token's meaning.
+Self-attention: A method for weighing how much other tokens matter to each token.
+Transformer: A model design built on attention.
+Hallucination: A confident but false answer from an AI.
+```
+
+```links
+IBM SkillsBuild for high school students | https://skillsbuild.org/students | Free AI courses and a teacher toolkit; for ages 13 and up
+```
+
+```quiz
+? What does a large language model basically do?
+- Looks up answers in an encyclopedia
++ Predicts the next token again and again
+- Copies a person's typing
+- Thinks exactly like a human
+! It generates likely text one token at a time.
+? What is an embedding?
+- A type of chart
++ Numbers that stand for a token's meaning
+- A hidden message
+- A password
+! Similar tokens get similar numbers, so they sit close together.
+? Why did your tiny model write nonsense?
+- It had a bug
++ It looked back only one word
+- Cats can't talk
+- Random choices are illegal
+! With only one word of context, it can't keep track of meaning. Attention lets large models look back much further.
+? An AI gives you a quote and a source. What should you do?
+- Trust it, it sounded sure
++ Look up the source yourself
+- Ask it if it's sure
+- Change a few words
+! Models can invent sources. Asking the same model again isn't an independent check.
+```

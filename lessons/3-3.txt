@@ -1,0 +1,158 @@
+## Tasting the soup
+
+To check whether soup is salty, you taste one spoonful. You don't drink the pot. It works *if you stir first*.
+
+- The **population** is everyone you want to know about: the pot
+- A **sample** is the part you actually measure: the spoonful
+- Stirring is **random selection**, which gives everyone an equal chance to be picked
+
+## Let's poll our school
+
+Pretend our 200 survey students are the whole population. In reality you'd never know the true answer, but here we do, so we can see how well sampling works.
+
+```run
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+print("True share who ride the bus:", (survey["transport"] == "Bus").mean())
+
+for i in range(5):
+    sample = survey.sample(20)
+    print("Sample of 20 says:", round((sample["transport"] == "Bus").mean(), 2))
+```
+
+Each sample gives a different answer. Nobody did anything wrong. This is **sampling variability**.
+
+## Bigger samples wobble less
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+is_bus = survey["transport"] == "Bus"
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.5), sharex=True)
+for ax, size in zip(axes, [10, 80]):
+    shares = [is_bus.sample(size).mean() for i in range(1000)]
+    ax.hist(shares, bins=20, range=(0, 1), color="#2446d8", edgecolor="white")
+    ax.axvline(is_bus.mean(), color="#d6246e", linewidth=3)
+    ax.set_title(f"1,000 polls of {size} students")
+    ax.set_xlabel("Share who ride the bus")
+plt.tight_layout()
+plt.show()
+```
+
+Both pictures center on the truth, the pink line. But the polls of 80 cluster tightly, and the polls of 10 are all over the place.
+
+```task 3-3a | Measure the wobble
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Take 500 samples of 25 students each.
+# Save the mean sleep_hours of each sample in a list named means.
+
+means = []
+
+print(len(means))
+--- hint
+Use for i in range(500): and survey["sleep_hours"].sample(25).mean().
+Append each mean to the list.
+--- check
+assert len(means) == 500, f"means has {len(means)} values. It should have 500."
+assert len(set(round(m, 4) for m in means)) > 20, "The means are all the same. Take a new sample inside the loop."
+import statistics as _s
+_sd = _s.stdev(means)
+assert 0.1 < _sd < 0.28, "The wobble doesn't look right for samples of 25. Check the sample size and column."
+```
+
+## Margin of error
+
+News reports say things like "52%, plus or minus 3 points." That **margin of error** is a range for the normal wobble of a random sample. Pollsters usually set it so that about 95 out of 100 polls done the same way would land within it.
+
+For a yes-or-no question, a quick estimate is **1 ÷ √n**, where *n* is the number of people asked.
+
+| People asked | Margin of error |
+|---|---|
+| 25 | about 20 points |
+| 100 | about 10 points |
+| 400 | about 5 points |
+| 1,000 | about 3 points |
+| 10,000 | about 1 point |
+
+To cut the margin in half, you need **four times** as many people. That's why many polls stop around 1,000.
+
+And here's the weird part: for a big population, its size barely matters. A thousand people work about as well for Maryland as for the whole country, as long as the soup is stirred.
+
+```task 3-3b | Is the race too close?
+import math
+
+# A poll asked 625 voters. 51% chose the new mascot.
+n = 625
+result = 51
+
+# 1. Estimate the margin of error in points: 100 divided by the square root of n
+# 2. Find the low and high ends of the range
+margin = 0
+low = 0
+high = 0
+
+print(low, "to", high)
+--- hint
+math.sqrt(n) is the square root of n.
+low is result - margin. high is result + margin.
+--- check
+assert margin == 4, "100 divided by the square root of 625 is 4."
+assert low == 47 and high == 55, "Subtract the margin for low and add it for high."
+```
+
+The range runs from 47 to 55, so you can't be confident the new mascot is really ahead. Headlines often skip that.
+
+## When the soup isn't stirred
+
+A **biased sample** leaves some people out in a way that changes the answer. A bigger biased sample is still biased. You just get the wrong answer with more confidence.
+
+- **Convenience:** you ask only your friends
+- **Self-selection:** only people with strong feelings fill out an online poll
+- **Undercoverage:** a phone survey misses people without phones
+
+Suppose you ask about the bus schedule, but only survey people standing in the parking lot. No margin of error can fix that.
+
+```try Away from the screen: bead poll
+Mix two colors of beads or paper squares in a bag, without saying how many. Teams draw samples of 5, then 20, putting them back each time. Plot every team's answer on the board for each size. Estimate the true mix, then count.
+```
+
+```vocab
+Population: Everyone or everything you want to know about.
+Sample: The part of the population you actually measure.
+Random sample: A sample where everyone has an equal chance of being chosen.
+Sampling variability: The natural differences between samples from the same population.
+Margin of error: How far a random sample's result may reasonably be from the truth.
+Biased sample: A sample that favors some people over others in a way that changes results.
+```
+
+```quiz
+? You want to know how all 2,000 students feel about lunch and ask 100. What's the population?
+- The 100 students
++ All 2,000 students
+- The lunches
+- The teachers
+! The population is everyone you want to learn about.
+? A poll of 400 has a margin near 5 points. How many people get it down to about 2.5?
+- 500
+- 800
++ 1,600
+- 4,000
+! Half the margin needs four times the people.
+? A website poll gets one million votes from its own fans. Is it reliable for the whole country?
+- Yes, it's huge
++ No, the sample is biased
+- Yes, if it's anonymous
+- Only if it has a chart
+! Size can't fix a sample that wasn't random.
+? Two random samples from one school give different answers. Why?
+- Somebody cheated
+- The math is wrong
++ Samples naturally vary
+- The school changed
+! That's sampling variability.
+```

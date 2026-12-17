@@ -1,0 +1,73 @@
+## Your job
+
+Make a notebook that tells a true story with **exactly three charts**. Not two. Not seven. Three forces you to choose.
+
+```notebook
+q3-project.ipynb | Quarter 3 project starter
+```
+
+## The three roles
+
+1. **Set the scene.** What's normal? A histogram or bar chart often works.
+2. **Show the twist.** What's different, surprising or changing? Try a scatter plot, box plot or line.
+3. **Land the point.** The one chart you'd keep if you could only keep one. Highlight what matters.
+
+Example using our survey:
+
+| Chart | Title |
+|---|---|
+| 1. Histogram | Most students get less than 8 hours of sleep |
+| 2. Box plot | Bus riders face the longest mornings |
+| 3. Scatter | But screen time tracks with sleep more closely than commute does |
+
+Notice how chart 3 answers the question raised by chart 2.
+
+## Choosing data
+
+Use one of the course datasets or bring your own CSV. Good places to look are on the Data page. Check three things first:
+
+- Are you allowed to use it?
+- Does it have at least 50 rows and 2 useful columns?
+- Can you say who collected it, and how?
+
+## Plan
+
+- **Days 1 and 2:** Choose a topic, load the data, and sketch your three charts on paper.
+- **Days 3 and 4:** Build rough versions of all three.
+- **Day 5:** Partner review. Cover the text. Can your partner tell the story from the charts alone?
+- **Days 6 and 7:** Rewrite titles, add alt text, write your conclusion, and publish to GitHub.
+
+## Checklist
+
+- Each title states a finding
+- All axes are labeled, with units
+- No chart depends on color alone
+- Each chart has alt text in the cell below it
+- The words never claim more than the data shows
+- The notebook runs from top to bottom
+- You say where the data came from and whether you used AI
+
+## How you'll be graded
+
+| | 4 Strong | 3 Good | 2 Getting there | 1 Beginning |
+|---|---|---|---|---|
+| **Story** | Each chart leads to the next | Charts share a topic and a point | Charts share only a topic | No connection |
+| **Chart choice** | Best type for each question | Good types, one could improve | One wrong type | Types don't fit |
+| **Design** | Clear, honest and accessible | One or two small problems | Cluttered or unlabeled | Misleading |
+| **Claims** | Careful and fully supported | Mostly supported | Some overreach | Unsupported |
+| **Code** | Clean and runs top to bottom | Runs with a small fix | Parts don't run | Doesn't run |
+
+```quiz
+? Your three charts could go in any order. What does that suggest?
+- They're perfect
++ They aren't telling a story yet
+- You need more charts
+- The colors are wrong
+! In a story, each step depends on the one before it.
+? Which is good alt text?
+- "Chart"
+- "A pretty blue picture"
++ "Histogram of sleep for 200 students. Most fall between 6 and 8.5 hours."
+- "See above"
+! It says the chart type, the data and the main point.
+```

@@ -1,0 +1,156 @@
+## Why leave spreadsheets?
+
+Spreadsheets are great until you have a million rows, or need to repeat the same 30 steps every Monday. Code fixes both. You write the steps once, and the computer repeats them perfectly forever.
+
+**Python** is the most common language for data science because it reads almost like English.
+
+## Notebooks
+
+Data scientists often write code in a **notebook**: a page that mixes writing with boxes of code called **cells**. Google's version is **Colab**. This site has its own, called the **Notebook Lab**. Both use the same kind of file, ending in `.ipynb`, so you can move work between them.
+
+Press the Run button on a cell, or hold **Shift** and press **Enter**.
+
+## Printing
+
+`print()` shows something on the screen. Words need quotation marks. Words in code are called **strings**.
+
+```run
+print("Hello, data!")
+print(7 + 5)
+print("7 + 5")
+```
+
+Look closely at lines two and three. With quotation marks, Python treats the math as plain text.
+
+## Variables
+
+A **variable** is a name for a value you want to keep. Picture a labeled box.
+
+```run
+cups = 38
+price = 1.50
+revenue = cups * price
+print(revenue)
+```
+
+The `=` sign means "store the right side in the name on the left." It isn't asking if they're equal.
+
+Rules for names:
+
+- Use letters, numbers and underscores, like `cups_sold`
+- Don't start with a number
+- No spaces
+- `Cups` and `cups` are two different boxes
+
+Choose names that explain themselves. `x` is a mystery. `cups_sold` is a gift to your future self.
+
+## Types
+
+| Type | Python calls it | Example |
+|---|---|---|
+| Text | `str` | `"Bus"` |
+| Whole number | `int` | `38` |
+| Decimal | `float` | `1.5` |
+| True or false | `bool` | `True` |
+
+```run
+item = "Lemonade"
+cups = 38
+price = 1.5
+is_cold = True
+print(type(item), type(cups), type(price), type(is_cold))
+```
+
+Types matter because `+` joins strings but adds numbers: `"3" + "4"` gives `"34"`. Use `int("3")` or `float("3.5")` to turn text into a number.
+
+## Mixing words and numbers
+
+Put an **f** before the first quotation mark and wrap variables in curly braces. This is called an **f-string**.
+
+```run
+item = "Lemonade"
+cups = 38
+print(f"We sold {cups} cups of {item}.")
+print(f"At $1.50 each, that is ${cups * 1.5:.2f}.")
+```
+
+The `:.2f` means "show two digits after the decimal point."
+
+```task 2-1a | Popcorn money
+# Popcorn costs $2.00 and you sold 22 bags.
+# Make three variables: price, bags, and revenue.
+# Calculate revenue from the other two, then print it.
+
+--- hint
+Start with price = 2.00 on its own line.
+Multiply using *, like revenue = price * bags.
+--- check
+assert price == 2, "price should be 2.00."
+assert bags == 22, "bags should be 22."
+assert revenue == 44, "revenue should be price times bags."
+assert "*" in code, "Let Python do the multiplying."
+assert "44" in out, "Print the revenue so people can see it."
+```
+
+```task 2-1b | Debug this
+# This code has three mistakes. Fix them one at a time.
+# Press Run after each fix and read the error.
+
+favorite lunch = "Tacos"
+votes = "56"
+print("Votes for {favorite_lunch}:", votes + 10)
+--- hint
+Variable names can't contain spaces.
+Is votes a number, or text that looks like a number?
+Something is missing before the first quotation mark in print.
+--- check
+assert favorite_lunch == "Tacos", "Keep the lunch as Tacos."
+assert "Votes for Tacos:" in out, "The line should say Votes for Tacos. Did you add the f?"
+assert "66" in out, "56 plus 10 should show 66."
+```
+
+## Comments
+
+Python ignores everything after a `#`. Use comments to explain *why* you did something. The code already shows *what*.
+
+```vocab
+Notebook: A document that mixes writing with runnable code cells.
+Cell: One block of code or text in a notebook.
+Variable: A name that stores a value.
+String: Text in code, wrapped in quotation marks.
+Integer: A whole number.
+Float: A number with a decimal point.
+Boolean: A value that is either True or False.
+Comment: A note after # that Python ignores.
+```
+
+```links
+DataCamp: Introduction to Python | https://www.datacamp.com/courses/introduction-to-python | Covers basics, lists, functions and NumPy
+```
+
+```quiz
+? What does "5" + "5" give in Python?
+- 10
++ "55"
+- "10"
+- An error
+! Both are strings, so + glues them together.
+? Which variable name will work?
+- 2nd_place
+- second place
++ second_place
+- second-place
+! No spaces, no dashes, and no number at the start.
+? What does total = 12 do?
+- Checks whether total is 12
++ Stores 12 in total
+- Prints 12
+- Adds 12 to total
+! One equals sign stores a value.
+? What type is 3.0?
+- int
++ float
+- str
+- bool
+! The decimal point makes it a float, even though it equals 3.
+```

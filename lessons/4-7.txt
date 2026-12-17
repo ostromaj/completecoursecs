@@ -1,0 +1,84 @@
+## Write for someone who wasn't there
+
+You've lived with this data for weeks. Your reader met it ten seconds ago. Your job now is to walk them through it.
+
+## An outline that works
+
+1. **Title** that states your main finding
+2. **Why it matters,** in two or three sentences
+3. **The question** and what you predicted
+4. **The data:** source, size, what one row means, who's missing
+5. **Cleaning log**
+6. **What I found:** your three to five figures, each with an explanation
+7. **What it means**
+8. **Limits:** what could make this wrong?
+9. **Sources and help,** including any AI use
+
+## Explain a chart in four moves
+
+**Point, evidence, meaning, limit.**
+
+> **[Point]** Cocoa sales climb as the weather cools. **[Evidence]** On the five days below 60°F, the stand sold a median of 29 cups, compared with 7.5 on the six days above 75°F. **[Meaning]** The stand should order more cocoa before the first cold week. **[Limit]** The data covers only 30 days in one fall, so we can't tell whether sales keep rising in winter.
+
+Check the claim yourself:
+
+```run
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+cocoa = snacks[snacks["item"] == "Hot cocoa"]
+cold = cocoa[cocoa["temp_f"] < 60]
+warm = cocoa[cocoa["temp_f"] > 75]
+print("Cold days:", len(cold), " median cups:", cold["units_sold"].median())
+print("Warm days:", len(warm), " median cups:", warm["units_sold"].median())
+```
+
+Do this with every number in your draft. Put the code that makes a number right next to the sentence that uses it.
+
+## Limits aren't apologies
+
+Weak limits sound like excuses: "I'm not very good at coding." Strong limits help the reader:
+
+- *Who's missing:* "Only students who were in school that day took the survey."
+- *What's uncertain:* "Only 14 students bike, so their average may be off."
+- *What else could explain it:* "Friday sales may be high because of games, not the weather."
+
+## Peer review that helps
+
+"Looks good!" is kind but useless. Use these three:
+
+1. "Your main point seems to be ___." If it's wrong, the writer needs to fix something.
+2. "I believed you least when ___."
+3. "I'd like to see ___."
+
+As the writer, say thank you and write it down. You don't have to take every suggestion. You do have to think about each one.
+
+```try Read it aloud
+Read your draft out loud to yourself. Mark every place you stumble or run out of breath. Those sentences are too long. Cut them in two.
+```
+
+```vocab
+Narrative: The written story that connects your findings.
+Peer review: Feedback from classmates on unfinished work.
+Limitation: Something that could make your result less certain or less general.
+```
+
+```quiz
+? What belongs right beside every number in your story?
+- A picture
++ The evidence or code that produced it
+- An exclamation point
+- Your opinion
+! Readers should be able to trace each number to its source.
+? Which is a useful limitation?
+- I ran out of time
+- Data is hard
++ Only one school was surveyed, so other schools may differ
+- There are no limits
+! It tells the reader exactly how far the finding reaches.
+? Which feedback helps most?
+- Nice job
+- I don't like it
++ I got lost between chart 2 and chart 3
+- Use more colors
+! It's specific, so the writer knows where to look.
+```

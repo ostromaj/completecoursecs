@@ -1,0 +1,148 @@
+## Start with the question, not the chart
+
+Every good chart answers a question. Choose the chart by what you're asking:
+
+| Your question | Use | Example |
+|---|---|---|
+| How do groups compare? | **Bar chart** | Sales of each snack |
+| How did it change over time? | **Line chart** | Lemonade sales by day |
+| Do two numbers move together? | **Scatter plot** | Temperature and lemonade sales |
+| What share of the whole? | **Pie chart** or bar chart | Share of students who ride the bus |
+
+### Bar charts
+One bar per category. The length carries the meaning, so the axis **must start at zero**. Put bars in order from biggest to smallest unless the categories have their own order.
+
+### Line charts
+Time goes along the bottom. The line connecting points says, "This became that." Never connect categories with a line. Popcorn doesn't turn into a pretzel.
+
+### Scatter plots
+Each dot is one observation with two numbers. Look for a direction (rising or falling), how tight the cloud is, and dots that sit far from the rest.
+
+### Pie charts
+Use one only for parts of a single whole, with two to four slices. People judge lengths much better than angles, so a bar chart is usually clearer.
+
+## See the difference
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+
+plt.figure(figsize=(6, 4))
+plt.scatter(lemonade["temp_f"], lemonade["units_sold"], color="#2446d8")
+plt.title("Warmer days sell more lemonade")
+plt.xlabel("Temperature (°F)")
+plt.ylabel("Cups sold")
+plt.show()
+```
+
+Change `"Lemonade"` to `"Hot cocoa"` and run it again. Update the title too, because it's now wrong!
+
+## How charts mislead
+
+Below are two charts of the **same two numbers**. Run the code and compare them.
+
+```run
+import matplotlib.pyplot as plt
+
+names = ["Team Blue", "Team Pink"]
+scores = [81, 84]
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3.5))
+left.bar(names, scores, color=["#2446d8", "#d6246e"])
+left.set_ylim(80, 85)
+left.set_title("Axis starts at 80")
+
+right.bar(names, scores, color=["#2446d8", "#d6246e"])
+right.set_ylim(0, 100)
+right.set_title("Axis starts at 0")
+plt.show()
+```
+
+On the left, Pink looks four times as good. On the right you see the truth: 84 is slightly more than 81.
+
+Watch for these tricks:
+
+- **Chopped axis.** Bars that don't start at zero.
+- **Cherry-picked dates.** Showing only the one month that looks good.
+- **3D effects.** Slices at the front look bigger than they are.
+- **Missing labels.** No units, no source, no number of people asked.
+- **Two different scales.** Left and right axes stretched to make lines cross.
+- **Pie slices that pass 100%.** It happens on television more than you'd think.
+
+> A line chart *may* start above zero, because you read its slope and not its length. It still needs clear labels.
+
+```task 1-6a | Fix the misleading chart
+import matplotlib.pyplot as plt
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+cups = [38, 31, 27, 35, 44]
+
+plt.bar(days, cups, color="#2446d8")
+plt.ylim(25, 45)          # Fix this line
+plt.title("Untitled")     # Give it a title that says what you found
+plt.ylabel("")            # Say what is being counted
+plt.show()
+--- hint
+plt.ylim(bottom, top) sets where the axis starts and ends. Bars should start at zero.
+A good title states the finding, such as "Friday is our best day."
+--- check
+ax = plt.gcf().axes[0] if plt.gcf().axes else None
+assert ax is not None, "I couldn't find a chart. Keep the plt.bar line."
+assert ax.get_ylim()[0] == 0, "The axis still doesn't start at zero."
+assert ax.get_ylim()[1] >= 44, "The top of the axis cuts off the tallest bar."
+assert ax.get_title() not in ("", "Untitled"), "Give the chart a real title."
+assert len(ax.get_title()) > 8, "Make the title say what you found."
+assert ax.get_ylabel().strip() != "", "Label the y-axis so readers know what is counted."
+```
+
+## Build one in Google Sheets
+
+1. Open your `snacks.csv` sheet and select the `temp_f` and `units_sold` columns for lemonade only.
+2. Choose **Insert**, then **Chart**.
+3. In the chart editor, change the type to **Scatter chart**.
+4. Under **Customize**, add a title that states the finding, then label both axes.
+
+```try Away from the screen: chart detective
+Find a chart in a news story, an ad or a social media post. Check: Does the axis start where it should? Are there labels and units? Who made it, and what do they want you to believe? Redraw it honestly on paper.
+```
+
+```vocab
+Axis: A reference line on a chart that shows the scale.
+Scatter plot: A chart with one dot per observation, showing two numerical variables.
+Truncated axis: An axis that starts above zero, which can exaggerate differences.
+Cherry-picking: Showing only the data that supports your point.
+```
+
+```links
+NYT: What's Going On in This Graph? | https://www.nytimes.com/column/whats-going-on-in-this-graph | Weekly charts to notice and wonder about; may need a subscription
+```
+
+```quiz
+? You want to show how the temperature changed across a week. Which chart?
+- Pie chart
++ Line chart
+- Bar chart of cities
+- Scatter plot of names
+! Change over time is the line chart's job.
+? Why should a bar chart start at zero?
+- It looks nicer
+- Sheets requires it
++ Because the length of the bar carries the meaning
+- So all the bars fit
+! If you cut off the bottom, the lengths no longer match the numbers.
+? Which question needs a scatter plot?
+- Which snack sold the most?
+- What share of students walk?
++ Do students with longer commutes sleep less?
+- How did sales change over a month?
+! It asks how two numerical variables move together.
+? A poster says "Sales doubled!" and shows only two days. What's the trick?
+- Chopped axis
++ Cherry-picked data
+- Wrong colors
+- Too many slices
+! Two days can't show a trend. You'd want to see the rest.
+```

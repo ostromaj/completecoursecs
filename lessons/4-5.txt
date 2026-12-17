@@ -1,0 +1,124 @@
+## Rules or examples?
+
+In normal programming, you write the rules. In **machine learning**, you give examples, and the computer finds the rules.
+
+You wouldn't teach a toddler what a dog is with a list of rules. You'd point at dogs.
+
+## Three ways to learn
+
+**Supervised learning** uses examples that come with answers, called **labels**. Emails marked "spam" or "not spam." Houses with their sale prices. The model learns to predict the label for something new.
+
+**Unsupervised learning** has no answers. It looks for groups or patterns by itself, like sorting a pile of mixed buttons without being told how.
+
+**Reinforcement learning** learns by trying things and getting rewards or penalties, like training a puppy with treats. It's used for game-playing programs and robots.
+
+| Situation | Type |
+|---|---|
+| Predict tomorrow's lemonade sales from past days | Supervised |
+| Group songs that sound alike, with no genre labels | Unsupervised |
+| A program learns a maze by earning points | Reinforcement |
+
+## Train one now
+
+Our goal is to predict lemonade sales from the temperature. We'll use **scikit-learn**, a popular library. Its first download is larger, so give it a moment.
+
+```run
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+X = lemonade[["temp_f"]]        # what the model sees
+y = lemonade["units_sold"]      # the answer it should predict
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=1)
+
+model = LinearRegression()
+model.fit(X_train, y_train)     # learn from examples
+
+errors = (model.predict(X_test) - y_test).abs()
+print("On days it never saw, it misses by about", round(errors.mean(), 1), "cups")
+
+tomorrow = pd.DataFrame({"temp_f": [85]})
+print("At 85 degrees, expect about", round(model.predict(tomorrow)[0]), "cups")
+```
+
+We hid 30% of the days from the model, then tested it on those. Why? If you study with the exact questions on the test, a perfect score doesn't show that you learned anything. The hidden part is the **test set**. The rest is the **training set**.
+
+```task 4-5a | Predict a cold day
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+snacks = pd.read_csv("snacks.csv")
+
+# 1. Filter to Hot cocoa
+# 2. Fit a LinearRegression model named model, using temp_f to predict units_sold
+# 3. Predict sales at 50 degrees. Store the number in guess.
+
+--- hint
+Copy the pattern above. You can skip the train and test split this time.
+model.predict(pd.DataFrame({"temp_f": [50]}))[0] gives one number.
+--- check
+t = pd.read_csv("snacks.csv"); c = t[t.item=="Hot cocoa"]
+m = LinearRegression().fit(c[["temp_f"]], c["units_sold"])
+e = m.predict(pd.DataFrame({"temp_f":[50]}))[0]
+assert model.coef_[0] < 0, "Cocoa sales should fall as it warms up. Did you filter to Hot cocoa?"
+assert abs(float(guess) - e) < 2.5, f"Your guess is {float(guess):.1f}. Check that you trained on Hot cocoa and predicted at 50 degrees."
+```
+
+## Let it find groups
+
+Here's unsupervised learning. We never tell the model about early and late risers. It finds them.
+
+```run
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+survey = pd.read_csv("survey.csv")
+
+km = KMeans(n_clusters=2, n_init=10, random_state=0)
+survey["group"] = km.fit_predict(survey[["weekend_wake"]])
+
+for g, color in [(0, "#2446d8"), (1, "#e8590c")]:
+    plt.hist(survey[survey["group"] == g]["weekend_wake"], bins=12, color=color, alpha=0.8)
+plt.title("The model found two kinds of weekend mornings")
+plt.xlabel("Weekend wake-up time")
+plt.ylabel("Students")
+plt.show()
+```
+
+You chose one setting, `n_clusters=2`. Choices like that, made by a person before training, are called **hyperparameters**. Change it to 4. Does the answer still make sense?
+
+> **Know the limits.** Ask our lemonade model about 130°F and it'll happily give a number. It has never seen a day like that. Models don't know what they don't know.
+
+```vocab
+Machine learning: Programs that find patterns from examples rather than following hand-written rules.
+Label: The answer attached to a training example.
+Supervised learning: Learning from labeled examples.
+Unsupervised learning: Finding patterns without labels.
+Reinforcement learning: Learning from rewards and penalties.
+Training set: The data a model learns from.
+Test set: Data held back to check a model fairly.
+Hyperparameter: A setting a person chooses before training.
+```
+
+```quiz
+? A model learns from photos labeled "cat" or "dog." What type is it?
++ Supervised
+- Unsupervised
+- Reinforcement
+- None
+! The labels are the answers it learns from.
+? Why hold back a test set?
+- To make training faster
++ To check the model on examples it hasn't seen
+- To hide mistakes
+- Because the file is too big
+! Scoring on the training data is like grading a test whose answers were handed out.
+? A robot earns points each time it stays balanced. What type is it?
+- Supervised
+- Unsupervised
++ Reinforcement
+- Spreadsheet
+! It learns through rewards.
+```

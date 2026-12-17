@@ -1,0 +1,80 @@
+## Slides are scenery. You're the actor.
+
+People can't read and listen at once. If your slide is full of sentences, they'll read it and stop hearing you.
+
+**One idea per slide.** A headline that states the point, one chart, and almost nothing else.
+
+## A 6-minute plan
+
+| Time | Slide | Say |
+|---|---|---|
+| 0:00 | Title | Your hook: a fact, a question or a short story |
+| 0:30 | The question | Why you cared, and what you predicted |
+| 1:15 | The data | Where it came from and one cleaning choice |
+| 2:00 | Finding 1 | What's normal |
+| 3:00 | Finding 2 | The twist |
+| 4:00 | Finding 3 | Your strongest chart |
+| 5:00 | So what? | What should change, and what you can't be sure of |
+| 5:45 | Thanks | Your question again, answered in one sentence |
+
+## Introduce each chart the same way
+
+1. **Orient:** "Across the bottom is temperature. Going up is cups sold."
+2. **Point:** "Look at this group on the right."
+3. **Explain:** "On hot days, lemonade sales double."
+
+Give people three seconds of silence to look. It feels like forever to you, and it feels perfect to them.
+
+## Make slides readable
+
+- Text at least 24 points. Test it from the back of the room.
+- Strong contrast between text and background
+- Enlarge chart labels. Add `plt.rcParams["font.size"] = 16` before you draw.
+- Describe each chart out loud, so someone who can't see it still gets the point
+
+## Practice, really
+
+1. **Alone, out loud,** with a timer
+2. **For one partner** who writes down your main point. Is it the one you meant?
+3. **On your feet,** with the real screen and clicker
+
+Don't memorize every word. Memorize your first sentence and your last. Know the points in between.
+
+**Nervous?** That's normal, and it usually fades after the first minute. Slow breathing before you start helps. So does looking at one friendly face.
+
+## Handling questions
+
+- Repeat the question, so that everyone hears it and you get time to think
+- "I don't know, but here's how I'd find out" is a strong answer
+- If someone finds a mistake, thank them and write it down
+
+Prepare for the three most likely questions:
+
+1. Where did the data come from, and can we trust it?
+2. Could something else explain this?
+3. What would you do with more time?
+
+```try The grandparent test
+Explain your project in 60 seconds to someone who has never taken this class. They may not interrupt. Then ask them to tell it back to you. Whatever they left out, you need to say more clearly.
+```
+
+```quiz
+? What belongs on a slide?
+- Everything you plan to say
++ One idea, with a headline and a clear chart
+- Your entire code
+- Four charts at once
+! Keep the details in your notebook.
+? Someone asks something you can't answer. What's best?
+- Make something up
+- Say it's a bad question
++ Say you don't know and how you'd find out
+- Change the subject
+! Honesty builds trust in everything else you said.
+? What should you do first when you show a chart?
+- Read the numbers
++ Say what the axes show
+- Go to the next slide
+- Apologize for it
+! People can't follow your point until they know what they're looking at.
+```
