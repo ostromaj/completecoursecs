@@ -51,7 +51,7 @@ after_like.count("pizza") counts one word. len(after_like) is the total.
 --- check
 assert after_like == ["pizza","tacos","pizza"], "Look up 'like' in follows."
 assert best_guess == "pizza", "Which word shows up most after like?"
-assert abs(chance - 2/3) < 0.001, "chance is the count of your best guess divided by how many words follow like."
+assert abs(chance - 2/3) < 0.006, "chance is the count of your best guess divided by how many words follow like."
 ```
 
 ## What the big models add

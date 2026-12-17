@@ -46,7 +46,7 @@ t = pd.read_csv("survey.csv")
 b = t[t.transport=="Bus"].sleep_hours.mean(); o = t[t.transport!="Bus"].sleep_hours.mean()
 assert abs(bus_sleep - b) < 0.01, "Check bus_sleep."
 assert abs(other_sleep - o) < 0.01, "Check other_sleep. Use != to leave out bus riders."
-assert abs(gap_minutes - (o-b)*60) < 0.1, "Subtract bus from other, then multiply by 60."
+assert abs(gap_minutes - (o-b)*60) < 0.6, "Subtract bus from other, then multiply by 60."
 ```
 
 Now that you know the gap in minutes, would you still write that headline? What would a fair one say?

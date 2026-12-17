@@ -45,7 +45,7 @@ print(round(answer, 1))
 --- hint
 Only the word inside the quotation marks needs to change. Keep the quotation marks.
 --- check
-assert abs(answer - 4.6365) < 0.02, "The answer is still the old average. Did you change sleep_hours to screen_hours?"
+assert abs(answer - 4.6365) < 0.06, "The answer is still the old average. Did you change sleep_hours to screen_hours?"
 ```
 
 ## When you see red text

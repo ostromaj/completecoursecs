@@ -5,6 +5,7 @@ const parts = (body) => { // splits "--- hint" style sections
   return Object.fromEntries(Object.entries(out).map(([a, b]) => [a, b.join('\n').replace(/^\n+|\n+$/g, '')]));
 };
 function splitLesson(src) {
+  splitLesson.tables = 0;
   const list = []; let buf = [], fence = null;
   const flush = () => { if (buf.join('').trim()) list.push({ kind: 'md', body: buf.join('\n') }); buf = []; };
   for (const l of src.split('\n')) {
@@ -54,7 +55,7 @@ const Sheet = {
   evaluate(raw, get) {
     if (!String(raw).startsWith('=')) { const t = String(raw).trim(); return t !== '' && !isNaN(t) ? Number(t) : t; }
     const s = raw.slice(1).replace(/[“”]/g, '"'); const toks = []; let m;
-    const re = /\s*(?:("(?:[^"]|"")*")|(\d+\.?\d*|\.\d+)|(\$?[A-Za-z]{1,2}\$?\d+)(?![A-Za-z(])|([A-Za-z]+)|(<=|>=|<>|[-+*/^&=<>(),:%]))/y;
+    const re = /\s*(?:("(?:[^"]|"")*")|(\d+\.?\d*|\.\d+)|(\$?[A-Za-z]{1,2}\$?\d+)(?![A-Za-z(.])|([A-Za-z][A-Za-z.]*)|(<=|>=|<>|[-+*/^&=<>(),:%]))/y;
     while (re.lastIndex < s.length) { if (!s.slice(re.lastIndex).trim()) break; m = re.exec(s); if (!m) throw '#ERROR!'; toks.push(m[1] != null ? ['s', m[1].slice(1, -1).replace(/""/g, '"')] : m[2] ? ['n', +m[2]] : m[3] ? ['c', m[3].replace(/\$/g, '').toUpperCase()] : m[4] ? ['f', m[4].toUpperCase()] : ['o', m[5]]); }
     let i = 0; const is = (v) => toks[i] && toks[i][0] === 'o' && toks[i][1] === v, eat = (v) => is(v) ? (i++, true) : false, need = (v) => { if (!eat(v)) throw '#ERROR!'; };
     const num = (v) => { if (Array.isArray(v)) throw '#VALUE!'; if (v === '') return 0; if (typeof v === 'boolean') return +v; const n = typeof v === 'number' ? v : Number(v); if (isNaN(n)) throw '#VALUE!'; return n; };
@@ -92,7 +93,8 @@ const Sheet = {
         case 'SUM': return sum; case 'AVERAGE': if (!n.length) throw '#DIV/0!'; return sum / n.length;
         case 'COUNT': return n.length; case 'COUNTA': return a.flat().filter((v) => v !== '').length;
         case 'MIN': return n.length ? sorted[0] : 0; case 'MAX': return n.length ? sorted.at(-1) : 0;
-        case 'MEDIAN': return q(.5); case 'STDEV': case 'STDEVS': return sd(1); case 'STDEVP': return sd(0);
+        case 'MEDIAN': return q(.5); case 'STDEV': case 'STDEV.S': return sd(1); case 'STDEVP': case 'STDEV.P': return sd(0);
+        case 'AND': return a.flat().every(Boolean); case 'OR': return a.flat().some(Boolean); case 'NOT': return !a[0];
         case 'QUARTILE': if (a.length < 2) throw '#N/A'; { const qn = num(a[1]); sorted.length = 0; sorted.push(...nums([a[0]]).sort((x, y) => x - y)); return q(qn / 4); }
         case 'MODE': { const c = new Map(); n.forEach((v) => c.set(v, (c.get(v) || 0) + 1)); const best = [...c].sort((x, y) => y[1] - x[1])[0]; if (!best || best[1] < 2) throw '#N/A'; return best[0]; }
         case 'ROUND': { const k = 10 ** num(a[1] ?? 0); return Math.round(num(a[0]) * k + 1e-9) / k; } case 'SQRT': if (num(a[0]) < 0) throw '#NUM!'; return Math.sqrt(num(a[0])); case 'ABS': return Math.abs(num(a[0]));
@@ -120,7 +122,7 @@ function sheetBlock(b) {
   const inputs = {}, todo = new Set(checks.map((c) => c[0]));
   const draw = () => { for (const [a, inp] of Object.entries(inputs)) { if (document.activeElement !== inp) inp.value = fmt(value(a)); inp.classList.toggle('num', typeof value(a) === 'number'); inp.classList.toggle('bad', /^#/.test(value(a))); } };
   const put = (a, v) => { data[a] = v; Store.patch('code', id, Object.fromEntries(Object.entries(data).filter(([k, x]) => x !== orig[k]))); draw(); };
-  const table = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', { 'aria-label': 'Row' }), ...Array.from({ length: cols }, (_, x) => h('th', { scope: 'col' }, String.fromCharCode(65 + x))))),
+  const table = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('td', { class: 'corner' }), ...Array.from({ length: cols }, (_, x) => h('th', { scope: 'col' }, String.fromCharCode(65 + x))))),
     h('tbody', {}, grid0.map((r, y) => h('tr', {}, h('th', { scope: 'row' }, String(y + 1)), ...Array.from({ length: cols }, (_, x) => {
       const a = String.fromCharCode(65 + x) + (y + 1);
       const inp = inputs[a] = h('input', { 'aria-label': 'Cell ' + a, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', size: 10 });
@@ -151,6 +153,7 @@ function sheetBlock(b) {
 }
 function quizBlock(b, lesson) {
   const qs = []; for (const l of b.body.split('\n')) { const t = l.slice(2); if (l.startsWith('? ')) qs.push({ q: t, o: [] }); else if (/^[-+] /.test(l)) qs.at(-1).o.push({ t, ok: l[0] === '+' }); else if (l.startsWith('! ')) qs.at(-1).why = t; }
+  for (const q of qs) for (let i = q.o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q.o[i], q.o[j]] = [q.o[j], q.o[i]]; }
   const el = h('section', { class: 'quiz', id: 'quiz' }, h('h2', {}, 'Quick quiz')), res = h('p', { class: 'fb', role: 'status' });
   qs.forEach((q, i) => {
     const why = h('p', { class: 'why', hidden: true });
@@ -170,7 +173,7 @@ function quizBlock(b, lesson) {
 const vocabOf = (src) => splitLesson(src).filter((b) => b.kind === 'vocab').flatMap((b) => b.body.split('\n').filter(Boolean).map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));
 function renderBlock(b, lesson) {
   switch (b.kind) {
-    case 'md': return h('div', { class: 'prose', html: md(b.body).replace(/<table>/g, '<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>').replace(/<\/table>/g, '</table></div>') });
+    case 'md': { return h('div', { class: 'prose', html: md(b.body).replace(/<table>/g, () => `<div class="scroll" tabindex="0" role="region" aria-label="Table ${++splitLesson.tables}"><table>`).replace(/<\/table>/g, '</table></div>').replace(/<pre>/g, '<pre tabindex="0">') }); }
     case 'sheet': return sheetBlock(b);
     case 'quiz': return quizBlock(b, lesson);
     case 'vocab': return h('section', { class: 'vocab' }, h('h2', {}, 'Words to know'), h('dl', {}, vocabOf('```vocab\n' + b.body + '\n```').map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))));

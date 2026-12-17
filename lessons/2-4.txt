@@ -94,7 +94,8 @@ Start with total = 0 above the loop.
 After the loop, with no indentation, write average = total / len(cups).
 --- check
 assert "for " in code, "Use a for loop to build the total."
-assert "sum(" not in code, "Try it without sum() this time."
+import re as _re
+assert "sum(" not in _re.sub(r"#.*", "", code), "Try it without sum() this time."
 assert abs(average - 35) < 0.001, "average should be the total divided by the number of items."
 ```
 

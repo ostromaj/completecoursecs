@@ -63,7 +63,9 @@ t = pd.read_csv("snacks.csv"); c = t[t.item=="Hot cocoa"]
 m = LinearRegression().fit(c[["temp_f"]], c["units_sold"])
 e = m.predict(pd.DataFrame({"temp_f":[50]}))[0]
 assert model.coef_[0] < 0, "Cocoa sales should fall as it warms up. Did you filter to Hot cocoa?"
-assert abs(float(guess) - e) < 2.5, f"Your guess is {float(guess):.1f}. Check that you trained on Hot cocoa and predicted at 50 degrees."
+import numpy as _np
+_g = float(_np.ravel(guess)[0])
+assert abs(_g - e) < 2.5, f"Your guess is {_g:.1f}. Check that you trained on Hot cocoa and predicted at 50 degrees."
 ```
 
 ## Let it find groups

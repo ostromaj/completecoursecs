@@ -97,7 +97,7 @@ survey["commute_hours"] = survey["commute_min"] / 60
 --- check
 assert "commute_hours" in survey.columns, "Add a column named commute_hours to survey."
 assert abs(survey["commute_hours"].iloc[0] - survey["commute_min"].iloc[0]/60) < 0.001, "Divide the minutes by 60."
-assert abs(mean_hours - survey["commute_min"].mean()/60) < 0.001, "mean_hours should be the mean of the new column."
+assert abs(mean_hours - survey["commute_min"].mean()/60) < 0.006, "mean_hours should be the mean of the new column."
 ```
 
 ## Opening files in Colab

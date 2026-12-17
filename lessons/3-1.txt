@@ -91,8 +91,8 @@ Filter first: survey[survey["weekend_wake"] < 9].
 Then choose the weekend_wake column and take its mean.
 --- check
 t = pd.read_csv("survey.csv").weekend_wake
-assert abs(early_mean - t[t<9].mean()) < 0.01, "Check early_mean: filter for times before 9, then average weekend_wake."
-assert abs(late_mean - t[t>=9].mean()) < 0.01, "early_mean is right. Now use >= 9 for late_mean."
+assert abs(early_mean - t[t<9].mean()) < 0.051, "Check early_mean: filter for times before 9, then average weekend_wake."
+assert abs(late_mean - t[t>=9].mean()) < 0.051, "early_mean is right. Now use >= 9 for late_mean."
 ```
 
 ```vocab

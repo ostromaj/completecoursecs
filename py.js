@@ -12,7 +12,7 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const say = (t) => { const s = $('#say'); s.textContent = ''; setTimeout(() => { s.textContent = t; }, 50); };
-const clean = (html) => DOMPurify.sanitize(html, { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form', 'iframe'] });
+const clean = (html) => DOMPurify.sanitize(html, { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form', 'iframe'] }).replace(/<th><\/th>/g, '<td></td>');
 const md = (t) => clean(marked.parse(t, { gfm: true }));
 const Store = {
   mem: {},
@@ -25,7 +25,7 @@ function download(name, content, type = 'text/plain') {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 const Py = {
-  worker: null, jobs: new Map(), n: 0, files: new Map(), ready: false,
+  worker: null, jobs: new Map(), n: 0, tables: 0, files: new Map(), ready: false,
   start() {
     if (this.worker) return;
     this.ready = false;
@@ -69,7 +69,7 @@ function outputTo(box, keep) {
       }
       pre = null;
       if (kind === 'image') box.append(h('img', { src: 'data:image/png;base64,' + data.src, alt: data.alt }));
-      else if (kind === 'html') box.append(h('div', { class: 'o-html', tabindex: 0, role: 'region', 'aria-label': 'Table output', html: clean(data) }));
+      else if (kind === 'html') box.append(h('div', { class: 'o-html', tabindex: 0, role: 'region', 'aria-label': 'Table output ' + (++Py.tables), html: clean(data) }));
       else if (kind === 'note') box.append(h('p', { class: 'o-note' }, data));
     },
     onInput: (prompt, reply) => {
@@ -95,5 +95,6 @@ function editor(host, value, lang, label) {
       Esc: (c) => { const b = c.getWrapperElement().closest('.code')?.querySelector('button'); (b || document.activeElement).focus(); },
     },
   });
+  document.fonts?.load('16px AtkinsonMono').then(() => requestAnimationFrame(() => cm.refresh())).catch(() => {});
   return cm;
 }

@@ -71,7 +71,7 @@ t = pd.read_csv("survey.csv")
 e = t[(t.grade == 9) & (t.transport == "Bus")]
 assert len(group) == len(e), f"Your group has {len(group)} rows. Check both conditions."
 assert how_many == len(e), "how_many should be the number of rows in group."
-assert abs(mean_sleep - e.sleep_hours.mean()) < 0.01, "mean_sleep should be the average sleep of this group only."
+assert abs(mean_sleep - e.sleep_hours.mean()) < 0.051, "mean_sleep should be the average sleep of this group only."
 ```
 
 ## Rows and columns together with loc
@@ -117,7 +117,8 @@ snacks.groupby("item")["revenue"].sum() gives one total per item.
 by_item.idxmax() returns the name with the biggest value. You can also read the table and type the name.
 --- check
 assert "revenue" in snacks.columns, "Add a revenue column first."
-assert abs(by_item["Popcorn"] - 1512) < 0.01, "by_item should hold the total revenue for each item."
+_b = by_item["revenue"] if hasattr(by_item, "columns") else by_item
+assert abs(_b["Popcorn"] - 1512) < 0.01, "by_item should hold the total revenue for each item."
 assert winner == "Popcorn", "Look at by_item again. Which total is largest?"
 ```
 

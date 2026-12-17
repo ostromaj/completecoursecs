@@ -40,7 +40,10 @@ async function packages(code, sql) {
     const names = hit[1].split(', ').map((n) => nice[n]).filter(Boolean);
     if (names.length) post({ type: 'status', text: 'Loading ' + names.join(' and ') + '.' });
   }, errorCallback: () => {} };
+  const pypi = [...new Set([...probe.matchAll(/^\s*(?:import|from)\s+(seaborn|plotly)\b/gm)].map((m) => m[1]))];
+  if (pypi.length) want.push('micropip');
   if (want.length) await py.loadPackage(want, cb);
+  for (const p of pypi) { if (py.runPython(`import importlib.util; importlib.util.find_spec('${p}') is None`)) { post({ type: 'status', text: 'Downloading ' + p + '. This needs internet access to pypi.org.' }); try { await py.pyimport('micropip').install(p); } catch (e) { post({ type: 'out', id: self.currentId, kind: 'warn', data: `Couldn't download ${p}: ${(String(e).trim().split('\n').pop() || 'no internet access to pypi.org')}\n` }); } } }
   try { await py.loadPackagesFromImports(probe, cb); } catch (e) { /* syntax errors are reported when the code runs */ }
 }
 

@@ -70,10 +70,10 @@ def _try(t):
     g = {}
     exec(src, g)
     return g.get("plan")
-assert plan == "both", "At 68 degrees the plan should be both."
 assert _try(75) == "lemonade", "I tested 75 degrees. It should be lemonade."
 assert _try(90) == "lemonade", "I tested 90 degrees. It should be lemonade."
 assert _try(60) == "cocoa", "I tested 60 degrees. It should be cocoa."
+assert _try(68) == "both", "I tested 68 degrees. It should be both."
 assert _try(61) == "both", "I tested 61 degrees. It should be both."
 ```
 
