@@ -54,6 +54,23 @@ print(snacks["category"].value_counts())
 
 `value_counts()` counts each category. It's the quickest way to understand a categorical column.
 
+### Worked example: reading describe()
+
+Here's `survey["commute_min"].describe()`, with the questions each row answers:
+
+| Row | Value | What it tells you |
+|---|---|---|
+| count | 200 | Nobody skipped this question. |
+| mean | 21.9 | The average trip is about 22 minutes. |
+| std | 12.9 | Trips usually differ from that by about 13 minutes. |
+| min | 4 | The shortest trip is 4 minutes. |
+| 25% | 12 | A quarter of students get here in 12 minutes or less. |
+| 50% | 19 | The median: half take 19 minutes or less. |
+| 75% | 28.2 | Three quarters take about 28 minutes or less. |
+| max | 67 | The longest trip is over an hour. |
+
+Now put rows together. The mean (21.9) is bigger than the median (19). The gap from the median to the max (48) is far bigger than from the min to the median (15). Both clues say the same thing: a **long tail of slow trips** on the right side. You just read the shape of the data without drawing a chart.
+
 ## Making a new column
 
 Do the math once, and Pandas applies it to every row. No loop. No dragging.
@@ -103,6 +120,81 @@ assert abs(mean_hours - survey["commute_min"].mean()/60) < 0.006, "mean_hours sh
 ## Opening files in Colab
 
 On this site, the practice files are already waiting. In Colab, click the **folder** icon on the left and upload the CSV first. If you see `FileNotFoundError`, Python can't find a file with that exact name in that place.
+
+```task 2-6c | Meet the songs
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+
+# 1. Store the number of songs (rows) in how_many
+# 2. Store the number of DIFFERENT genres in genre_count (try .nunique())
+# 3. Store the most common genre's name in top_genre
+# 4. Store the average song length in minutes, rounded to 2 places, in avg_length
+# 5. Store the release year of the oldest song in oldest_year
+
+--- hint
+len(songs) counts rows.
+songs["genre"].value_counts().index[0] is the most common genre.
+round(x, 2) rounds to two places.
+--- check
+t = pd.read_csv("songs.csv")
+assert how_many == len(t), "how_many should be the number of rows."
+assert genre_count == t.genre.nunique(), "genre_count should be the number of different genres."
+assert top_genre == t.genre.value_counts().index[0], "top_genre should be the genre that appears most."
+assert abs(avg_length - t.minutes.mean()) < 0.006, "avg_length should be the mean of minutes, rounded to 2 places."
+assert oldest_year == t.year.min(), "oldest_year should be the smallest year."
+```
+
+```task 2-6d | Money columns
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# 1. Add a revenue column: price times units_sold
+# 2. Add a big_day column that is True when units_sold is 30 or more
+# 3. Store the total revenue in total_revenue
+# 4. Store how many rows are big days in big_days
+# 5. Store the revenue of the single best row in best_row_revenue
+
+--- hint
+A comparison on a column makes a True or False column: snacks["units_sold"] >= 30.
+.sum() on a True/False column counts the Trues.
+.max() finds the biggest value in a column.
+--- check
+t = pd.read_csv("snacks.csv"); rev = t.price * t.units_sold
+assert "revenue" in snacks.columns and "big_day" in snacks.columns, "Add both columns: revenue and big_day."
+assert (snacks["big_day"] == (t.units_sold >= 30)).all(), "big_day should be True when units_sold is 30 or more. Check >= against >."
+assert abs(total_revenue - rev.sum()) < 0.01, "total_revenue should be the sum of the revenue column."
+assert big_days == (t.units_sold >= 30).sum(), "big_days should count the True values in big_day."
+assert abs(best_row_revenue - rev.max()) < 0.01, "best_row_revenue should be the largest value in revenue."
+```
+
+```write 2-6w1 | Read the shape without a chart
+Run `survey["sleep_hours"].describe()`. Using at least three of its rows, describe what a typical student's sleep looks like and whether the data has a long tail. Compare it with the commute worked example.
+```
+
+```write 2-6w2 | Sheets or Pandas?
+You've now done the same work in Google Sheets and in Pandas. Describe one job you'd rather do in Sheets and one you'd rather do in Pandas, and explain why each tool wins for that job.
+```
+
+```task 2-6f | Shares instead of counts | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# value_counts() gives counts. Percentages are often easier to compare.
+# 1. Store the PERCENT of students using each transport in shares,
+#    rounded to 1 decimal place (Bus should be 47.0)
+# 2. Store the percent of students in grade 12 in grade12_pct, rounded to 1 decimal place
+# 3. Store the share of students who sleep 8 or more hours, as a percent, in enough_pct
+
+--- hint
+value_counts(normalize=True) gives shares from 0 to 1. Multiply by 100 and use .round(1).
+The mean of a True/False column is the share of Trues.
+--- check
+t = pd.read_csv("survey.csv")
+e = (t.transport.value_counts(normalize=True) * 100).round(1)
+assert abs(shares["Bus"] - 47.0) < 0.05 and abs(shares["Bike"] - e["Bike"]) < 0.05, "shares should be percents rounded to 1 decimal place. Bus should be 47.0."
+assert abs(grade12_pct - round((t.grade == 12).mean() * 100, 1)) < 0.05, "Check grade12_pct."
+assert abs(enough_pct - (t.sleep_hours >= 8).mean() * 100) < 0.06, "Check enough_pct. Use >= 8 and multiply the share by 100."
+```
 
 ```vocab
 Library: Extra code you can import to gain new tools.

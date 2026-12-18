@@ -83,6 +83,35 @@ plt.show()
 
 Remember our question from the first day of class? There *is* a pattern. But does screen time **cause** less sleep? Maybe students who can't sleep pick up their phones. Maybe homework causes both. A scatter plot can't tell you. Year 2 digs into this.
 
+```task 3-4c | Scatter with care
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# Make a scatter plot of commute_min (across) against sleep_hours (up).
+#   - Make the dots see-through with alpha so overlaps show
+#   - Label both axes, with units
+#   - Write a title that states the pattern you see
+# Then store the correlation between the two columns in r
+# (survey["commute_min"].corr(survey["sleep_hours"]))
+
+plt.show()
+--- hint
+plt.scatter(x, y, alpha=0.4) makes see-through dots.
+A negative r means one goes up while the other goes down.
+--- check
+t = pd.read_csv("survey.csv")
+axs = plt.gcf().axes
+assert axs and axs[0].collections, "Draw a scatter plot."
+c = axs[0].collections[0]; xy = c.get_offsets()
+assert len(xy) == 200 and abs(xy[:, 0].mean() - t.commute_min.mean()) < 0.01, "Put commute_min across the bottom and sleep_hours going up."
+assert c.get_alpha() is not None and c.get_alpha() < 1, "Make the dots see-through with alpha."
+ax = axs[0]
+assert "(" in ax.get_xlabel() and "(" in ax.get_ylabel(), "Put units in both axis labels, like Commute (minutes)."
+assert len(ax.get_title().split()) >= 4, "Write a title that states the pattern."
+assert abs(r - t.commute_min.corr(t.sleep_hours)) < 0.01, "Check r."
+```
+
 ## Box plots
 
 A box plot draws the **five-number summary**: minimum, Q1, median, Q3, maximum.
@@ -131,6 +160,33 @@ assert abs(upper_fence - (b + 1.5*(b-a))) < 0.01, "upper_fence is q3 + 1.5 * iqr
 assert int(how_many) == int((t > b + 1.5*(b-a)).sum()), "Count the values greater than upper_fence."
 ```
 
+```task 3-4d | Box plots by grade
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# 1. Make side-by-side box plots of sleep_hours for grades 9, 10, 11 and 12,
+#    labeled with the grade numbers
+# 2. Add a title and a y-axis label
+# 3. Store the median sleep of each grade, in order, in medians (a list of 4 numbers)
+# 4. Store the grade with the widest box (largest IQR) in widest_grade
+
+--- hint
+Make a list of four groups, one per grade, like the transport example above.
+For each grade, IQR is quantile(0.75) minus quantile(0.25). Compare all four.
+--- check
+t = pd.read_csv("survey.csv"); gs = [t[t.grade == g].sleep_hours for g in (9, 10, 11, 12)]
+axs = plt.gcf().axes
+assert axs, "Draw the box plots."
+ax = axs[0]
+labels = [x.get_text() for x in ax.get_xticklabels()]
+assert labels == ["9", "10", "11", "12"], "Label the four boxes 9, 10, 11 and 12, in order."
+assert ax.get_title().strip() and ax.get_ylabel().strip(), "Add a title and a y-axis label."
+assert [round(float(m), 2) for m in medians] == [round(g.median(), 2) for g in gs], "medians should hold each grade's median sleep, in order 9 to 12."
+iq = [g.quantile(.75) - g.quantile(.25) for g in gs]
+assert widest_grade == (9, 10, 11, 12)[iq.index(max(iq))], "Find each grade's IQR, then pick the largest."
+```
+
 ## Design like Tufte
 
 Edward Tufte, a famous expert on charts, argued that ink should show data. Anything else should earn its place. Before you publish, ask:
@@ -157,6 +213,43 @@ ax.set_xticks([])
 plt.show()
 ```
 
+```task 3-4e | Tufte makeover
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+votes = survey["favorite_lunch"].value_counts().sort_values()
+
+# This chart works, but it's cluttered. Make it over:
+#   1. Make Tacos the ONLY colored bar; make every other bar gray ("#b9c0d4")
+#   2. Remove the grid
+#   3. Hide the top and right borders (spines)
+#   4. Change the title so it states a finding about Tacos
+fig, ax = plt.subplots()
+colors = ["red", "orange", "green", "blue", "purple"]
+ax.barh(votes.index, votes.values, color=colors)
+ax.grid(True)
+ax.set_title("Lunch data")
+ax.set_xlabel("Votes")
+plt.show()
+--- hint
+Build colors with a loop or a list comprehension: the highlight color if the name is "Tacos", otherwise gray.
+Use ax.grid(False) and ax.spines[["top", "right"]].set_visible(False).
+--- check
+from matplotlib.colors import to_hex
+axs = plt.gcf().axes
+assert axs, "Keep the chart."
+ax = axs[0]
+names = [t.get_text() for t in ax.get_yticklabels()]
+cols = {n: to_hex(p.get_facecolor()) for n, p in zip(names, ax.patches)}
+assert len(cols) == 5, "Keep all five bars."
+others = {c for n, c in cols.items() if n != "Tacos"}
+assert others == {"#b9c0d4"}, "Make every bar except Tacos gray (#b9c0d4)."
+assert cols.get("Tacos") != "#b9c0d4", "Give the Tacos bar a strong color."
+assert not any(l.get_visible() for l in ax.get_xgridlines() + ax.get_ygridlines()), "Remove the grid."
+assert not ax.spines["top"].get_visible() and not ax.spines["right"].get_visible(), "Hide the top and right spines."
+assert "taco" in ax.get_title().lower() and len(ax.get_title().split()) >= 4, "Rewrite the title as a finding about Tacos."
+```
+
 ## Charts for everyone
 
 About 1 in 12 men and 1 in 200 women have some form of color blindness. Others use screen readers or print in black and white.
@@ -169,6 +262,46 @@ About 1 in 12 men and 1 in 200 women have some form of color blindness. Others u
 ```try Chart makeover
 Trade an old chart with a partner, such as one from your Quarter 1 brief. List three things to remove and one thing to add. Rebuild your partner's chart in Matplotlib and write its alt text.
 ```
+
+```write 3-4w1 | Explain a box plot
+Look at your box plots from task 3-4d. Explain to a sixth grader what the box, the line in the middle, the whiskers and any dots mean, using one grade's box as your example. No jargon without explaining it.
+```
+
+```write 3-4w2 | Write alt text
+Write alt text for your Tufte makeover chart from task 3-4e. Then explain what you included and what you left out, and why.
+```
+
+```write 3-4w3 | Accessibility check
+Find one chart you made this quarter. Check it against the "Charts for everyone" list and describe what you fixed or would fix so that someone who is color blind, someone who prints in black and white, and someone using a screen reader could all understand it.
+```
+
+```task 3-4f | Small multiples | challenge
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# Make a 2 x 2 grid of histograms of commute_min, one for each transport:
+# Bus, Car, Walk and Bike.
+#   - All four must share the same x-axis range (sharex=True)
+#   - Each small chart's title is its transport name
+#   - Use the same bins for all four, from 0 to 70 in steps of 5
+
+plt.show()
+--- hint
+fig, axes = plt.subplots(2, 2, sharex=True) gives a 2 x 2 grid. axes.flat lets you loop over them.
+bins = list(range(0, 75, 5)).
+Use zip(axes.flat, ["Bus", "Car", "Walk", "Bike"]) to pair each chart with a group.
+--- check
+axs = plt.gcf().axes
+assert len(axs) == 4, "Make a 2 x 2 grid: four charts."
+titles = sorted(a.get_title() for a in axs)
+assert titles == ["Bike", "Bus", "Car", "Walk"], "Title each chart with its transport name."
+lims = {tuple(round(v, 1) for v in a.get_xlim()) for a in axs}
+assert len(lims) == 1, "Share the x-axis so all four use the same range. Use sharex=True."
+assert sum(sum(p.get_height() for p in a.patches) for a in axs) == 200, "Together the four charts should show all 200 students."
+```
+
+Small multiples let readers compare groups at a glance. Because the axes match, the eye can jump between charts without re-reading the numbers.
 
 ```vocab
 Matplotlib: Python's most widely used charting library.

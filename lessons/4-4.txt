@@ -64,6 +64,47 @@ assert abs(lemonade_r - f("Lemonade")) < 0.01, "Check lemonade_r. Did you filter
 assert abs(cocoa_r - f("Hot cocoa")) < 0.01, "Check cocoa_r. Did you filter to Hot cocoa first?"
 ```
 
+```task 4-4b | What goes with sleep?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Make a correlation table of these columns and store it in table:
+#    commute_min, sleep_hours, screen_hours, weekend_wake, pets
+# 2. From the sleep_hours column of the table, find the OTHER column with the
+#    strongest link to sleep (biggest size, ignoring the sign).
+#    Store its name in strongest and its correlation in strongest_r.
+
+--- hint
+survey[[list of columns]].corr() makes the table.
+table["sleep_hours"].drop("sleep_hours") leaves the other four. .abs().idxmax() finds the biggest size.
+--- check
+t = pd.read_csv("survey.csv"); cols = ["commute_min", "sleep_hours", "screen_hours", "weekend_wake", "pets"]; c = t[cols].corr()["sleep_hours"].drop("sleep_hours")
+assert table.shape == (5, 5), "table should be the correlation table of the five columns."
+assert strongest == c.abs().idxmax(), "Compare sizes with .abs() and skip sleep_hours itself."
+assert abs(strongest_r - c[c.abs().idxmax()]) < 0.01, "strongest_r should keep its sign."
+```
+
+```task 4-4c | A comparison table
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Make one table that compares sleep_hours across transport types, with
+# the count, mean and median for each group. Round to 2 places.
+# Store it in compare.
+# Then store the transport with the FEWEST students in smallest_group,
+# and set trust_it to False if that group has fewer than 20 students, True if not.
+
+--- hint
+survey.groupby("transport")["sleep_hours"].agg(["count", "mean", "median"]).round(2)
+compare["count"].idxmin() gives the group with the fewest students.
+--- check
+t = pd.read_csv("survey.csv"); e = t.groupby("transport").sleep_hours.agg(["count", "mean", "median"]).round(2)
+assert list(compare.columns) == ["count", "mean", "median"], "compare should have the columns count, mean and median."
+assert (compare.sort_index().values.round(2) == e.sort_index().values).all(), "Check your table's values."
+assert smallest_group == e["count"].idxmin(), "Look at the count column. Which is smallest?"
+assert trust_it is (e["count"].min() >= 20), "Is the smallest group at least 20 students?"
+```
+
 ## The danger of digging too long
 
 Test enough combinations and something will look amazing by pure luck. If you check 20 unrelated pairs, finding one "pattern" is normal. This is called **data dredging**.
@@ -73,6 +114,33 @@ Protect yourself:
 - Keep your original question on the screen
 - Say how many things you tried
 - Call a surprise a *lead*, not a *discovery*
+
+```task 4-4d | Patterns from pure noise
+import numpy as np
+np.random.seed(4)
+
+# Make 200 random "sleep" values, then 20 columns of pure random noise.
+sleep = np.random.normal(7.3, 0.9, 200)
+noise = [np.random.normal(0, 1, 200) for i in range(20)]
+
+# None of the noise columns has anything to do with sleep.
+# 1. Find the correlation of each noise column with sleep. Store all 20 in rs.
+#    (np.corrcoef(a, b)[0, 1] gives the correlation of a and b.)
+# 2. Store how many have a size bigger than 0.1 in looks_real.
+# 3. Store the biggest size of all 20 in best_fake.
+
+--- hint
+Loop over noise and append np.corrcoef(col, sleep)[0, 1] to rs.
+Size means abs(). Count with a loop or with sum(abs(r) > 0.1 for r in rs).
+--- check
+import numpy as _np
+assert len(rs) == 20, "rs should hold 20 correlations, one per noise column."
+assert all(abs(r - _np.corrcoef(c, sleep)[0, 1]) < 1e-9 for r, c in zip(rs, noise)), "Each value in rs should be the correlation of a noise column with sleep, in order."
+assert looks_real == sum(abs(r) > 0.1 for r in rs), "looks_real should count the sizes above 0.1."
+assert abs(best_fake - max(abs(r) for r in rs)) < 1e-9, "best_fake should be the biggest size, ignoring signs."
+```
+
+Some pure noise "correlates" with sleep just by luck. Compare `best_fake` with the commute correlation from task 4-4b. If you tested 20 things, how impressed should you be by your best one?
 
 ## Choosing your figures
 
@@ -93,6 +161,45 @@ Save the rest in a section called "Other things I tried." It shows your work wit
 ```try Gallery walk
 Post one unfinished chart on the wall with a blank sheet below it. Walk around and leave sticky notes: one "I notice" and one "I wonder" for each chart. Take yours down and use the best question.
 ```
+
+```write 4-4w1 | EDA journal, week 1
+For your capstone data, write: one sentence about each important variable from your one-at-a-time charts, and three surprises you found. For each surprise, say whether you think it's a real pattern, a data problem, or too soon to tell.
+```
+
+```write 4-4w2 | EDA journal, week 2
+Write your one-sentence answer to your question. Then list the three to five figures you chose and, for each, the reason it made the cut. Finally, say how many different comparisons you tried in total.
+```
+
+```task 4-4e | Draw a trend line | challenge
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# 1. Fit a straight line to screen_hours (x) and sleep_hours (y) with np.polyfit(x, y, 1).
+#    It returns [slope, intercept]. Store them in slope and intercept.
+# 2. Draw the scatter plot, then draw the line across it.
+# 3. Store the slope in MINUTES of sleep per extra hour of screen time in minutes_per_hour.
+# 4. Give the chart a title that uses that number (rounded) and avoids claiming cause.
+
+plt.show()
+--- hint
+slope, intercept = np.polyfit(survey["screen_hours"], survey["sleep_hours"], 1)
+For the line: xs = np.array([0, 10]); plt.plot(xs, slope * xs + intercept).
+Multiply the slope by 60 to get minutes.
+--- check
+import re as _re
+t = pd.read_csv("survey.csv"); s, i = np.polyfit(t.screen_hours, t.sleep_hours, 1)
+assert abs(slope - s) < 1e-6 and abs(intercept - i) < 1e-6, "Use np.polyfit with screen_hours as x and sleep_hours as y."
+assert abs(minutes_per_hour - s * 60) < 0.01, "minutes_per_hour is the slope times 60."
+axs = plt.gcf().axes
+assert axs and axs[0].collections and axs[0].lines, "Draw the scatter plot and the line on the same chart."
+title = axs[0].get_title().lower()
+assert str(round(abs(s * 60))) in title, f"Put the rounded number of minutes ({round(abs(s * 60))}) in the title."
+assert not _re.search(r"\b(causes?|makes?|ruins?)\b", title), "Avoid words that claim cause."
+```
+
+A trend line is a model. You'll learn much more about fitting lines, and when to trust them, in Year 2.
 
 ```vocab
 EDA: Exploratory data analysis; looking through data to find patterns, problems and questions.

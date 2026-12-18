@@ -68,6 +68,35 @@ _g = float(_np.ravel(guess)[0])
 assert abs(_g - e) < 2.5, f"Your guess is {_g:.1f}. Check that you trained on Hot cocoa and predicted at 50 degrees."
 ```
 
+```task 4-5b | Practice test versus real test
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+X = lemonade[["temp_f"]]
+y = lemonade["units_sold"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=1)
+model = LinearRegression().fit(X_train, y_train)
+
+# 1. Store the average miss, in cups, on the TRAINING days in train_error
+# 2. Store the average miss on the TEST days in test_error
+# 3. Store how many days are in each set in n_train and n_test
+# "Average miss" means the mean of the absolute differences between predictions and real sales.
+
+--- hint
+(model.predict(X_train) - y_train).abs().mean() gives the training miss.
+Do the same with X_test and y_test.
+--- check
+from sklearn.linear_model import LinearRegression as _LR
+from sklearn.model_selection import train_test_split as _tts
+t = pd.read_csv("snacks.csv"); l = t[t.item == "Lemonade"]
+a, b, c, d = _tts(l[["temp_f"]], l.units_sold, test_size=0.3, random_state=1); m = _LR().fit(a, c)
+assert (n_train, n_test) == (len(a), len(b)), "Check n_train and n_test with len()."
+assert abs(train_error - (m.predict(a) - c).abs().mean()) < 0.01, "Check train_error: predictions on X_train compared with y_train."
+assert abs(test_error - (m.predict(b) - d).abs().mean()) < 0.01, "Check test_error: predictions on X_test compared with y_test."
+```
+
 ## Let it find groups
 
 Here's unsupervised learning. We never tell the model about early and late risers. It finds them.
@@ -92,6 +121,41 @@ plt.show()
 You chose one setting, `n_clusters=2`. Choices like that, made by a person before training, are called **hyperparameters**. Change it to 4. Does the answer still make sense?
 
 > **Know the limits.** Ask our lemonade model about 130°F and it'll happily give a number. It has never seen a day like that. Models don't know what they don't know.
+
+```write 4-5w1 | Why hide a test set?
+Explain to someone who has never coded why we hide some data from a model before testing it. Use a comparison to studying for a test, and mention what your train_error and test_error showed.
+```
+
+```task 4-5c | Beat the lazy guess | challenge
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import train_test_split
+survey = pd.read_csv("survey.csv")
+
+# Can commute time and grade predict who rides the bus?
+X = survey[["commute_min", "grade"]]
+y = survey["transport"] == "Bus"
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=2)
+
+# 1. Train a DecisionTreeClassifier(max_depth=2, random_state=0) named model.
+# 2. Store its accuracy on the test set in model_acc (model.score does this).
+# 3. A "lazy" model always guesses the most common answer in the training set.
+#    Store the lazy model's accuracy on the test set in lazy_acc.
+# 4. Set worth_it to True if your model beats the lazy one by at least 0.05.
+
+--- hint
+The most common answer: y_train.mode()[0]. The lazy accuracy is (y_test == that answer).mean().
+--- check
+from sklearn.tree import DecisionTreeClassifier as _T
+from sklearn.model_selection import train_test_split as _tts
+t = pd.read_csv("survey.csv"); a, b, c, d = _tts(t[["commute_min", "grade"]], t.transport == "Bus", test_size=0.3, random_state=2)
+ma = _T(max_depth=2, random_state=0).fit(a, c).score(b, d); la = (d == c.mode()[0]).mean()
+assert abs(model_acc - ma) < 1e-9, "Check model_acc: train on the training set, score on the test set."
+assert abs(lazy_acc - la) < 1e-9, "Check lazy_acc: always guess the most common training answer."
+assert worth_it == (ma - la >= 0.05), "Compare the two accuracies. Is the gap at least 0.05?"
+```
+
+Always compare a model with a lazy guess. A model that's "70% accurate" sounds good until you learn that guessing the same answer every time gets 60%.
 
 ```vocab
 Machine learning: Programs that find patterns from examples rather than following hand-written rules.

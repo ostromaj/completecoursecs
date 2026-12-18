@@ -25,6 +25,26 @@ Use the U.S. government's *Occupational Outlook Handbook*. Choose one job and wr
 
 Hold on, you know a trick question when you see one. "Typical pay" is usually a **median**. Why would they choose that?
 
+```task 4-6a | Why pay is reported as a median
+# Pretend salaries (in thousands of dollars) at a small data company:
+salaries = [52, 58, 61, 64, 67, 70, 74, 78, 85, 410]
+
+# 1. Store the mean in mean_pay and the median in median_pay
+# 2. Store how many employees earn MORE than the mean in above_mean
+# 3. Set honest to "mean" or "median": which better describes a typical worker?
+
+--- hint
+sorted(salaries) and the middle two values give the median, or import statistics and use statistics.median.
+--- check
+import statistics as _s
+assert abs(mean_pay - _s.mean(salaries)) < 0.01, "Check mean_pay."
+assert abs(median_pay - _s.median(salaries)) < 0.01, "Check median_pay."
+assert above_mean == sum(s > _s.mean(salaries) for s in salaries), "Count the salaries above the mean."
+assert honest.strip().lower() == "median", "Look at above_mean. Does the mean describe a typical worker?"
+```
+
+Only one person earns more than the mean, the founder. That's why the *Occupational Outlook Handbook* reports median pay.
+
 ## The informational interview
 
 An **informational interview** is a short talk where you ask a person about their work. You aren't asking for a job. Your teacher will arrange or approve each one.
@@ -53,6 +73,18 @@ Keep your résumé private. Don't upload your address or phone number to a publi
 
 ```try Practice interview
 In pairs, take turns as interviewer and candidate. Ask: "Tell me about a project you're proud of." Answer in under a minute: what was the question, what did you do, what did you find, and what would you do differently? Give one compliment and one suggestion.
+```
+
+```write 4-6w1 | Job research summary
+Answer the five research questions about the job you chose: a normal day, education, typical pay and the year of that number, expected growth, and which of your skills fit or are missing.
+```
+
+```write 4-6w2 | Résumé bullets
+Write three résumé bullet points about projects from this course. Each needs an action verb, a tool, and a result.
+```
+
+```write 4-6w3 | Five questions for your interview | challenge
+Write five informational-interview questions for someone in the job you researched. At least two must be about something specific you read in your research, not generic questions.
 ```
 
 ```vocab

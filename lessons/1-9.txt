@@ -32,6 +32,14 @@ These datasets are **simulated**, meaning made up by a computer for practice. Sa
 - **Day 4:** Trade with a partner. Give one "I understood..." and one "I got lost when..."
 - **Day 5:** Revise and publish.
 
+```write 1-9w1 | Checkpoint 1: your question
+Before you analyze anything, write: which dataset you chose, your question in one sentence, what one row stands for, and what you predict the answer will be and why.
+```
+
+```write 1-9w2 | Checkpoint 2: your statistics
+Name the measure of center and the measure of spread you chose, give their values, and explain why they fit your data better than the alternatives. Mention any outliers you noticed.
+```
+
 ## Show what a strong paragraph looks like
 
 > **Weak:** "The data shows sales were good and the weather affected it."
@@ -60,6 +68,10 @@ Never upload data about real classmates.
 | **Chart** | Right type, honest, labeled, states the finding | Right type, one thing missing | Hard to read or misleading | Missing |
 | **Writing** | Clear to someone outside class | Mostly clear | Needs explaining | Very hard to follow |
 | **Limits and ethics** | Specific and thoughtful | Present | Generic | Missing |
+
+```write 1-9w3 | Peer review: help a classmate | challenge
+Read a classmate's draft brief. Write one "I understood..." sentence, one "I got lost when..." sentence, and one specific suggestion that would make their chart or their limits section stronger. Be kind and be specific.
+```
 
 ```quiz
 ? Which title is best for a brief?

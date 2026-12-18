@@ -32,6 +32,37 @@ Give people three seconds of silence to look. It feels like forever to you, and 
 - Enlarge chart labels. Add `plt.rcParams["font.size"] = 16` before you draw.
 - Describe each chart out loud, so someone who can't see it still gets the point
 
+```task 4-8a | A chart for the big screen
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+med = survey.groupby("transport")["commute_min"].median().sort_values()
+
+# Make this chart presentation-ready:
+#   - figure at least 10 inches wide (figsize)
+#   - title font size at least 24, axis label and tick font sizes at least 18
+#   - a title that states the finding
+#   - no top or right borders
+fig, ax = plt.subplots()
+ax.barh(med.index, med.values)
+ax.set_title("commute")
+plt.show()
+--- hint
+plt.subplots(figsize=(11, 5)) sets the size.
+ax.set_title("...", fontsize=26) and ax.set_xlabel("...", fontsize=20).
+ax.tick_params(labelsize=18) enlarges the tick labels.
+--- check
+fig_ = plt.gcf(); axs = fig_.axes
+assert axs, "Keep the chart."
+ax = axs[0]
+assert fig_.get_size_inches()[0] >= 10, "Make the figure at least 10 inches wide with figsize."
+assert ax.title.get_fontsize() >= 24, "Make the title font size at least 24."
+assert ax.xaxis.label.get_fontsize() >= 18 and ax.get_xlabel().strip(), "Add an x-axis label with font size at least 18."
+assert all(t.get_fontsize() >= 18 for t in ax.get_yticklabels()), "Make the tick labels at least 18. Try ax.tick_params(labelsize=18)."
+assert len(ax.get_title().split()) >= 4 and ax.get_title().lower() != "commute", "Write a title that states the finding."
+assert not ax.spines["top"].get_visible() and not ax.spines["right"].get_visible(), "Hide the top and right spines."
+```
+
 ## Practice, really
 
 1. **Alone, out loud,** with a timer
@@ -56,6 +87,18 @@ Prepare for the three most likely questions:
 
 ```try The grandparent test
 Explain your project in 60 seconds to someone who has never taken this class. They may not interrupt. Then ask them to tell it back to you. Whatever they left out, you need to say more clearly.
+```
+
+```write 4-8w1 | Your 6-minute plan
+Fill in the 6-minute plan for your own capstone: for each time slot, name the slide and write the one sentence you'll say.
+```
+
+```write 4-8w2 | Prepare for questions
+Write the three questions you're most likely to get, and a two-sentence answer for each. At least one answer should honestly say what you don't know.
+```
+
+```write 4-8w3 | The 60-second version | challenge
+Write your entire capstone as a 60-second talk, about 150 words, for someone who will never see your slides. Then read it aloud with a timer and note your time.
 ```
 
 ```quiz

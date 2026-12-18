@@ -48,6 +48,43 @@ Only the word inside the quotation marks needs to change. Keep the quotation mar
 assert abs(answer - 4.6365) < 0.06, "The answer is still the old average. Did you change sleep_hours to screen_hours?"
 ```
 
+### Worked example: reading what the code tells you
+
+Before you change code, learn to read it out loud. Here's the first example again, one line at a time:
+
+| Line | Read it as |
+|---|---|
+| `import pandas as pd` | "Load the table tools, and call them pd for short." |
+| `survey = pd.read_csv("survey.csv")` | "Open the survey file and name the table survey." |
+| `survey["sleep_hours"]` | "From the survey, take the sleep_hours column." |
+| `.mean()` | "Find the average of that column." |
+
+So `survey["sleep_hours"].mean()` means "the average hours of sleep in the survey." Swap `.mean()` for `.max()` and you get the biggest value. Swap the column name and you ask about something else. That's two dials you can turn, and they work on any column.
+
+```task 1-1b | Find the extremes
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Change the code so longest_trip is the LONGEST commute_min
+longest_trip = survey["commute_min"].mean()
+
+# 2. Change the code so most_pets is the LARGEST number of pets anyone has
+most_pets = survey["sleep_hours"].mean()
+
+print(longest_trip, most_pets)
+--- hint
+Each line has two dials: the column name and the method after the dot.
+.max() finds the biggest value. The pets column is named pets.
+--- check
+t = pd.read_csv("survey.csv")
+assert longest_trip == t.commute_min.max(), "Check longest_trip. Use the commute_min column with .max()."
+assert most_pets == t.pets.max(), "longest_trip is right. For most_pets, change both the column and the method."
+```
+
+```write 1-1w1 | What did you notice?
+The doctors' recommendation for teenagers is 8 to 10 hours of sleep. Using the numbers you found, write two or three sentences about how this school compares. Then write one question you would want to ask next, and say what data you would need to answer it.
+```
+
 ## When you see red text
 
 Error messages look scary. They aren't grades. They're the computer telling you which line confused it. Professional programmers see them every single day. Read the **last line** of an error first, because that's where the useful part is.
@@ -67,6 +104,28 @@ Choose a question with a short answer, such as "How many minutes did it take you
 2. Did everyone understand your question the same way?
 3. What would you ask next?
 ```
+
+```task 1-1c | Two kinds of typical | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# The mean is one kind of "typical." The median, the middle value, is another.
+# 1. Store the mean of sleep_hours in sleep_mean
+# 2. Store the median of sleep_hours in sleep_median
+# 3. Set bigger to "mean" or "median", whichever is larger
+
+bigger = ""
+--- hint
+.median() works just like .mean().
+Print both numbers before you decide which is bigger.
+--- check
+t = pd.read_csv("survey.csv").sleep_hours
+assert abs(sleep_mean - t.mean()) < 0.01, "sleep_mean should be the mean of sleep_hours."
+assert abs(sleep_median - t.median()) < 0.01, "sleep_median should use .median()."
+assert bigger.strip().lower() == "median", "Compare the two numbers again. Which one is larger?"
+```
+
+You'll learn in lesson 1.5 why these two numbers can disagree, and when that matters.
 
 ```vocab
 Data: Facts, measurements or observations that have been recorded.

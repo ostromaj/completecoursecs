@@ -67,12 +67,74 @@ assert message == "DATA IS POWER", "Not readable yet. Try another key."
 
 You just broke encryption by trying every key. That's called **brute force**, and it worked because there are only 25 choices. Modern encryption uses so many possible keys that trying them all would take far longer than the universe has existed. **Never use a Caesar cipher to protect anything real.**
 
+```task 1-8b | Send a secret
+def shift(text, key):
+    result = ""
+    for letter in text.upper():
+        if letter.isalpha():
+            result += chr((ord(letter) - 65 + key) % 26 + 65)
+        else:
+            result += letter
+    return result
+
+# 1. Write your own message (at least 12 letters) in message
+# 2. Choose a key from 1 to 25
+# 3. Encrypt it into secret, then decrypt secret back into decoded
+
+message = ""
+key = 0
+secret = ""
+decoded = ""
+
+print(secret)
+print(decoded)
+--- hint
+Encrypt with shift(message, key). Decrypt with shift(secret, -key).
+--- check
+assert sum(ch.isalpha() for ch in message) >= 12, "Write a message with at least 12 letters."
+assert 1 <= key <= 25, "Choose a key from 1 to 25."
+assert secret == shift(message, key), "secret should be shift(message, key)."
+assert decoded == message.upper(), "decoded should turn secret back into your message. Use the negative key."
+```
+
 ## When something goes wrong
 
 A **data breach** is when people see data they shouldn't. If you share something by accident: stop sharing it, tell an adult or the data's owner right away, and don't hide it. Fast and honest limits the damage.
 
 ```try Write a data safety plan
 Your class will survey students about sleep. In five sentences or fewer, say: what you'll collect, what you'll leave out, who can open the file and at what level, where it will be kept, and when it will be deleted.
+```
+
+```write 1-8w1 | Your data safety plan
+Write the safety plan from the activity above, in five sentences or fewer: what you'll collect, what you'll leave out, who can open the file and at what level, where it will be kept, and when it will be deleted.
+```
+
+```task 1-8c | Let the computer do the guessing | challenge
+def shift(text, key):
+    result = ""
+    for letter in text.upper():
+        if letter.isalpha():
+            result += chr((ord(letter) - 65 + key) % 26 + 65)
+        else:
+            result += letter
+    return result
+
+mystery = "UXXYB BJEN CRVN"
+
+# This loop tries every key from 1 to 25.
+for key in range(1, 26):
+    attempt = shift(mystery, -key)
+    print(key, attempt)
+
+# Read the output and find the message that makes sense.
+# Store the right key in found_key and the readable message in found_message.
+
+--- hint
+Scroll through the 25 lines. Only one is real English.
+Type the message exactly as printed, in capital letters.
+--- check
+assert found_key == 9, "Look through the printout again. Which line is real English?"
+assert found_message.strip().upper() == "LOOPS SAVE TIME", "found_key is right. Copy that line's message exactly."
 ```
 
 ```vocab

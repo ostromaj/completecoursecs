@@ -36,6 +36,34 @@ In real Google Sheets you wouldn't retype that formula three times. Click D2, th
 
 Sometimes you *don't* want a reference to change. Dollar signs lock it: `$B$1` stays B1 wherever you copy it.
 
+### Worked example: locking a reference
+
+The snack stand adds a 6% sales tax. The rate sits in one cell, **E1**, so you can change it later. To find the price with tax for row 2, you'd write `=B2*(1+E1)`.
+
+Now fill that formula down to row 3. The sheet slides every reference down one row, so it becomes `=B3*(1+E2)`. But E2 is empty! The formula now pretends the tax is zero.
+
+Dollar signs fix this. `=B2*(1+$E$1)` locks E1 in place. Fill it down and you get `=B3*(1+$E$1)`, then `=B4*(1+$E$1)`. The price moves and the tax rate stays put.
+
+| Write | What fills down |
+|---|---|
+| `E1` | Row and column both move |
+| `$E$1` | Nothing moves |
+| `$E1` | The column stays, the row moves |
+| `E$1` | The row stays, the column moves |
+
+```sheet 1-4d | Add the sales tax
+The tax rate is in E1. Find each price with tax in column C. Point to E1 in every formula, and lock it with dollar signs so it would survive filling down.
+--- grid
+Item | Price | With tax |  | 0.06
+Popcorn | 2 |  |  | 
+Pretzel | 2.5 |  |  | 
+Lemonade | 1.5 |  |  | 
+--- check
+C2 | 2.12 | E1 | Multiply B2 by (1+$E$1).
+C3 | 2.65 | E1 | Same idea for row 3. Point to the tax cell, don't type 0.06.
+C4 | 1.59 | E1 | Same idea for row 4.
+```
+
 ## Functions do the boring part
 
 A **function** is a ready-made calculation with a name. Give it a range and it hands back an answer.
@@ -67,6 +95,39 @@ B7 | 175 | SUM | Use SUM with the range B2:B6.
 B8 | 35 | AVERAGE | Use AVERAGE with B2:B6. Leave the total out of the range.
 B9 | 44 | MAX | Which function finds the largest value?
 B10 | 4 | COUNTIF | Try COUNTIF(B2:B6,">30"). The test goes in quotation marks.
+```
+
+### Worked example: adding only some rows
+
+`COUNTIF` counts the cells that pass a test. Its cousin **`SUMIF`** adds the numbers whose row passes a test:
+
+`=SUMIF(range to test, "test", range to add)`
+
+| | A | B |
+|---|---|---|
+| 1 | Category | Units |
+| 2 | Drink | 38 |
+| 3 | Salty | 22 |
+| 4 | Drink | 16 |
+
+`=SUMIF(A2:A4,"Drink",B2:B4)` looks down column A, finds the Drink rows, and adds their units: 38 + 16 = **54**.
+
+```sheet 1-4e | Drinks only
+Use COUNTIF and SUMIF on rows 2 to 6. Then find the average units for a drink, using the two answers you just found.
+--- grid
+Item | Category | Units
+Lemonade | Drink | 38
+Popcorn | Salty | 22
+Hot cocoa | Drink | 16
+Pretzel | Salty | 20
+Iced tea | Drink | 27
+Number of drinks | 
+Drink units | 
+Average per drink | 
+--- check
+B7 | 3 | COUNTIF | Use COUNTIF on B2:B6 with the test "Drink".
+B8 | 81 | SUMIF | Use SUMIF(B2:B6,"Drink",C2:C6).
+B9 | 27 | B8 | Divide your total in B8 by your count in B7.
 ```
 
 ## Making a choice with IF
@@ -108,6 +169,31 @@ Sort carefully. Always select the **whole table** before sorting. If you sort on
 | `#NAME?` | You misspelled a function or forgot quotation marks |
 | `#VALUE!` | You did math on text |
 | `#REF!` | The formula points at a cell that was deleted |
+
+```sheet 1-4f | Hot, mild or cold? | challenge
+Label each day Hot if it's 75 or warmer, Cold if it's 60 or colder, and Mild for anything else. You'll need an IF inside another IF.
+--- grid
+Day | Temp | Label
+Mon | 80 | 
+Tue | 68 | 
+Wed | 56 | 
+Thu | 75 | 
+Fri | 60 | 
+--- check
+C2 | Hot | IF | Start with =IF(B2>=75,"Hot", ... ) and put a second IF where the false answer goes.
+C3 | Mild | IF | Neither Hot nor Cold, so it should be Mild.
+C4 | Cold | IF | 56 is 60 or colder.
+C5 | Hot | IF | Is 75 included in Hot? Use >= rather than >.
+C6 | Cold | IF | Is 60 included in Cold? Use <= rather than <.
+```
+
+```write 1-4w1 | Why point at cells?
+Your friend typed =2.5*20 instead of =B3*C3. Their answer is right today. Describe a situation where their spreadsheet would quietly give a wrong answer later, and explain why cell references prevent it.
+```
+
+```write 1-4w2 | Report from the real spreadsheet
+After you import snacks.csv into Google Sheets and add a revenue column, answer: Which snack earned the most money over all 30 days? Which formulas or tools did you use to find out, and how did you check that your total was right?
+```
 
 ```vocab
 Cell: One box in a spreadsheet, named by its column and row, like B3.

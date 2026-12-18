@@ -42,6 +42,19 @@ Data has a life story. Here it is, using our school survey:
 
 After sharing, you usually have a better question, so the circle begins again. Cleaning often takes more time than any other stage. That isn't you being slow. That's the job.
 
+### Worked example: what does one row stand for?
+
+Here are the first rows of a different file, `snacks.csv`:
+
+| date | day | item | category | price | units_sold | temp_f |
+|---|---|---|---|---|---|---|
+| 2026-09-14 | Mon | Popcorn | Salty | 2.0 | 22 | 80 |
+| 2026-09-14 | Mon | Pretzel | Salty | 2.5 | 20 | 80 |
+
+It's tempting to say "each row is a day." But two rows share the same date. It's tempting to say "each row is a snack." But Popcorn will appear again tomorrow. Look for what makes each row different from every other row: the **date and the item together**. So one row stands for **one snack on one day**.
+
+Here's a test you can use on any table. Finish the sentence "There is one row for every ___." If two rows could fill the blank with the same thing, your answer is too small.
+
 ## Look at a real table
 
 The code below prints the first five rows. Change the `5` to see more.
@@ -72,6 +85,75 @@ assert rows == 200 and columns == 9, "Not quite. Look at the two numbers printed
 
 ```try Away from the screen: a day of data
 Draw a timeline of yesterday from waking up to going to bed. Mark at least eight moments when you created data. For each one, write who recorded it and what they could learn from it. Circle the one that surprised you most.
+```
+
+```task 1-2b | Size up the snack stand
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+print(snacks.shape)
+snacks.head()
+
+# 1. Replace the zeros with the number of rows and columns
+rows = 0
+columns = 0
+
+# 2. What does one row stand for? Set one_row to "a", "b" or "c"
+#    a: one day      b: one snack on one day      c: one kind of snack
+one_row = ""
+--- hint
+Run it first. shape shows (rows, columns).
+Use the "There is one row for every ___" test from the worked example.
+--- check
+assert (rows, columns) == (150, 7), "Check rows and columns against what shape printed. Rows come first."
+assert one_row.strip().lower() == "b", "Look at the first five rows. Do any two share a date? Will Popcorn show up again?"
+```
+
+```task 1-2c | Put the life cycle in order
+# These six stages are scrambled. Put them in the right order,
+# from first to last, by rearranging the list.
+
+stages = ["Clean", "Share", "Ask", "Store", "Analyze", "Collect"]
+
+print(stages)
+--- hint
+Rewrite the list in a new order. Keep the quotation marks and commas.
+A data project starts with a question, and ends by telling someone what you found.
+--- check
+want = ["Ask", "Collect", "Store", "Clean", "Analyze", "Share"]
+assert sorted(stages) == sorted(want), "Keep exactly these six words, spelled the same way."
+assert stages[0] == "Ask", "What has to come before you can collect anything?"
+assert stages[-1] == "Share", "What's the last thing you do with a finding?"
+assert stages == want, "Close. Check the middle: you need somewhere to keep data before you can clean it."
+```
+
+```write 1-2w1 | Who recorded it?
+Choose one moment from your "day of data" timeline. Explain who or what recorded the data, why they wanted it, and one way the record could be wrong or incomplete.
+```
+
+```task 1-2d | Write a data dictionary | challenge
+# A data dictionary explains every column of a table.
+# Finish this one for snacks.csv. Each description needs at least four words.
+# The first one is done for you.
+
+dictionary = {
+    "date": "The school day of the sale",
+    "day": "",
+    "item": "",
+    "category": "",
+    "price": "",
+    "units_sold": "",
+    "temp_f": "",
+}
+--- hint
+Look at the first rows of snacks.csv to see what each column holds.
+Say what the column means and give its unit when it has one, such as dollars or °F.
+--- check
+cols = ["date", "day", "item", "category", "price", "units_sold", "temp_f"]
+assert set(dictionary) == set(cols), "Keep exactly the seven column names as keys."
+short = [k for k in cols if len(str(dictionary[k]).split()) < 4]
+assert not short, "Write at least four words for: " + ", ".join(short)
+assert any(w in dictionary["price"].lower() for w in ["dollar", "$", "cost"]), "Say what unit price is measured in."
+assert any(w in dictionary["temp_f"].lower() for w in ["fahrenheit", "°f", "degrees", "temperature"]), "Say what temp_f measures, and its unit."
 ```
 
 ```vocab

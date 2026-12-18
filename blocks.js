@@ -10,7 +10,7 @@ function splitLesson(src) {
   const flush = () => { if (buf.join('').trim()) list.push({ kind: 'md', body: buf.join('\n') }); buf = []; };
   for (const l of src.split('\n')) {
     if (fence) { if (l === '```') { list.push(fence); fence = null; } else fence.lines.push(l); continue; }
-    const m = /^```(run-sql|run|task-sql|task|sheet|quiz|vocab|links|try|notebook)\b ?(.*)$/.exec(l);
+    const m = /^```(run-sql|run|task-sql|task|sheet|write|quiz|vocab|links|try|notebook)\b ?(.*)$/.exec(l);
     if (m) { flush(); fence = { kind: m[1], arg: m[2], lines: [] }; } else buf.push(l);
   }
   flush();
@@ -18,7 +18,7 @@ function splitLesson(src) {
 }
 function codeBlock(b, lesson) {
   const sql = b.kind.endsWith('sql'), task = b.kind.startsWith('task');
-  const p = parts(b.body), [id, title] = task ? b.arg.split(' | ') : [];
+  const p = parts(b.body), [id, title, flag] = task ? b.arg.split(' | ') : [];
   const saved = task ? Store.get('code', {})[id] : undefined;
   const host = h('div', { class: 'ed' }), out = h('div', { class: 'out', hidden: true }), fb = h('div', { class: 'fb', role: 'status' });
   const runB = h('button', { class: 'btn' }, 'Run'), stopB = h('button', { class: 'btn plain', hidden: true }, 'Stop');
@@ -27,7 +27,7 @@ function codeBlock(b, lesson) {
   const hints = task && p.hint ? p.hint.split('\n').filter(Boolean) : []; let shown = 0;
   const hintBox = h('ul', { class: 'hints', hidden: true }), hintB = hints.length && h('button', { class: 'btn plain' }, `Hint (${hints.length})`);
   const el = h(task ? 'section' : 'div', { class: 'code ' + (task ? 'task' : 'demo'), id: task ? 'task-' + id : null },
-    task ? h('h3', {}, title) : null, host,
+    task ? h('h3', {}, flag === 'challenge' ? h('span', { class: 'tag chal' }, 'Challenge') : null, title) : null, host,
     h('div', { class: 'bar' }, checkB || runB, checkB ? runB : null, stopB, hintB || null, resetB), hintBox, out, fb);
   if (checkB) runB.classList.add('plain');
   const cm = editor(host, saved ?? p.main, sql ? 'sql' : 'python', task ? 'Code for ' + title : 'Example code');
@@ -111,7 +111,7 @@ const Sheet = {
   },
 };
 function sheetBlock(b) {
-  const p = parts(b.body), [id, title] = b.arg.split(' | ');
+  const p = parts(b.body), [id, title, flag] = b.arg.split(' | ');
   const grid0 = p.grid.split('\n').map((r) => r.split('|').map((c) => c.trim())), cols = Math.max(...grid0.map((r) => r.length));
   const saved = Store.get('code', {})[id], data = {}; let cur = null;
   const checks = p.check.split('\n').map((l) => l.split(' | '));
@@ -133,7 +133,7 @@ function sheetBlock(b) {
     })))));
   bar.oninput = () => { if (cur) put(cur, bar.value); }; bar.onkeydown = (e) => { if (e.key === 'Enter' && cur) inputs[cur].focus(); };
   const checkB = h('button', { class: 'btn check' }, 'Check my answer'), resetB = h('button', { class: 'btn plain' }, 'Start over');
-  const el = h('section', { class: 'code task sheet', id: 'task-' + id }, h('h3', {}, title), h('p', {}, p.main), h('div', { class: 'fxbar' }, name, bar), h('div', { class: 'scroll' }, table), h('div', { class: 'bar' }, checkB, resetB), fb);
+  const el = h('section', { class: 'code task sheet', id: 'task-' + id }, h('h3', {}, flag === 'challenge' ? h('span', { class: 'tag chal' }, 'Challenge') : null, title), h('p', {}, p.main), h('div', { class: 'fxbar' }, name, bar), h('div', { class: 'scroll' }, table), h('div', { class: 'bar' }, checkB, resetB), fb);
   if (Store.get('tasks', {})[id]) el.classList.add('done');
   checkB.onclick = () => {
     fb.className = 'fb no';
@@ -150,6 +150,16 @@ function sheetBlock(b) {
   };
   resetB.onclick = () => { if (!confirm('Clear your formulas and start over?')) return; Object.assign(data, orig); Store.patch('code', id, undefined); bar.value = ''; fb.textContent = ''; fb.className = 'fb'; draw(); };
   draw(); el.put = put; return el;
+}
+const words = (t) => (t.trim().match(/\S+/g) || []).length, MIN_WORDS = 15;
+function writeBlock(b) {
+  const [id, title, flag] = b.arg.split(' | '), p = parts(b.body);
+  const ta = h('textarea', { rows: 6, 'aria-label': 'Your answer to: ' + title, spellcheck: 'true' }), count = h('p', { class: 'wc', 'aria-live': 'polite' });
+  const el = h('section', { class: 'write', id: 'task-' + id }, h('h3', {}, flag === 'challenge' ? h('span', { class: 'tag chal' }, 'Challenge') : null, title), h('div', { class: 'prose', html: md(p.main) }), ta, count);
+  const show = () => { const n = words(ta.value), done = n >= MIN_WORDS; count.textContent = n ? `${n} words${done ? '. Saved on this device.' : `. Write at least ${MIN_WORDS}.`}` : `Write at least ${MIN_WORDS} words. Your answer saves on this device as you type.`; el.classList.toggle('done', done); return done; };
+  ta.value = Store.get('writes', {})[id] || ''; show();
+  ta.oninput = () => { Store.patch('writes', id, ta.value.trim() ? ta.value : undefined); const before = el.classList.contains('done'); if (show() !== before) document.dispatchEvent(new Event('progress')); };
+  return el;
 }
 function quizBlock(b, lesson) {
   const qs = []; for (const l of b.body.split('\n')) { const t = l.slice(2); if (l.startsWith('? ')) qs.push({ q: t, o: [] }); else if (/^[-+] /.test(l)) qs.at(-1).o.push({ t, ok: l[0] === '+' }); else if (l.startsWith('! ')) qs.at(-1).why = t; }
@@ -175,6 +185,7 @@ function renderBlock(b, lesson) {
   switch (b.kind) {
     case 'md': { return h('div', { class: 'prose', html: md(b.body).replace(/<table>/g, () => `<div class="scroll" tabindex="0" role="region" aria-label="Table ${++splitLesson.tables}"><table>`).replace(/<\/table>/g, '</table></div>').replace(/<pre>/g, '<pre tabindex="0">') }); }
     case 'sheet': return sheetBlock(b);
+    case 'write': return writeBlock(b);
     case 'quiz': return quizBlock(b, lesson);
     case 'vocab': return h('section', { class: 'vocab' }, h('h2', {}, 'Words to know'), h('dl', {}, vocabOf('```vocab\n' + b.body + '\n```').map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))));
     case 'links': return h('section', { class: 'more' }, h('h2', {}, 'Go further'), h('p', {}, 'These are optional. The lesson is complete without them.'), h('ul', {}, b.body.split('\n').filter(Boolean).map((l) => { const [t, u, n] = l.split(' | '); return h('li', {}, h('a', { href: u, target: '_blank', rel: 'noopener' }, t), h('span', {}, n)); })));
@@ -195,6 +206,7 @@ function lessonNotebook(lesson, src) {
     const mk = (t) => cells.push({ cell_type: 'markdown', metadata: {}, source: t }), cd = (t) => cells.push({ cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: t });
     if (b.kind === 'md') mk(b.body.trim()); else if (b.kind === 'run') cd(b.body); else if (b.kind === 'run-sql') cd(sqlCell(b.body));
     else if (b.kind.startsWith('task')) { const id = b.arg.split(' | ')[0]; mk('### Task: ' + b.arg.split(' | ')[1]); const c = Store.get('code', {})[id] ?? parts(b.body).main; cd(b.kind === 'task-sql' ? sqlCell(c) : c); }
+    else if (b.kind === 'write') { const [id, t] = b.arg.split(' | '); mk(`### Write: ${t}\n\n${parts(b.body).main}\n\n**My answer:** ${Store.get('writes', {})[id] || ''}`); }
     else if (b.kind === 'try') mk('### ' + b.arg + '\n\n' + b.body); else if (b.kind === 'vocab') mk('## Words to know\n\n' + b.body.split('\n').map((l) => '- **' + l.replace(': ', ':** ')).join('\n'));
   }
   return JSON.stringify({ nbformat: 4, nbformat_minor: 0, metadata: { colab: { provenance: [] }, kernelspec: { name: 'python3', display_name: 'Python 3' }, language_info: { name: 'python' } }, cells: cells.map((c) => ({ ...c, source: c.source.split(/(?<=\n)/) })) }, null, 1);

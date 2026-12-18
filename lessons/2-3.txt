@@ -79,6 +79,44 @@ assert _try(61) == "both", "I tested 61 degrees. It should be both."
 
 Notice how your code was checked: it was run with several temperatures, including the exact edges 75 and 60. Testing edges is a great habit, because that's where bugs hide.
 
+### Worked example: why order matters
+
+Here are two versions of the same grading rule. Trace both for a score of 95.
+
+| Version A | Version B |
+|---|---|
+| `if score >= 70:` → `"Pass"` | `if score >= 90:` → `"Honors"` |
+| `elif score >= 90:` → `"Honors"` | `elif score >= 70:` → `"Pass"` |
+| `else:` → `"Not yet"` | `else:` → `"Not yet"` |
+
+In A, Python checks `95 >= 70` first. It's true, so the answer is "Pass," and Python **never looks** at the Honors line. In B, the strictest test comes first, so 95 correctly gets "Honors."
+
+The rule: **when tests overlap, put the hardest one to pass first.** And always test the edges, like 90 and 70 exactly, because that's where `>` and `>=` give different answers.
+
+```task 2-3c | Letter grades
+score = 85
+
+# Set letter using these rules:
+#   90 or more: "A"     80 to 89: "B"     70 to 79: "C"
+#   60 to 69: "D"       below 60: "F"
+letter = ""
+
+print(letter)
+--- hint
+Use if, then four elifs, then else. Put the biggest cutoff first.
+Use >= so that exactly 90 gets an A.
+--- check
+import re as _re
+def _try(s):
+    src = _re.sub(r"(?m)^score\s*=.*$", f"score = {s}", code)
+    g = {}
+    exec(src, g)
+    return g.get("letter")
+for s, want in [(85, "B"), (90, "A"), (100, "A"), (89, "B"), (80, "B"), (79, "C"), (70, "C"), (69, "D"), (60, "D"), (59, "F"), (0, "F")]:
+    got = _try(s)
+    assert got == want, f"I tested a score of {s} and got {got!r}. It should be {want!r}."
+```
+
 ## Combining tests
 
 - `and` needs **both** sides to be true
@@ -122,6 +160,95 @@ assert _try(24) == True and _try(0) == True, "Include the edges: 0 and 24 both c
 ```
 
 That little test is real **data validation**. You'll use it on messy data in your capstone.
+
+```task 2-3d | Free cocoa Friday
+day = "Fri"
+temp = 55
+
+# The stand gives away free cocoa if EITHER of these is true:
+#   - it's colder than 50 degrees, on any day
+#   - it's Friday AND colder than 60 degrees
+# Set free_cocoa to True or False.
+
+print(free_cocoa)
+--- hint
+You need or between two tests, and one of those tests uses and.
+Put parentheses around the Friday part to keep it together.
+--- check
+import re as _re
+def _try(d, t):
+    src = _re.sub(r"(?m)^day\s*=.*$", f"day = {d!r}", code)
+    src = _re.sub(r"(?m)^temp\s*=.*$", f"temp = {t}", src)
+    g = {}
+    exec(src, g)
+    return g.get("free_cocoa")
+cases = [("Fri", 55, True), ("Fri", 65, False), ("Mon", 45, True), ("Mon", 55, False), ("Fri", 60, False), ("Tue", 50, False), ("Fri", 49, True)]
+for d, t, want in cases:
+    got = _try(d, t)
+    assert got == want, f"I tested {d} at {t} degrees and got {got}. It should be {want}."
+```
+
+```task 2-3e | Find three bugs
+hours = 6.5
+
+# This is supposed to sort a student's sleep into a group.
+# It has three bugs. Fix them so every number goes in the right group:
+#   9 or more: "Plenty"   8 to under 9: "Enough"   6.5 to under 8: "Short"   under 6.5: "Very short"
+if hours >= 8:
+    group = "Enough"
+elif hours >= 9:
+    group = "Plenty"
+elif hours > 6.5:
+    group = "Short"
+else hours < 6.5:
+    group = "Very short"
+
+print(group)
+--- hint
+Run it to see the first bug. else never has a test after it.
+Then check the order: which test should come first?
+Then check the edge: what should exactly 6.5 be?
+--- check
+import re as _re
+def _try(h):
+    src = _re.sub(r"(?m)^hours\s*=.*$", f"hours = {h}", code)
+    g = {}
+    exec(src, g)
+    return g.get("group")
+for h, want in [(10, "Plenty"), (9, "Plenty"), (8.5, "Enough"), (8, "Enough"), (7, "Short"), (6.5, "Short"), (6.4, "Very short"), (4, "Very short")]:
+    got = _try(h)
+    assert got == want, f"I tested {h} hours and got {got!r}. It should be {want!r}."
+```
+
+```write 2-3w1 | Why test the edges?
+Your code for task 2-3c worked for a score of 85. Explain why testing only 85 isn't enough, and which other scores you'd test and why. Use the words "edge" and ">=" in your answer.
+```
+
+```task 2-3f | Leap years | challenge
+year = 2024
+
+# A year is a leap year if:
+#   it divides evenly by 4,
+#   EXCEPT years that divide evenly by 100 are not leap years,
+#   EXCEPT years that divide evenly by 400 ARE leap years.
+# Set leap to True or False.
+# Hint: year % 4 == 0 means "year divides evenly by 4."
+
+print(leap)
+--- hint
+Check the most specific rule first: 400, then 100, then 4.
+Or write it as one line: divisible by 4 and (not divisible by 100 or divisible by 400).
+--- check
+import re as _re
+def _try(y):
+    src = _re.sub(r"(?m)^year\s*=.*$", f"year = {y}", code)
+    g = {}
+    exec(src, g)
+    return g.get("leap")
+for y, want in [(2024, True), (2023, False), (1900, False), (2000, True), (2100, False), (2400, True), (1996, True)]:
+    got = _try(y)
+    assert got == want, f"I tested {y} and got {got}. It should be {want}."
+```
 
 ```vocab
 Conditional: Code that runs only when a test is true.

@@ -70,6 +70,50 @@ assert tired == [6.2, 5.8, 6.9], "tired should hold every value under 7, in orde
 assert tired_count == 3, "tired_count should be 3."
 ```
 
+### Worked example: a loop trace table
+
+When a loop confuses you, trace it. Write down every variable after each trip.
+
+```text
+cups = [38, 31, 27]
+total = 0
+busy = 0
+for c in cups:
+    total = total + c
+    if c > 30:
+        busy = busy + 1
+```
+
+| Trip | c | total | busy |
+|---|---|---|---|
+| before the loop | | 0 | 0 |
+| 1 | 38 | 38 | 1 |
+| 2 | 31 | 69 | 2 |
+| 3 | 27 | 96 | 2 |
+
+On trip 3, `c > 30` is false, so busy stays at 2. After the last trip the loop ends, and total is 96.
+
+Most loop bugs show up right away in a trace. If `total = 0` were *inside* the loop, the "total" column would reset to 0 at the start of every trip.
+
+```task 2-4c | Running total
+cups = [38, 31, 27, 35, 44, 29, 41]
+
+# 1. Build a list called running that holds the total SO FAR after each day:
+#    [38, 69, 96, ...]
+# 2. Store the first day number (1 to 7) when the running total passes 150 in day_passed
+
+running = []
+
+print(running, day_passed)
+--- hint
+Keep a total, add each day's cups, and append the total to running on every trip.
+After the loop, find the first total over 150. Its index plus 1 is the day number.
+--- check
+want = [38, 69, 96, 131, 175, 204, 245]
+assert running == want, f"running should be {want}. Append the total on every trip."
+assert day_passed == 5, "The total first passes 150 after the 5th day. Remember days start at 1, but indexes start at 0."
+```
+
 ## Counting with range
 
 `range(5)` gives 0, 1, 2, 3, 4. `range(1, 6)` gives 1 through 5. Like a slice, it stops **before** the last number.
@@ -116,6 +160,76 @@ print(f"It takes {weeks} weeks to reach ${money}.")
 
 ```try Away from the screen: human loop
 One student is the variable `total` and holds a whiteboard that says 0. Five others hold numbers. Walk down the line, updating the board at each stop. Then repeat with a rule: "Only add numbers over 30."
+```
+
+```task 2-4d | Count by group
+rides = ["Bus", "Car", "Bus", "Walk", "Bus", "Bike", "Car", "Bus", "Walk", "Car"]
+
+# Use ONE for loop to count each kind of ride.
+# Store the counts in bus, car, walk and bike.
+# Don't use .count().
+
+print(bus, car, walk, bike)
+--- hint
+Start all four counters at 0 before the loop.
+Inside the loop, use if and elif to decide which counter gets +1.
+--- check
+assert (bus, car, walk, bike) == (4, 3, 2, 1), f"You got bus={bus}, car={car}, walk={walk}, bike={bike}. Check your tests inside the loop."
+assert "for " in code and ".count(" not in code, "Use one for loop, without .count()."
+```
+
+```task 2-4e | Be the max function
+sleep = [7.4, 8.1, 6.2, 9.0, 5.8, 7.9, 8.5, 6.9]
+
+# Find the largest value and the smallest value WITHOUT using max() or min().
+# Store them in biggest and smallest.
+
+print(biggest, smallest)
+--- hint
+Start biggest and smallest at the first item, sleep[0].
+On each trip, if the item is bigger than biggest, replace biggest. Do the same for smallest.
+--- check
+import re as _re
+assert biggest == 9.0 and smallest == 5.8, f"You got {biggest} and {smallest}. Check your comparisons."
+clean = _re.sub(r"#.*", "", code)
+assert "max(" not in clean and "min(" not in clean, "Do it without max() or min()."
+assert "for " in clean, "Use a loop."
+```
+
+```write 2-4w1 | The disappearing total
+A classmate wrote this and always gets 44 instead of 175. Explain what's wrong, using what happens on each trip through the loop, and show the fix.
+
+`for c in [38, 31, 27, 35, 44]:` then, indented, `total = 0` and `total = total + c`.
+```
+
+```write 2-4w2 | For or while?
+Describe two real situations, one where a for loop is the right choice and one where a while loop is. Explain what about each situation decided it.
+```
+
+```task 2-4f | Longest busy streak | challenge
+cups = [38, 31, 27, 35, 44, 41, 29, 33, 36, 39, 31, 25]
+
+# A "busy" day sells more than 30 cups.
+# Find the longest run of busy days in a row. Store it in longest.
+# (Here the answer is 4: 33, 36, 39 and 31.)
+# Your code must work for any list, so don't type 4.
+
+print(longest)
+--- hint
+Keep two counters: current (the streak right now) and longest (the best so far).
+On a busy day add 1 to current. On a quiet day reset current to 0.
+After each trip, if current is bigger than longest, update longest.
+--- check
+import re as _re
+def _try(lst):
+    src = _re.sub(r"(?m)^cups\s*=.*$", f"cups = {lst}", code)
+    g = {}
+    exec(src, g)
+    return g.get("longest")
+assert longest == 4, "For this list the longest streak is 4."
+for lst, want in [([31, 32, 33], 3), ([10, 20], 0), ([40, 10, 40, 40], 2), ([35] * 7 + [1], 7)]:
+    got = _try(lst)
+    assert got == want, f"I tried {lst} and got {got}. It should be {want}."
 ```
 
 ```vocab

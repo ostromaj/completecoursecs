@@ -38,7 +38,12 @@ window.COURSE={
    "cte": "C.1, E.1",
    "draft": "",
    "tasks": [
-    "1-1a"
+    "1-1a",
+    "1-1b",
+    "1-1c"
+   ],
+   "writes": [
+    "1-1w1"
    ],
    "quiz": 3
   },
@@ -57,7 +62,13 @@ window.COURSE={
    "cte": "E.2, F.1, F.2",
    "draft": "10.DA.CVT.01, 10.IC.C.04",
    "tasks": [
-    "1-2a"
+    "1-2a",
+    "1-2b",
+    "1-2c",
+    "1-2d"
+   ],
+   "writes": [
+    "1-2w1"
    ],
    "quiz": 4
   },
@@ -76,7 +87,13 @@ window.COURSE={
    "cte": "E.3, F.1",
    "draft": "10.DA.CVT.01",
    "tasks": [
-    "1-3a"
+    "1-3a",
+    "1-3b",
+    "1-3c",
+    "1-3d"
+   ],
+   "writes": [
+    "1-3w1"
    ],
    "quiz": 5
   },
@@ -96,8 +113,15 @@ window.COURSE={
    "draft": "10.DA.CVT.01, 10.AP.C.01",
    "tasks": [
     "1-4a",
+    "1-4d",
     "1-4b",
-    "1-4c"
+    "1-4e",
+    "1-4c",
+    "1-4f"
+   ],
+   "writes": [
+    "1-4w1",
+    "1-4w2"
    ],
    "quiz": 5
   },
@@ -117,7 +141,14 @@ window.COURSE={
    "draft": "10.DA.CVT.01",
    "tasks": [
     "1-5a",
-    "1-5b"
+    "1-5b",
+    "1-5c",
+    "1-5d",
+    "1-5e"
+   ],
+   "writes": [
+    "1-5w1",
+    "1-5w2"
    ],
    "quiz": 5
   },
@@ -136,7 +167,15 @@ window.COURSE={
    "cte": "E.6, F.5",
    "draft": "10.DA.CVT.01, 10.IC.C.02",
    "tasks": [
-    "1-6a"
+    "1-6b",
+    "1-6c",
+    "1-6a",
+    "1-6d",
+    "1-6e"
+   ],
+   "writes": [
+    "1-6w1",
+    "1-6w2"
    ],
    "quiz": 4
   },
@@ -155,7 +194,12 @@ window.COURSE={
    "cte": "C.4, C.5",
    "draft": "10.IC.C.02, 10.IC.SLE.02, 10.NI.C.04",
    "tasks": [
-    "1-7a"
+    "1-7a",
+    "1-7b",
+    "1-7c"
+   ],
+   "writes": [
+    "1-7w1"
    ],
    "quiz": 3
   },
@@ -175,7 +219,12 @@ window.COURSE={
    "cte": "F.6, C.4",
    "draft": "",
    "tasks": [
-    "1-8a"
+    "1-8a",
+    "1-8b",
+    "1-8c"
+   ],
+   "writes": [
+    "1-8w1"
    ],
    "quiz": 3
   },
@@ -195,6 +244,11 @@ window.COURSE={
    "cte": "A.3, B.2, D.1, F.4, F.5",
    "draft": "10.DA.CVT.01, 10.IC.SI.01, 10.AP.PD.04, 10.IC.SLE.02",
    "tasks": [],
+   "writes": [
+    "1-9w1",
+    "1-9w2",
+    "1-9w3"
+   ],
    "quiz": 2
   },
   {
@@ -212,7 +266,15 @@ window.COURSE={
    "cte": "C.3, E.1",
    "tasks": [
     "2-1a",
-    "2-1b"
+    "2-1b",
+    "2-1c",
+    "2-1d",
+    "2-1e",
+    "2-1f"
+   ],
+   "writes": [
+    "2-1w1",
+    "2-1w2"
    ],
    "quiz": 4
   },
@@ -231,7 +293,13 @@ window.COURSE={
    "cte": "C.3",
    "tasks": [
     "2-2a",
-    "2-2b"
+    "2-2b",
+    "2-2c",
+    "2-2d",
+    "2-2e"
+   ],
+   "writes": [
+    "2-2w1"
    ],
    "quiz": 4
   },
@@ -250,7 +318,14 @@ window.COURSE={
    "cte": "A.4, C.3",
    "tasks": [
     "2-3a",
-    "2-3b"
+    "2-3c",
+    "2-3b",
+    "2-3d",
+    "2-3e",
+    "2-3f"
+   ],
+   "writes": [
+    "2-3w1"
    ],
    "quiz": 4
   },
@@ -269,7 +344,15 @@ window.COURSE={
    "cte": "A.4, C.3",
    "tasks": [
     "2-4a",
-    "2-4b"
+    "2-4c",
+    "2-4b",
+    "2-4d",
+    "2-4e",
+    "2-4f"
+   ],
+   "writes": [
+    "2-4w1",
+    "2-4w2"
    ],
    "quiz": 4
   },
@@ -288,7 +371,13 @@ window.COURSE={
    "cte": "A.4, C.3",
    "tasks": [
     "2-5a",
-    "2-5b"
+    "2-5c",
+    "2-5b",
+    "2-5d",
+    "2-5e"
+   ],
+   "writes": [
+    "2-5w1"
    ],
    "quiz": 4
   },
@@ -307,7 +396,14 @@ window.COURSE={
    "cte": "C.3, E.1, F.4",
    "tasks": [
     "2-6a",
-    "2-6b"
+    "2-6b",
+    "2-6c",
+    "2-6d",
+    "2-6f"
+   ],
+   "writes": [
+    "2-6w1",
+    "2-6w2"
    ],
    "quiz": 4
   },
@@ -326,7 +422,14 @@ window.COURSE={
    "cte": "F.3, F.4",
    "tasks": [
     "2-7a",
-    "2-7b"
+    "2-7b",
+    "2-7c",
+    "2-7d",
+    "2-7e",
+    "2-7f"
+   ],
+   "writes": [
+    "2-7w1"
    ],
    "quiz": 4
   },
@@ -346,7 +449,14 @@ window.COURSE={
    "cte": "E.2, F.2, F.3",
    "tasks": [
     "2-8a",
-    "2-8b"
+    "2-8b",
+    "2-8c",
+    "2-8d",
+    "2-8e"
+   ],
+   "writes": [
+    "2-8w1",
+    "2-8w2"
    ],
    "quiz": 4
   },
@@ -364,7 +474,13 @@ window.COURSE={
    "was": 2.0,
    "project": "yes",
    "cte": "A.3, B.2, D.1, F.4",
-   "tasks": [],
+   "tasks": [
+    "2-9a"
+   ],
+   "writes": [
+    "2-9w1",
+    "2-9w2"
+   ],
    "quiz": 2
   },
   {
@@ -382,7 +498,14 @@ window.COURSE={
    "cte": "D.2, F.4",
    "tasks": [
     "3-1a",
-    "3-1b"
+    "3-1c",
+    "3-1b",
+    "3-1d",
+    "3-1e"
+   ],
+   "writes": [
+    "3-1w1",
+    "3-1w2"
    ],
    "quiz": 4
   },
@@ -401,7 +524,14 @@ window.COURSE={
    "cte": "D.2",
    "tasks": [
     "3-2a",
-    "3-2b"
+    "3-2c",
+    "3-2b",
+    "3-2d",
+    "3-2e"
+   ],
+   "writes": [
+    "3-2w1",
+    "3-2w2"
    ],
    "quiz": 4
   },
@@ -420,7 +550,14 @@ window.COURSE={
    "cte": "D.2, D.3, F.1",
    "tasks": [
     "3-3a",
-    "3-3b"
+    "3-3b",
+    "3-3c",
+    "3-3d",
+    "3-3e"
+   ],
+   "writes": [
+    "3-3w1",
+    "3-3w2"
    ],
    "quiz": 4
   },
@@ -439,7 +576,16 @@ window.COURSE={
    "cte": "C.3, F.5",
    "tasks": [
     "3-4a",
-    "3-4b"
+    "3-4c",
+    "3-4b",
+    "3-4d",
+    "3-4e",
+    "3-4f"
+   ],
+   "writes": [
+    "3-4w1",
+    "3-4w2",
+    "3-4w3"
    ],
    "quiz": 5
   },
@@ -457,7 +603,14 @@ window.COURSE={
    "was": 1.0,
    "cte": "D.1, E.6",
    "tasks": [
-    "3-5a"
+    "3-5a",
+    "3-5b",
+    "3-5c",
+    "3-5d"
+   ],
+   "writes": [
+    "3-5w1",
+    "3-5w2"
    ],
    "quiz": 3
   },
@@ -476,7 +629,14 @@ window.COURSE={
    "added": "yes",
    "cte": "G.3, C.5, E.5",
    "tasks": [
-    "3-6a"
+    "3-6a",
+    "3-6b",
+    "3-6c",
+    "3-6d"
+   ],
+   "writes": [
+    "3-6w1",
+    "3-6w2"
    ],
    "quiz": 4
   },
@@ -494,7 +654,13 @@ window.COURSE={
    "was": 2.0,
    "project": "yes",
    "cte": "A.3, B.2, D.1, F.5",
-   "tasks": [],
+   "tasks": [
+    "3-7a"
+   ],
+   "writes": [
+    "3-7w1",
+    "3-7w2"
+   ],
    "quiz": 2
   },
   {
@@ -511,7 +677,13 @@ window.COURSE={
    "was": 1.0,
    "project": "yes",
    "cte": "A.2, E.3",
-   "tasks": [],
+   "tasks": [
+    "4-1a"
+   ],
+   "writes": [
+    "4-1w1",
+    "4-1w2"
+   ],
    "quiz": 2
   },
   {
@@ -528,7 +700,14 @@ window.COURSE={
    "was": 1.0,
    "project": "yes",
    "cte": "D.3, E.3",
-   "tasks": [],
+   "tasks": [
+    "4-2a"
+   ],
+   "writes": [
+    "4-2w1",
+    "4-2w2",
+    "4-2w3"
+   ],
    "quiz": 3
   },
   {
@@ -546,7 +725,15 @@ window.COURSE={
    "project": "yes",
    "cte": "E.4, F.1, F.3, F.7",
    "tasks": [
-    "4-3a"
+    "4-3a",
+    "4-3b",
+    "4-3c",
+    "4-3d",
+    "4-3e"
+   ],
+   "writes": [
+    "4-3w1",
+    "4-3w2"
    ],
    "quiz": 4
   },
@@ -565,7 +752,15 @@ window.COURSE={
    "project": "yes",
    "cte": "F.4, F.5, E.6",
    "tasks": [
-    "4-4a"
+    "4-4a",
+    "4-4b",
+    "4-4c",
+    "4-4d",
+    "4-4e"
+   ],
+   "writes": [
+    "4-4w1",
+    "4-4w2"
    ],
    "quiz": 3
   },
@@ -584,7 +779,12 @@ window.COURSE={
    "added": "yes",
    "cte": "G.1, G.2, F.8",
    "tasks": [
-    "4-5a"
+    "4-5a",
+    "4-5b",
+    "4-5c"
+   ],
+   "writes": [
+    "4-5w1"
    ],
    "quiz": 3
   },
@@ -602,7 +802,14 @@ window.COURSE={
    "was": 0.0,
    "added": "yes",
    "cte": "B.1, B.2, B.3, A.1, A.2",
-   "tasks": [],
+   "tasks": [
+    "4-6a"
+   ],
+   "writes": [
+    "4-6w1",
+    "4-6w2",
+    "4-6w3"
+   ],
    "quiz": 3
   },
   {
@@ -619,7 +826,14 @@ window.COURSE={
    "was": 1.5,
    "project": "yes",
    "cte": "A.3, D.1",
-   "tasks": [],
+   "tasks": [
+    "4-7a"
+   ],
+   "writes": [
+    "4-7w1",
+    "4-7w2",
+    "4-7w3"
+   ],
    "quiz": 3
   },
   {
@@ -636,7 +850,14 @@ window.COURSE={
    "was": 1.5,
    "project": "yes",
    "cte": "A.2, D.1, B.3",
-   "tasks": [],
+   "tasks": [
+    "4-8a"
+   ],
+   "writes": [
+    "4-8w1",
+    "4-8w2",
+    "4-8w3"
+   ],
    "quiz": 3
   },
   {
@@ -653,7 +874,13 @@ window.COURSE={
    "was": 2.0,
    "project": "yes",
    "cte": "A.5, B.2, D.1",
-   "tasks": [],
+   "tasks": [
+    "4-9a"
+   ],
+   "writes": [
+    "4-9w1",
+    "4-9w2"
+   ],
    "quiz": 3
   }
  ]

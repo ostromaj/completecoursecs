@@ -75,6 +75,35 @@ for h in [8.5, 7.1, 5.9]:
 
 A function ends the moment it hits `return`.
 
+### Worked example: following a call
+
+What happens, step by step, when Python runs `sleep_group(7.1)`?
+
+1. Python finds the `def sleep_group(hours):` recipe.
+2. It makes a new, private variable `hours` and stores **7.1** in it.
+3. It runs the body: `7.1 >= 8` is false, `7.1 >= 6.5` is true.
+4. It hits `return "A little short"`, hands that string back, and **stops** the function.
+5. Back in the main code, `sleep_group(7.1)` is replaced by `"A little short"`.
+
+The variable `hours` only exists while the function runs. Try to `print(hours)` afterward and you'll get a NameError. Each call gets a fresh, private set of variables. That's why one function can be called with 8.5, then 7.1, then 5.9, without the calls tripping over each other.
+
+```task 2-5c | Write a converter
+# Write a function named to_hours.
+# It takes a number of minutes and RETURNS the hours, rounded to 1 decimal place.
+# Example: to_hours(135) returns 2.2
+# Then use it to fill commute_hours with the hours for each commute in this list:
+commutes = [12, 45, 30, 67, 9]
+
+--- hint
+round(x, 1) rounds to one decimal place.
+To fill the list, loop through commutes and append to_hours(c) each time.
+--- check
+assert callable(to_hours), "Define a function named to_hours."
+assert to_hours(135) == 2.2, "to_hours(135) should return 2.2. Did you use return and round?"
+assert to_hours(60) == 1.0 and to_hours(0) == 0, "I tried 60 minutes and 0 minutes. Check your math."
+assert commute_hours == [0.2, 0.8, 0.5, 1.1, 0.1], "commute_hours should hold to_hours of each commute, in order."
+```
+
 ## Default values
 
 Give a parameter a default and it becomes optional.
@@ -105,6 +134,53 @@ assert median([10]) == 10, "A list with one number should return that number."
 ```
 
 You just rebuilt a tool that professionals use every day. From now on you're allowed to use the ready-made version.
+
+```task 2-5d | Your own mean
+# Write a function named mean that takes a list and RETURNS its average.
+#   - Don't use sum(). Use a loop.
+#   - If the list is empty, return 0 instead of crashing.
+# Then write a function named above_mean that takes a list and RETURNS
+# how many values are greater than the mean. Use your mean function inside it.
+
+--- hint
+In mean: if len(numbers) == 0, return 0 right away.
+In above_mean: call m = mean(numbers) first, then count with a loop.
+--- check
+import re as _re
+assert callable(mean) and callable(above_mean), "Define both functions: mean and above_mean."
+assert mean([38, 31, 27, 35, 44]) == 35, "mean([38, 31, 27, 35, 44]) should return 35."
+assert mean([]) == 0, "mean([]) should return 0 instead of crashing."
+assert "sum(" not in _re.sub(r"#.*", "", code), "Build the total with a loop instead of sum()."
+assert above_mean([38, 31, 27, 35, 44]) == 2, "above_mean([38, 31, 27, 35, 44]) should return 2, because only 38 and 44 are above 35."
+assert above_mean([5, 5, 5]) == 0, "I tried [5, 5, 5]. Nothing is greater than the mean."
+```
+
+```write 2-5w1 | A function for your project
+Think about the Quarter 1 brief you made. Describe one function that would have saved you time: its name, what it takes in, what it returns, and when you'd call it. Write the def line too.
+```
+
+```task 2-5e | IQR from scratch | challenge
+# Write a function named iqr that takes a list and RETURNS its interquartile range.
+# Use this method:
+#   1. Sort the list.
+#   2. Split it into a lower half and an upper half.
+#      If the count is odd, leave the middle value out of both halves.
+#   3. Q1 is the median of the lower half. Q3 is the median of the upper half.
+#   4. Return Q3 minus Q1.
+# You may write a median helper function first.
+
+--- hint
+With n items, the lower half is ordered[:n // 2].
+The upper half is ordered[(n + 1) // 2:], which skips the middle when n is odd.
+Reuse your median function from task 2-5b.
+--- check
+assert callable(iqr), "Define a function named iqr."
+assert iqr([1, 2, 3, 4, 5, 6, 7, 8]) == 4, "iqr([1, 2, 3, 4, 5, 6, 7, 8]) should be 4. The halves are 1-4 and 5-8."
+assert iqr([4, 7, 8, 9, 10, 11, 12, 14, 30]) == 5.5, "I tried 9 values (an odd count). Leave the middle value out of both halves."
+assert iqr([10, 3, 7, 1]) == 6.5, "I tried an unsorted list. Did you sort first?"
+```
+
+Your answer of 5.5 for that second list doesn't match the 4 the spreadsheet gave in lesson 1.5. Both are correct! They use different quartile methods. That's why reports should say which method they used.
 
 ```vocab
 Function: A named block of code you can reuse.

@@ -36,6 +36,29 @@ Rewrite each one so it passes all four tests. Say which shape it is.
 2. Are restaurants in our county clean?
 3. What's the best video game?
 
+```task 4-2a | Sort the questions
+# Label each question with its shape: "compare", "change" or "connect".
+# If data can't answer it as written, label it "rewrite".
+
+shapes = {
+    "Do bus riders sleep less than walkers?": "",
+    "How have movie ticket prices changed since 2000?": "",
+    "Do students with more screen time sleep less?": "",
+    "Why do people like pizza?": "",
+    "Is our cafeteria food good?": "",
+    "Did snow days in our county increase over the last 20 years?": "",
+}
+--- hint
+Compare: two or more groups. Change: one thing over time. Connect: two numerical things together.
+Questions with "why" or "good" usually need a rewrite.
+--- check
+want = ["compare", "change", "connect", "rewrite", "rewrite", "change"]
+got = [str(v).strip().lower() for v in shapes.values()]
+assert len(got) == 6, "Keep all six questions."
+wrong = [q for q, g, w in zip(shapes, got, want) if g != w]
+assert not wrong, f"{6 - len(wrong)} of 6 are right. Look again at: " + " | ".join(wrong)
+```
+
 ## Predict before you look
 
 Write down what you expect to find, and why, **before** you open the data. That's your **hypothesis**. If you decide afterward, it's too easy to believe you knew all along. Being wrong is fine. It's often the more interesting result.
@@ -54,6 +77,18 @@ Write one page that answers:
 
 ```try Question clinic
 Work in groups of four. Each person has five minutes. Read your question aloud, then stay quiet while the others run the four tests and suggest one improvement each. Write the new version before the next person starts.
+```
+
+```write 4-2w1 | Your proposal
+Answer all seven proposal questions from the lesson in full sentences: your question and its shape, why you care, the data source and what one row means, the columns you'll use, your prediction, who might be missing or harmed, and your backup plan.
+```
+
+```write 4-2w2 | Your hypothesis
+Write your prediction as a sentence that could be proven wrong, then describe exactly what result would show you were wrong.
+```
+
+```write 4-2w3 | Fix a weak proposal | challenge
+Here's a weak proposal: "My question is about sports. I'll use data from the internet and show it's interesting." Rewrite it into a strong one. Then list the three biggest problems you fixed.
 ```
 
 ```vocab

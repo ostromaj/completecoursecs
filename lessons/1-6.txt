@@ -40,6 +40,74 @@ plt.show()
 
 Change `"Lemonade"` to `"Hot cocoa"` and run it again. Update the title too, because it's now wrong!
 
+### Worked example: choosing a chart in four questions
+
+Ask these in order, and you'll pick the right chart almost every time.
+
+1. **How many variables am I showing?** One or two?
+2. **What type is each one?** Categorical or numerical?
+3. **Is time involved?** If one variable is time, think line chart.
+4. **What comparison should the reader make?** Bigger or smaller, up or down, together or not?
+
+Try it on: *"Does a hotter day mean more lemonade?"*
+1. Two variables: temperature and cups.
+2. Both numerical.
+3. Time isn't the point. We care about temperature, not the date.
+4. "Do they move together?"
+
+Two numerical variables that might move together means a **scatter plot**.
+
+```task 1-6b | Match the chart to the question
+# Choose "bar", "line", "scatter", "histogram" or "pie" for each question.
+
+charts = {
+    "Which favorite lunch got the most votes?": "",
+    "How did lemonade sales change across the 30 days?": "",
+    "Do students with more screen time sleep less?": "",
+    "How spread out are the sleep times of 200 students?": "",
+    "What share of students ride the bus, out of everyone?": "",
+}
+--- hint
+Run each question through the four steps in the worked example.
+A histogram shows one numerical variable. A bar chart compares categories.
+--- check
+want = ["bar", "line", "scatter", "histogram", "pie"]
+got = [str(v).strip().lower() for v in charts.values()]
+assert len(got) == 5, "Keep all five questions."
+assert got[:4] == want[:4], "Look again at: " + ", ".join(q for q, g, w in zip(charts, got, want) if g != w)
+assert got[4] in ("pie", "bar"), "The last one is a share of one whole. Which chart is built for that?"
+```
+
+```task 1-6c | Cocoa and the cold
+import pandas as pd
+import matplotlib.pyplot as plt
+
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+
+plt.scatter(lemonade["temp_f"], lemonade["units_sold"], color="#2446d8")
+plt.title("Warmer days sell more lemonade")
+plt.xlabel("Temperature (°F)")
+plt.ylabel("Cups sold")
+plt.show()
+
+# Change this chart so it shows Hot cocoa instead.
+# Then rewrite the title so it states what the cocoa chart shows.
+--- hint
+Change the word inside the quotation marks on the line that picks the item.
+Look at the new chart before you write the title. Do the dots go up or down?
+--- check
+axs = plt.gcf().axes
+assert axs and axs[0].collections, "I couldn't find a scatter plot. Keep plt.scatter."
+xy = axs[0].collections[0].get_offsets()
+import numpy as _np
+r = _np.corrcoef(xy[:, 0], xy[:, 1])[0, 1]
+assert r < 0, "The chart still shows lemonade. Change \"Lemonade\" to \"Hot cocoa\"."
+t = axs[0].get_title().lower()
+assert "lemonade" not in t and "cocoa" in t, "Rewrite the title so it's about cocoa."
+assert any(w in t for w in ["cold", "cool", "less", "fewer", "drop", "down", "lower", "more"]), "Make the title state what happens to cocoa sales as it gets colder or warmer."
+```
+
 ## How charts mislead
 
 Below are two charts of the **same two numbers**. Run the code and compare them.
@@ -107,6 +175,69 @@ assert ax.get_ylabel().strip() != "", "Label the y-axis so readers know what is 
 
 ```try Away from the screen: chart detective
 Find a chart in a news story, an ad or a social media post. Check: Does the axis start where it should? Are there labels and units? Who made it, and what do they want you to believe? Redraw it honestly on paper.
+```
+
+```task 1-6d | A month of lemonade
+import pandas as pd
+import matplotlib.pyplot as plt
+
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+days = range(1, 31)
+
+# Draw a LINE chart: school day along the bottom, cups sold going up.
+# Add a title that states the trend, and label both axes.
+
+plt.show()
+--- hint
+plt.plot(days, lemonade["units_sold"]) draws a line.
+Put plt.title, plt.xlabel and plt.ylabel before plt.show().
+--- check
+axs = plt.gcf().axes
+assert axs and axs[0].lines, "Use plt.plot to draw a line chart."
+assert len(axs[0].lines[0].get_xdata()) == 30, "The line should have 30 points, one for each school day."
+ax = axs[0]
+assert ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Label both axes."
+t = ax.get_title().lower()
+assert len(t.split()) >= 3, "Give the chart a title that states the trend."
+assert any(w in t for w in ["down", "drop", "fall", "fell", "decline", "less", "fewer", "lower", "shrink", "cool", "cold"]), "Look at the line. Over the month, do sales go up or down? Say so in the title."
+```
+
+```write 1-6w1 | Chart detective report
+Describe the chart you found for the chart detective activity. Say where it came from, what it claims, and at least one problem with how it's drawn or labeled. Then explain how you redrew it honestly.
+```
+
+```write 1-6w2 | Pie or bar?
+Your classmate made a pie chart with eight slices showing favorite pizza toppings. Write them a friendly note explaining why a bar chart would work better, and one thing that would make their chart clearer either way.
+```
+
+```task 1-6e | Same data, two stories | challenge
+import matplotlib.pyplot as plt
+
+grades = ["9", "10", "11", "12"]
+sleep = [7.4, 7.3, 7.3, 7.2]
+
+fig, (honest, tricky) = plt.subplots(1, 2, figsize=(9, 3.5))
+
+# 1. On the LEFT (honest), draw a bar chart whose axis starts at 0.
+# 2. On the RIGHT (tricky), draw the same bars, but set the axis so that
+#    grade 9 seems to sleep far more than grade 12.
+# 3. Give each chart a title. The right one must contain the word "misleading".
+
+plt.show()
+--- hint
+On a subplot, use honest.bar(...) and honest.set_ylim(0, 9).
+For the tricky one, start the axis just below the smallest value, like tricky.set_ylim(7.1, 7.45).
+Titles work with .set_title("...").
+--- check
+axs = plt.gcf().axes
+assert len(axs) == 2, "Keep both charts."
+a, b = axs
+assert len(a.patches) == 4 and len(b.patches) == 4, "Draw four bars on each chart."
+assert a.get_ylim()[0] == 0, "The honest chart's axis should start at 0."
+assert b.get_ylim()[0] > 6, "Make the tricky chart's axis start just below the smallest bar."
+assert a.get_title().strip(), "Give the honest chart a title."
+assert "misleading" in b.get_title().lower(), "Put the word misleading in the tricky chart's title, so nobody is fooled."
 ```
 
 ```vocab

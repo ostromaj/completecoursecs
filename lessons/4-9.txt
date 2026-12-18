@@ -38,6 +38,25 @@ years of public county reports to find out.
 - Every source has credit
 - Links work in a private browser window
 
+```task 4-9a | Check your README
+# Paste your capstone README between the triple quotes.
+# The checker looks for the parts every README needs.
+readme = """
+"""
+--- hint
+Start with a # title that states your finding.
+Include lines starting with **What I found:**, **Data:**, **Tools:** and **Limits:**, like the example above.
+--- check
+import re as _re
+r = readme.strip()
+assert r.startswith("# ") and len(r.splitlines()[0].split()) >= 4, "Start with a # title of at least three words that states your finding."
+for part in ["What I found", "Data", "Tools", "Limits"]:
+    assert _re.search(r"\*\*" + part + r"[^*]*\*\*", r), f"Add a line starting with **{part}:**"
+assert _re.search(r"\d", r.split("What I found", 1)[1].split("\n", 1)[0]), "Put at least one number in your What I found line."
+assert "http" in r, "Link to your data source in the Data line."
+assert len(r.split()) <= 250, "Keep the README short: 250 words or fewer."
+```
+
 ## Reflect
 
 Write one page. Use details, not general statements. Answer at least four:
@@ -60,6 +79,14 @@ In **Machine Learning and Data Science II** you'll combine messy datasets, write
 Over the summer, keep one small thing going. Track something you care about. Remake a chart you dislike. Help someone in your family make sense of a number in the news.
 
 You started the year by changing one word in a line of code. Look at what you can do now.
+
+```write 4-9w1 | Your reflection
+Write your reflection by answering at least four of the six reflection questions. Use specific details, including one decision that changed your project.
+```
+
+```write 4-9w2 | A letter to next year's class | challenge
+Write a short letter to a student starting this course next year. Give them three pieces of specific advice you wish you'd had in September, and one thing they should look forward to.
+```
 
 ```quiz
 ? What's the purpose of a README?

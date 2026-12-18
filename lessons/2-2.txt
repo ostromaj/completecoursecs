@@ -65,6 +65,21 @@ assert middle_three == ["Tue","Wed","Thu"], "Use a slice that starts at 1 and st
 assert code.count("days[") >= 3, "Use indexes and slices instead of typing the names."
 ```
 
+### Worked example: slices with negative numbers
+
+Take `temps = [61, 64, 70, 73, 69, 58, 55]` for one week, Sunday to Saturday.
+
+| You write | You get | Why |
+|---|---|---|
+| `temps[-1]` | `55` | The last item |
+| `temps[-3:]` | `[69, 58, 55]` | Start 3 from the end, go to the end |
+| `temps[:-2]` | `[61, 64, 70, 73, 69]` | Everything except the last 2 |
+| `temps[1:-1]` | `[64, 70, 73, 69, 58]` | Drop the first and last |
+| `temps[::2]` | `[61, 70, 69, 55]` | Every second item |
+| `temps[::-1]` | `[55, 58, 69, 73, 70, 64, 61]` | The whole list, backward |
+
+The third number in a slice is the **step**. A step of 2 skips every other item. A step of −1 walks backward. You'll rarely need the step, but `[::-1]` is a trick worth remembering.
+
 ## Changing a list
 
 ```run
@@ -93,6 +108,70 @@ With five items the indexes are 0, 1, 2, 3 and 4. Which one is in the middle?
 assert ordered == [8,10,12,12,58], "ordered should hold the times from smallest to largest."
 assert median == 12, "The median is the middle item of the ordered list."
 assert "ordered[" in code, "Use an index on the ordered list to get the median."
+```
+
+```task 2-2c | First half, second half
+temps = [80, 74, 88, 82, 84, 75, 85, 75, 85, 65, 68, 71, 68, 72]
+
+# These are 14 school days of temperatures.
+# 1. Store the first 7 days in first_week and the last 7 in second_week (use slices)
+# 2. Store the average of each week in avg_1 and avg_2
+# 3. Store the warmest day of the whole list in warmest, and its position (index) in warmest_index
+
+--- hint
+temps[:7] and temps[7:] split the list in half.
+sum(x) / len(x) gives an average. temps.index(value) gives the position of a value.
+--- check
+assert first_week == temps[:7] and second_week == temps[7:], "Split the list with temps[:7] and temps[7:]."
+assert abs(avg_1 - sum(temps[:7]) / 7) < 0.01 and abs(avg_2 - sum(temps[7:]) / 7) < 0.01, "Check the two averages: the sum divided by the length."
+assert warmest == 88, "warmest should be the largest value in temps."
+assert warmest_index == 2, "Find the position of the warmest value. Counting starts at 0."
+```
+
+```task 2-2d | Which day was best?
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+cups = [38, 31, 27, 35, 44]
+
+# The two lists line up: cups[0] goes with days[0], and so on.
+# 1. Store the name of the day with the MOST cups in best_day
+# 2. Store the name of the day with the FEWEST cups in worst_day
+# 3. Store the top three cup counts, biggest first, in top_three
+# Don't type day names yourself. Let Python find them.
+
+--- hint
+cups.index(max(cups)) gives the position of the biggest number. Use that position on days.
+sorted(cups, reverse=True) sorts biggest first. Then slice the first three.
+--- check
+assert best_day == "Fri" and worst_day == "Wed", "Check best_day and worst_day. Use the position of max and min in cups."
+assert top_three == [44, 38, 35], "top_three should be the three biggest numbers, biggest first."
+assert code.count('"Fri"') + code.count("'Fri'") <= 1 and code.count('"Wed"') + code.count("'Wed'") <= 1, "Let Python find the day instead of typing it."
+```
+
+```write 2-2w1 | sort() or sorted()?
+Run both of these and look at what each one prints. In your own words, explain the difference between `sorted(numbers)` and `numbers.sort()`, and give one situation where you'd want the first one instead of the second.
+
+`numbers = [5, 2, 9]`, then `print(sorted(numbers))` and `print(numbers)`. Then `numbers.sort()` and `print(numbers)`.
+```
+
+```task 2-2e | Walk it backward | challenge
+week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+# Use ONE slice for each answer. No loops and no typing day names.
+# 1. backwards: the whole week in reverse order
+# 2. school_days: Monday through Friday
+# 3. every_other: every second day, starting with Sunday
+# 4. last_three_reversed: the last three days, latest first
+
+--- hint
+A slice can have three numbers: [start:stop:step].
+[::-1] reverses. [::2] takes every second item.
+For the last one, start at the end and step backward three times.
+--- check
+assert backwards == week[::-1], "backwards should be the whole list reversed."
+assert school_days == week[1:6], "school_days should run from Mon to Fri."
+assert every_other == week[::2], "every_other should start with Sun and skip one each time."
+assert last_three_reversed == ["Sat", "Fri", "Thu"], "last_three_reversed should be Sat, Fri, Thu."
+assert code.count('"Sat"') + code.count("'Sat'") <= 1, "Use slices instead of typing the days."
 ```
 
 ```vocab

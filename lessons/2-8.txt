@@ -90,6 +90,59 @@ assert len(result) == 5, "There should be one row for each of the five items. Di
 assert abs(result.iloc[0,1] - 1512) < 0.01 and result.iloc[0,0] == "Popcorn", "The top row should be the biggest earner. Check the calculation and the order."
 ```
 
+### Worked example: from a question to a query
+
+Question: *Which grades have the most students sleeping under 7 hours?*
+
+Break the question into clauses, in the order SQL wants them:
+
+| Clause | Ask yourself | Answer |
+|---|---|---|
+| `FROM` | Which table? | `survey` |
+| `WHERE` | Which rows count? | `sleep_hours < 7` |
+| `GROUP BY` | One answer per what? | `grade` |
+| `SELECT` | What do I show? | `grade, COUNT(*) AS short_sleepers` |
+| `ORDER BY` | In what order? | `short_sleepers DESC` |
+
+```text
+SELECT grade, COUNT(*) AS short_sleepers
+FROM survey
+WHERE sleep_hours < 7
+GROUP BY grade
+ORDER BY short_sleepers DESC;
+```
+
+Notice that WHERE runs **before** GROUP BY. It removes rows first, then the groups are counted. If you want to keep or drop whole **groups** instead, such as "only grades with more than 15 short sleepers," that's a different clause, `HAVING`, which you'll meet in Year 2.
+
+```task-sql 2-8c | Short sleepers by grade
+-- Show each grade and how many students in it sleep under 7 hours.
+-- Name the count column short_sleepers.
+-- Sort by grade, from 9 to 12.
+
+--- hint
+Follow the worked example, but change the ORDER BY so it sorts by grade.
+ORDER BY grade with no DESC sorts smallest first.
+--- check
+t = pd.read_csv("survey.csv"); e = t[t.sleep_hours < 7].groupby("grade").size()
+cols = [c.lower() for c in result.columns]
+assert cols == ["grade", "short_sleepers"], "Show two columns: grade, and the count named short_sleepers."
+assert list(result.iloc[:, 0]) == [9, 10, 11, 12], "Sort by grade from 9 to 12."
+assert list(result.iloc[:, 1]) == list(e.values), "The counts don't match. Did you keep only sleep_hours under 7?"
+```
+
+```task-sql 2-8d | Top five songs
+-- Show the title, artist and plays of the five most-played songs,
+-- most plays first.
+
+--- hint
+SELECT the three columns FROM songs, ORDER BY plays DESC, and LIMIT 5.
+--- check
+t = pd.read_csv("songs.csv").nlargest(5, "plays")
+assert [c.lower() for c in result.columns] == ["title", "artist", "plays"], "Show exactly title, artist and plays, in that order."
+assert len(result) == 5, "Show only five rows. Use LIMIT."
+assert list(result.title) == list(t.title), "Sort by plays, most first."
+```
+
 ## Data pipelines
 
 Data rarely appears ready to use. A **pipeline** is a set of automatic steps that moves it along:
@@ -124,6 +177,34 @@ print(summarize(tidy))
 Why bother? When next month's file arrives, you run the same steps again and get a result you can trust.
 
 Pipelines and storage often run in **the cloud**, which means computers in a data center that you rent over the internet. Colab runs in the cloud. This website doesn't. Its code runs right on your own device.
+
+```write 2-8w1 | Why build a pipeline?
+The pipeline example cleans the messy survey with three small functions. Explain two reasons this is better than fixing the problems by hand in a spreadsheet, thinking about what happens when next month's survey arrives.
+```
+
+```write 2-8w2 | Same question, two languages
+Pick one question you answered in both Pandas and SQL this quarter. Write the Pandas line and the SQL query side by side, then explain which one you found easier to read and why.
+```
+
+```task-sql 2-8e | The busiest day of the week | challenge
+-- Using the snacks table, find which day of the week sells the most units overall.
+-- Show two columns: day, and the total units named total_units.
+-- Show only the top day.
+-- Then, in a second query below it, show the average units_sold
+-- for each CATEGORY on that day only, named avg_units, biggest first.
+-- (The checker looks at the last table your code shows.)
+
+--- hint
+First query: GROUP BY day, ORDER BY total_units DESC, LIMIT 1.
+Second query: put that day in a WHERE clause, then GROUP BY category.
+End each query with a semicolon.
+--- check
+t = pd.read_csv("snacks.csv"); top = t.groupby("day").units_sold.sum().idxmax(); e = t[t.day == top].groupby("category").units_sold.mean().sort_values(ascending=False)
+assert "LIMIT 1" in code.upper().replace("  ", " "), "Your first query should show only the top day. Use LIMIT 1."
+assert [c.lower() for c in result.columns] == ["category", "avg_units"], "Your last query should show category and avg_units."
+assert list(result.iloc[:, 0]) == list(e.index), f"The categories aren't right yet. Did you keep only the {top} rows and sort biggest first?"
+assert all(abs(a - b) < 0.01 for a, b in zip(result.iloc[:, 1], e.values)), "Check the averages: use AVG(units_sold)."
+```
 
 ```vocab
 Database: An organized system for storing data that many people can use at once.

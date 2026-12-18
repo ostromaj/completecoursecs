@@ -107,6 +107,39 @@ assert low == 47 and high == 55, "Subtract the margin for low and add it for hig
 
 The range runs from 47 to 55, so you can't be confident the new mascot is really ahead. Headlines often skip that.
 
+### Worked example: reading a real poll
+
+A news story says: *"Poll: 58% of parents support later school start times. The survey of 400 parents has a margin of error of 5 points."*
+
+1. **Write the range:** 58 − 5 = 53 to 58 + 5 = 63. The true share is probably between 53% and 63%.
+2. **Ask about the threshold:** Is a majority (over 50%) likely? The whole range is above 50, so yes.
+3. **Ask who was asked:** 400 *parents*, so this says nothing about students or teachers.
+4. **Ask how they were picked:** A random sample? Or whoever clicked a link? The margin of error only covers random wobble. It can't fix a biased sample.
+
+Now try one that's closer: *52% support, margin 5 points.* The range is 47 to 57. It might be a majority, or it might not. Honest headline: "Parents are split."
+
+```task 3-3c | Four times the people
+import pandas as pd
+import statistics
+survey = pd.read_csv("survey.csv")
+
+# 1. Take 400 samples of 10 students. Store the mean sleep of each in means_10.
+# 2. Take 400 samples of 40 students. Store them in means_40.
+# 3. Store the standard deviation of each list in sd_10 and sd_40.
+# 4. Store sd_10 divided by sd_40 in ratio.
+
+--- hint
+Copy your loop from task 3-3a twice, changing the sample size.
+statistics.stdev(list) gives the standard deviation.
+--- check
+import statistics as _s
+assert len(means_10) == 400 and len(means_40) == 400, "Each list needs 400 sample means."
+assert abs(sd_10 - _s.stdev(means_10)) < 0.001 and abs(sd_40 - _s.stdev(means_40)) < 0.001, "sd_10 and sd_40 should be the standard deviations of your two lists."
+assert 1.6 < ratio < 2.6, f"Your ratio is {ratio:.2f}. With four times the sample size it should be near 2."
+```
+
+Four times the sample cuts the wobble about in half. That's the same square-root rule behind the margin of error table.
+
 ## When the soup isn't stirred
 
 A **biased sample** leaves some people out in a way that changes the answer. A bigger biased sample is still biased. You just get the wrong answer with more confidence.
@@ -120,6 +153,56 @@ Suppose you ask about the bus schedule, but only survey people standing in the p
 ```try Away from the screen: bead poll
 Mix two colors of beads or paper squares in a bag, without saying how many. Teams draw samples of 5, then 20, putting them back each time. Plot every team's answer on the board for each size. Estimate the true mix, then count.
 ```
+
+```task 3-3d | The parking lot poll
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# A student surveys commute times, but only asks people walking or biking in.
+# 1. Store the TRUE mean commute of all 200 students in true_mean
+# 2. Store the mean commute of only Walk and Bike students in biased_mean
+# 3. Store how many minutes too low the biased survey is in error_minutes
+# 4. Set fixed_by_bigger to True or False: would asking 10 times as many walkers fix it?
+
+--- hint
+survey["transport"].isin(["Walk", "Bike"]) picks walkers and bikers.
+error_minutes is true_mean minus biased_mean.
+--- check
+t = pd.read_csv("survey.csv"); tm = t.commute_min.mean(); bm = t[t.transport.isin(["Walk", "Bike"])].commute_min.mean()
+assert abs(true_mean - tm) < 0.01, "Check true_mean."
+assert abs(biased_mean - bm) < 0.01, "Check biased_mean: keep only Walk and Bike."
+assert abs(error_minutes - (tm - bm)) < 0.06, "error_minutes is true_mean minus biased_mean."
+assert fixed_by_bigger is False, "Think again: would more walkers make the sample include bus riders?"
+```
+
+```write 3-3w1 | Spot the bias
+For each poll, name the kind of bias and explain how it would push the result: (1) A gaming website asks visitors whether teenagers play too many video games. (2) A teacher asks the first 20 students to arrive whether school starts too early. (3) A phone survey about internet access calls only landline phones.
+```
+
+```write 3-3w2 | Explain the margin
+Your school newspaper reports "51% of students want a longer lunch" from a random poll of 100 students. Write a short letter to the editor explaining what the margin of error is and what headline would be more accurate.
+```
+
+```task 3-3e | Does the margin really work? | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+is_bus = survey["transport"] == "Bus"
+true_share = is_bus.mean()
+
+# The margin of error for 50 people is about 1 / sqrt(50), or 0.141.
+# Check that claim with a simulation:
+# 1. Run 1,000 polls of 50 students. For each, find the bus share.
+# 2. Count how many polls land within 0.141 of true_share.
+# 3. Store the percentage of polls that did in hit_rate (a number from 0 to 100).
+
+--- hint
+For each poll: share = is_bus.sample(50).mean().
+abs(share - true_share) <= 0.141 tells you whether it landed inside the margin.
+--- check
+assert 93 < hit_rate <= 100, f"hit_rate is {hit_rate}. It should be about 95 or higher. Check that you used 50 students per poll and a percentage."
+```
+
+You should land close to, or a bit above, 95%. That's what a margin of error promises: most polls done the same way land inside it. Sampling from only 200 students makes polls slightly less wobbly than sampling from a huge population, so you may land even higher.
 
 ```vocab
 Population: Everyone or everything you want to know about.

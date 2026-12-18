@@ -43,6 +43,38 @@ Week boundaries may shift by a few days. Your teacher will post exact dates.
 
 Links are below and on the Data page.
 
+```task 4-1a | Is it capstone-ready?
+import pandas as pd
+
+# Before you fall in love with a dataset, check it's big enough to work with.
+# A capstone dataset should have at least 50 rows and at least 2 numerical columns.
+# Check each course dataset. Set each value to True or False.
+ready = {
+    "survey.csv": None,
+    "snacks.csv": None,
+    "songs.csv": None,
+    "messy_survey.csv": None,
+}
+
+# Hint: df.select_dtypes("number").shape[1] counts the numerical columns.
+--- hint
+Load each file with pd.read_csv, check len(df) >= 50 and the number of numerical columns >= 2.
+You can loop over ready's keys and fill in the values.
+--- check
+want = {}
+for f in ["survey.csv", "snacks.csv", "songs.csv", "messy_survey.csv"]:
+    d = pd.read_csv(f)
+    want[f] = len(d) >= 50 and d.select_dtypes("number").shape[1] >= 2
+assert all(v in (True, False) for v in ready.values()), "Set every value to True or False."
+assert {k: bool(v) for k, v in ready.items()} == want, "Check each file again: rows, then numerical columns."
+```
+
+Remember, student_id counts as a number to Python but not to you. Size is only the first check. Next lesson you'll test whether your question fits the data.
+
+```write 4-1w1 | Three possible topics
+List three topics you might explore. For each, write one possible question and name a dataset or source from the menu that might answer it. Star the one you're most curious about and say why.
+```
+
 ## The rubric
 
 | | 4 Strong | 3 Good | 2 Getting there | 1 Beginning |
@@ -65,6 +97,10 @@ CORGIS datasets (CSV) | https://corgis-edu.github.io/corgis/csv/ | Built for stu
 Our World in Data | https://ourworldindata.org/ | Global data with sources
 Data.gov | https://data.gov/ | U.S. government data
 NOAA Climate Data Online | https://www.ncei.noaa.gov/cdo-web/ | Weather records
+```
+
+```write 4-1w2 | Score it, then defend it | challenge
+After the "Grade a sample" activity, choose the rubric row where your group disagreed most. Write the score you gave, the score another group gave, and quote the words in the rubric that you think settle it.
 ```
 
 ```quiz

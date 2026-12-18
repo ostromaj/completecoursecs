@@ -91,6 +91,43 @@ print("Mean sleep after cleaning: ", round(clean["sleep_hours"].mean(), 2))
 
 A single typo of 77 was enough to change the answer by more than an hour.
 
+### Worked example: three ways to handle the gaps
+
+After removing duplicates and impossible values, the messy survey still has students with no sleep answer. Here's what each choice does to the mean:
+
+| Choice | Code | What changes |
+|---|---|---|
+| Drop them | `df.dropna(subset=["sleep_hours"])` | Fewer rows. Mean uses only real answers. |
+| Fill with median | `df["sleep_hours"].fillna(df["sleep_hours"].median())` | Same rows. Spread looks smaller than it is. |
+| Leave them | do nothing | Pandas skips NaN when it averages. You must report how many were missing. |
+
+None is always right. The question to ask is **why** they're missing. If they're missing at random, dropping is usually fine. If they're missing for a reason, every choice gives a biased answer, and the honest move is to say so.
+
+```task 4-3b | Drop or fill?
+import pandas as pd
+df = pd.read_csv("messy_survey.csv").drop_duplicates()
+# Mark impossible sleep values as missing, so they count as gaps too:
+df["sleep_hours"] = df["sleep_hours"].where(df["sleep_hours"].between(3, 14))
+
+# 1. Store how many sleep values are now missing in missing
+# 2. Store the mean sleep after DROPPING missing rows in mean_dropped
+# 3. Store the mean sleep after FILLING missing values with the median in mean_filled
+# 4. Store the standard deviation after dropping in sd_dropped, and after filling in sd_filled
+
+--- hint
+.isna().sum() counts missing values.
+Work on copies: df.dropna(subset=["sleep_hours"]) and df["sleep_hours"].fillna(...).
+--- check
+d = pd.read_csv("messy_survey.csv").drop_duplicates(); s = d.sleep_hours.where(d.sleep_hours.between(3, 14))
+assert missing == s.isna().sum(), "missing should count the NaN values in sleep_hours."
+assert abs(mean_dropped - s.dropna().mean()) < 0.01, "Check mean_dropped."
+f = s.fillna(s.median())
+assert abs(mean_filled - f.mean()) < 0.01, "Check mean_filled: fill with the median, then average."
+assert abs(sd_dropped - s.dropna().std()) < 0.01 and abs(sd_filled - f.std()) < 0.01, "Check the two standard deviations."
+```
+
+Look at the two standard deviations. Filling with the median makes the data look a bit less spread out than it really is, because you added copies of the middle value.
+
 ## Keep a cleaning log
 
 Put a table like this in your notebook. It's worth points, and it lets others trust your work.
@@ -101,6 +138,86 @@ Put a table like this in your notebook. It's worth points, and it lets others tr
 | Labels like "bus" | 10 | Standardized | Same meaning, different typing |
 | Sleep of 77 and 0.7 | 2 | Removed | Not possible or not believable |
 | Sleep missing | 4 | Removed | Can't study sleep without it |
+
+```task 4-3c | Make the labels match
+import pandas as pd
+
+answers = pd.Series(["Yes", "yes", " YES", "Y", "no", "No ", "N", "nope", "yeah", "", "maybe"])
+
+# Turn these survey answers into True (yes), False (no) or missing (None).
+# 1. Strip spaces and make everything lowercase first
+# 2. Use a dictionary with .map() so that yes, y and yeah become True,
+#    and no, n and nope become False. Anything else becomes missing.
+# Store the result in clean.
+# Store how many answers ended up missing in unclear.
+
+--- hint
+answers.str.strip().str.lower() tidies the text.
+.map(dictionary) looks each value up. Values not in the dictionary become NaN automatically.
+--- check
+assert len(clean) == 11, "Keep all 11 answers."
+assert list(clean.iloc[:9]) == [True, True, True, True, False, False, False, False, True], "Check the first nine. Did you strip and lowercase before mapping?"
+assert clean.iloc[9:].isna().all(), "The empty answer and 'maybe' should become missing."
+assert unclear == 2, "unclear should count the missing values."
+```
+
+```task 4-3d | Numbers stored as text
+import pandas as pd
+
+minutes = pd.Series(["12", "15", "n/a", "20", "", "7", "about 30", "18"])
+
+# This column came from a form where people typed anything.
+# 1. Convert it to numbers with pd.to_numeric, turning anything unreadable into NaN.
+#    Store the result in numbers.
+# 2. Store how many values couldn't be read in unreadable.
+# 3. Store the mean of the readable numbers in mean_minutes.
+# 4. Set worth_fixing to the text that a person could rescue by hand ("about 30").
+
+--- hint
+pd.to_numeric(minutes, errors="coerce") turns unreadable text into NaN.
+Look at which original values became NaN. One of them clearly has a number in it.
+--- check
+assert numbers.isna().sum() == 3 and numbers.dropna().tolist() == [12, 15, 20, 7, 18], "Use pd.to_numeric with errors='coerce'."
+assert unreadable == 3, "unreadable should count the NaN values."
+assert abs(mean_minutes - 14.4) < 0.01, "mean_minutes should average only the readable numbers."
+assert str(worth_fixing).strip() == "about 30", 'worth_fixing should be the text "about 30".'
+```
+
+```write 4-3w1 | Your cleaning log
+Write the cleaning log for your own capstone data as a table or list: each problem you found, how many rows it affected, what you did, and why. Include at least three problems.
+```
+
+```write 4-3w2 | Why is it missing?
+Think about one column in your data with missing values. Give two possible reasons the values are missing, and for each, explain whether it would push your results up, down, or not at all.
+```
+
+```task 4-3e | A cleaner that works next month | challenge
+import pandas as pd
+
+# Write a function clean_survey(df) that takes a raw survey DataFrame
+# and RETURNS a cleaned copy that:
+#   1. has no duplicate rows
+#   2. has transport labels stripped and in Title case
+#   3. keeps only rows where sleep_hours is between 3 and 14
+#   4. has its index reset (0, 1, 2, ...)
+# It must work on files you haven't seen. The checker will test it on a new one.
+
+raw = pd.read_csv("messy_survey.csv")
+tidy = clean_survey(raw)
+print(len(raw), len(tidy))
+--- hint
+Inside the function, start with df = df.drop_duplicates().copy().
+End with return df.reset_index(drop=True).
+Don't use any row numbers. Only use rules that would work on any file.
+--- check
+assert callable(clean_survey), "Define a function named clean_survey."
+new = pd.DataFrame({"student_id": [1, 2, 2, 3, 4, 5], "grade": [9, 10, 10, 11, 12, 9], "transport": ["  walk", "CAR", "CAR", "bus ", "Bike", "bus"], "commute_min": [5, 10, 10, 30, 12, 25], "sleep_hours": [8, 7, 7, 40, 6.5, None]})
+out2 = clean_survey(new)
+assert len(out2) == 3, f"On my test file you kept {len(out2)} rows. It should keep 3: one duplicate, one impossible and one missing value should go."
+assert list(out2["transport"]) == ["Walk", "Car", "Bike"], "Transport labels should be stripped and in Title case."
+assert list(out2.index) == [0, 1, 2], "Reset the index with reset_index(drop=True)."
+assert len(tidy) == 54, "On messy_survey.csv your function should keep 54 rows."
+```
 
 ```vocab
 NaN: How Pandas shows a missing value. Short for "not a number."

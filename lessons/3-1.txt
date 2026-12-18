@@ -57,6 +57,45 @@ assert shape != "", "Name the shape."
 assert shape.strip().lower() == "skewed right", "Look at the long tail and which side it's on. Is the mean above or below the median?"
 ```
 
+### Worked example: reading a histogram bar by bar
+
+Suppose a histogram of commute times has bins 5 minutes wide, and the tallest bar sits over **10 to 15** with a height of **42**.
+
+- That bar means **42 students** have commutes of at least 10 and less than 15 minutes. It doesn't tell you anyone's exact time.
+- The height counts **students**, so adding up all the bars gives the total: 200.
+- The tallest bar is the **mode bin**: the most common range, not a single most common value.
+
+Now look at the shape as a whole. Ask three questions:
+
+1. **Where's the peak?** That's roughly where typical values live.
+2. **Which way does the tail point?** That names the skew, and tells you the mean is pulled that way.
+3. **Are there gaps or a second hill?** Those hint at separate groups or unusual values worth checking.
+
+```task 3-1c | Screen time, at a glance
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# 1. Draw a histogram of screen_hours with 15 bins
+# 2. Add a title that states what you see, and label both axes
+# 3. Store the mean and median of screen_hours in screen_mean and screen_median
+# 4. Set shape to "symmetric", "skewed right", "skewed left" or "bimodal"
+
+plt.show()
+--- hint
+plt.hist(survey["screen_hours"], bins=15) draws it. Add labels before plt.show().
+If the mean and median are almost equal and the hill is in the middle, which shape is it?
+--- check
+t = pd.read_csv("survey.csv").screen_hours
+axs = plt.gcf().axes
+assert axs and len(axs[0].patches) == 15, "Draw a histogram of screen_hours with bins=15."
+ax = axs[0]
+assert ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Label both axes."
+assert len(ax.get_title().split()) >= 3, "Give the chart a title that says what you see."
+assert abs(screen_mean - t.mean()) < 0.01 and abs(screen_median - t.median()) < 0.01, "Check screen_mean and screen_median."
+assert shape.strip().lower() == "symmetric", "Compare the mean and median, and look at both sides of the hill."
+```
+
 ## Bins change the story
 
 Too few bins hide the shape. Too many turn it into noise. Run this and compare.
@@ -93,6 +132,64 @@ Then choose the weekend_wake column and take its mean.
 t = pd.read_csv("survey.csv").weekend_wake
 assert abs(early_mean - t[t<9].mean()) < 0.051, "Check early_mean: filter for times before 9, then average weekend_wake."
 assert abs(late_mean - t[t>=9].mean()) < 0.051, "early_mean is right. Now use >= 9 for late_mean."
+```
+
+```task 3-1d | The average nobody lives at
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+wake = survey["weekend_wake"]
+
+# Weekend wake times have two hills. Show that the mean is a bad summary.
+# 1. Store the mean wake time in wake_mean
+# 2. Store how many students wake within 15 minutes of the mean
+#    (between wake_mean - 0.25 and wake_mean + 0.25) in near_mean
+# 3. Store how many wake before 9 in early, and at 9 or later in late
+
+--- hint
+.between(low, high) makes a True/False column. .sum() counts the Trues.
+A quarter of an hour is 0.25 hours.
+--- check
+t = pd.read_csv("survey.csv").weekend_wake; m = t.mean()
+assert abs(wake_mean - m) < 0.01, "Check wake_mean."
+assert near_mean == t.between(m - 0.25, m + 0.25).sum(), "Count the students between wake_mean - 0.25 and wake_mean + 0.25."
+assert early == (t < 9).sum() and late == (t >= 9).sum(), "Check early and late: before 9, and 9 or later."
+```
+
+Only a handful of 200 students wake up anywhere near the "average" time. That's the danger of summarizing two groups with one number.
+
+```write 3-1w1 | When the average lies
+Using your answers from task 3-1d, explain to someone who has never seen this data why "the average student wakes up around 9:30 on weekends" is misleading. Suggest a better one-sentence summary.
+```
+
+```write 3-1w2 | Bins can mislead
+Look at the three histograms with 3, 14 and 80 bins. Explain what each one hides or exaggerates, and how you'd choose the number of bins for your own chart.
+```
+
+```task 3-1e | Two hills, two colors | challenge
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# Draw ONE chart with two histograms on top of each other:
+#   early risers (weekend_wake before 9) in one color,
+#   late risers (9 or later) in another.
+# Use the same bins for both, so the bars line up: bins = [6, 6.5, 7, ... , 12.5]
+# Add a legend, a title and axis labels.
+
+plt.show()
+--- hint
+bins = [x / 2 for x in range(12, 26)] makes 6, 6.5, ... 12.5.
+Call plt.hist twice, each with label="...", then plt.legend().
+--- check
+axs = plt.gcf().axes
+assert axs, "Draw a chart."
+ax = axs[0]
+assert ax.get_legend() is not None, "Add a legend with plt.legend(), and give each hist a label."
+assert len(ax.get_legend().get_texts()) == 2, "The legend should have two entries."
+cols = {tuple(round(c, 2) for c in p.get_facecolor()) for p in ax.patches}
+assert len(cols) >= 2, "Use a different color for each group."
+assert sum(p.get_height() for p in ax.patches) == 200, "Together the two histograms should hold all 200 students."
+assert ax.get_title().strip() and ax.get_xlabel().strip(), "Add a title and an x-axis label."
 ```
 
 ```vocab

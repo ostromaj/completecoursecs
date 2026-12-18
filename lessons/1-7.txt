@@ -40,6 +40,41 @@ assert abs(a_accuracy - 98) < 0.01, "Check Group A: correct divided by photos, t
 assert abs(b_accuracy - 65) < 0.01, "Group A is right. Now do the same for Group B."
 ```
 
+### Worked example: two kinds of mistakes
+
+Face software can be wrong in two different ways:
+
+- A **false match** says two photos show the same person when they don't. That can get an innocent person stopped or accused.
+- A **missed match** says two photos are different people when they're really the same person. That can lock someone out of their own phone.
+
+These mistakes don't cost the same. Think about a school that uses face matching at the door. A missed match means a student waits for a teacher to let them in. A false match means a stranger walks in. So "how accurate is it?" isn't enough. You also need to ask **which mistakes it makes, and to whom.**
+
+```task 1-7b | How many times worse?
+# A test of door-entry software on two groups, 1,000 tries each:
+a_tries = 1000
+a_false_matches = 4
+b_tries = 1000
+b_false_matches = 34
+
+# 1. Find each group's false match rate as a percent
+a_rate = 0
+b_rate = 0
+
+# 2. How many times more likely is a false match for group B than group A?
+times_worse = 0
+
+print(a_rate, b_rate, times_worse)
+--- hint
+A rate as a percent is the count divided by the tries, times 100.
+"How many times more" means you divide one rate by the other.
+--- check
+assert abs(a_rate - 0.4) < 0.001, "Check a_rate: 4 out of 1,000, as a percent."
+assert abs(b_rate - 3.4) < 0.001, "a_rate is right. Now do the same for group B."
+assert abs(times_worse - 8.5) < 0.01, "Divide group B's rate by group A's rate."
+```
+
+Both rates look small. But a group B student is 8.5 times as likely to be flagged as someone they aren't. Small percentages can hide big unfairness.
+
 ## Privacy
 
 A single fact about you may seem harmless. Put many together and they can point straight at you. A dataset with no names might still include a birth date, ZIP code and gender, and that combination is unique for a lot of people. Removing names is a start, not a guarantee.
@@ -60,6 +95,36 @@ Put these in every project brief this year.
 ```try Discussion: should our school use it?
 A company offers free cameras that take attendance by recognizing faces. Split into four groups: students, parents, teachers and the company. Each group answers the four questions from its own point of view. Then the class writes rules the school should follow, or explains why it should say no.
 ```
+
+```write 1-7w1 | Should our school use it?
+Write your own position after the role-play discussion. Should the school use face-recognition cameras for attendance? Use at least two of the four questions (who is missing, did people agree, who gets hurt, who benefits) to support your answer.
+```
+
+```task 1-7c | How unique are you? | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Even with no names, some combinations of answers point to just one student.
+# This counts how many students are the ONLY one with their combination:
+combo = survey.groupby(["grade", "transport"]).size()
+print("Students who are alone in their group:", (combo == 1).sum())
+
+# 1. Add "pets" to the list of columns and run it again.
+#    Store the new count in alone_3.
+# 2. Add "favorite_lunch" too, for four columns. Store that count in alone_4.
+
+--- hint
+The list inside groupby holds column names. Add more names, separated by commas.
+Run the line once for three columns and once for four, and copy each number.
+--- check
+t = pd.read_csv("survey.csv")
+c3 = int((t.groupby(["grade", "transport", "pets"]).size() == 1).sum())
+c4 = int((t.groupby(["grade", "transport", "pets", "favorite_lunch"]).size() == 1).sum())
+assert int(alone_3) == c3, "Check alone_3: group by grade, transport and pets."
+assert int(alone_4) == c4, "alone_3 is right. Now add favorite_lunch for alone_4."
+```
+
+With just four ordinary answers, many students in a "nameless" survey stand alone. Anyone who knows one of them could find their sleep and screen time.
 
 ```vocab
 Bias: A pattern of error that pushes results in one direction or treats some groups unfairly.

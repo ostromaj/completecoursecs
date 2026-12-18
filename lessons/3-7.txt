@@ -37,6 +37,14 @@ Use one of the course datasets or bring your own CSV. Good places to look are on
 - **Day 5:** Partner review. Cover the text. Can your partner tell the story from the charts alone?
 - **Days 6 and 7:** Rewrite titles, add alt text, write your conclusion, and publish to GitHub.
 
+```write 3-7w1 | Checkpoint 1: your storyboard
+Before you code, sketch your three charts on paper. Then write, for each chart: its type, the columns it uses, and the one-sentence finding you expect its title to state.
+```
+
+```write 3-7w2 | Checkpoint 2: partner review
+Trade notebooks. Cover your partner's text and look only at the three charts. Write the story you think they tell. Then uncover the text and note one place where the charts and words didn't match.
+```
+
 ## Checklist
 
 - Each title states a finding
@@ -56,6 +64,33 @@ Use one of the course datasets or bring your own CSV. Good places to look are on
 | **Design** | Clear, honest and accessible | One or two small problems | Cluttered or unlabeled | Misleading |
 | **Claims** | Careful and fully supported | Mostly supported | Some overreach | Unsupported |
 | **Code** | Clean and runs top to bottom | Runs with a small fix | Parts don't run | Doesn't run |
+
+```task 3-7a | Annotate the point | challenge
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# Make a scatter plot of screen_hours (across) against sleep_hours (up).
+# Then point at the student who sleeps the LEAST with an arrow and a short label,
+# using ax.annotate("label", xy=(x, y), xytext=(x2, y2), arrowprops={"arrowstyle": "->"}).
+# Give the chart a title and axis labels.
+
+plt.show()
+--- hint
+fig, ax = plt.subplots() gives you ax to work with.
+survey.loc[survey["sleep_hours"].idxmin()] is the row of the student who sleeps least.
+Put the label text a little up and to the left of the point with xytext.
+--- check
+t = pd.read_csv("survey.csv"); row = t.loc[t.sleep_hours.idxmin()]
+axs = plt.gcf().axes
+assert axs and axs[0].collections, "Draw a scatter plot."
+ax = axs[0]
+ann = [c for c in ax.get_children() if type(c).__name__ == "Annotation"]
+assert ann, "Add an annotation with ax.annotate."
+x, y = ann[0].xy
+assert abs(x - row.screen_hours) < 0.01 and abs(y - row.sleep_hours) < 0.01, "Point the arrow at the student who sleeps the least: their screen_hours and sleep_hours."
+assert ax.get_title().strip() and ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Add a title and both axis labels."
+```
 
 ```quiz
 ? Your three charts could go in any order. What does that suggest?

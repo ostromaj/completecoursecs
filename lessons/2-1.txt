@@ -109,9 +109,126 @@ assert "Votes for Tacos:" in out, "The line should say Votes for Tacos. Did you 
 assert "66" in out, "56 plus 10 should show 66."
 ```
 
+### Worked example: tracing variables
+
+Programmers predict what code will do *before* running it. The trick is a **trace table**: one row per line, showing what's stored after that line runs.
+
+```text
+cups = 20
+cups = cups + 5
+price = 2
+total = cups * price
+cups = 0
+```
+
+| After line | cups | price | total |
+|---|---|---|---|
+| 1 | 20 | | |
+| 2 | 25 | | |
+| 3 | 25 | 2 | |
+| 4 | 25 | 2 | 50 |
+| 5 | 0 | 2 | 50 |
+
+Two things surprise people. Line 2 isn't math class: it means "take the old value of cups, add 5, store the result back in cups." And line 5 changes cups to 0, but **total stays 50**. Python calculated total once, back on line 4. It doesn't recalculate when cups changes later. That's different from a spreadsheet formula.
+
+```task 2-1c | Predict, then run
+# Don't run this first! Trace it on paper, then fill in your predictions.
+a = 10
+b = a * 3
+a = a + 1
+b = b - a
+c = str(a) + str(b)
+
+# Your predictions (replace the zeros and the empty string):
+predict_a = 0
+predict_b = 0
+predict_c = ""
+--- hint
+Go one line at a time. After line 3, a is 11, and b doesn't change.
+str() turns a number into text, and + joins text.
+--- check
+assert predict_a == 11, "Check a. Line 3 adds 1 to the old value."
+assert predict_b == 19, "a is right. For b: it was 30 after line 2, then line 4 subtracts the NEW a."
+assert predict_c == "1119", "a and b are right. c joins the two as text, so it's not a sum."
+```
+
+```task 2-1d | Print a receipt
+# A customer buys 3 lemonades at $1.50 and 2 pretzels at $2.50.
+# Sales tax is 6%.
+# 1. Make variables subtotal, tax and total
+# 2. Print exactly these three lines, with two decimal places:
+#    Subtotal: $9.50
+#    Tax: $0.57
+#    Total: $10.07
+
+--- hint
+subtotal = 3 * 1.50 + 2 * 2.50, and tax = subtotal * 0.06.
+Use an f-string with :.2f, like print(f"Tax: ${tax:.2f}").
+--- check
+assert abs(subtotal - 9.5) < 0.001, "Check subtotal: 3 lemonades plus 2 pretzels."
+assert abs(tax - 0.57) < 0.001, "Check tax: 6% of the subtotal is subtotal * 0.06."
+assert abs(total - 10.07) < 0.001, "total is the subtotal plus the tax."
+lines = [l.strip() for l in out.strip().splitlines()]
+assert "Subtotal: $9.50" in lines, "Print the subtotal line exactly as shown, with :.2f."
+assert "Tax: $0.57" in lines and "Total: $10.07" in lines, "Print the tax and total lines exactly as shown."
+```
+
+```task 2-1e | Numbers that arrive as text
+# Data from forms often arrives as text, even when it looks like numbers.
+minutes_text = "135"
+rating_text = "4.5"
+
+# 1. Turn minutes_text into a whole number called minutes
+# 2. Turn rating_text into a decimal called rating
+# 3. Store minutes plus 15 in later, and rating times 2 in score
+
+--- hint
+int("135") gives 135. float("4.5") gives 4.5.
+If later comes out as "13515", you joined text instead of adding numbers.
+--- check
+assert minutes == 135 and type(minutes) is int, "minutes should be the whole number 135. Use int()."
+assert rating == 4.5 and type(rating) is float, "rating should be the decimal 4.5. Use float()."
+assert later == 150, "later should be 150. If you got text, convert first, then add."
+assert score == 9, "score should be rating times 2."
+```
+
 ## Comments
 
 Python ignores everything after a `#`. Use comments to explain *why* you did something. The code already shows *what*.
+
+```write 2-1w1 | The sign that doesn't mean equals
+Explain to a friend who knows math class but not Python what the line `cups = cups + 5` does, and why it isn't a broken equation. Use the words "old value" and "store" in your answer.
+```
+
+```write 2-1w2 | Read an error out loud
+Run the code from task 2-1b before you fixed it. Copy the last line of the first error message, then explain in your own words what Python was telling you and how you fixed it.
+```
+
+```task 2-1f | Minutes to hours and minutes | challenge
+# Turn a number of minutes into hours and minutes, like a clock.
+total_minutes = 135
+
+# Use // (divide and drop the remainder) and % (just the remainder).
+# 1. Store the whole hours in hours
+# 2. Store the leftover minutes in mins
+# 3. Store a string like "2 h 15 min" in label
+
+print(label)
+--- hint
+135 // 60 gives 2, and 135 % 60 gives 15.
+Build label with an f-string: f"{hours} h {mins} min".
+--- check
+import re as _re
+def _try(n):
+    src = _re.sub(r"(?m)^total_minutes\s*=.*$", f"total_minutes = {n}", code)
+    g = {}
+    exec(src, g)
+    return g.get("hours"), g.get("mins"), g.get("label")
+assert (hours, mins) == (2, 15), "For 135 minutes, hours should be 2 and mins should be 15."
+assert label == "2 h 15 min", 'label should look exactly like "2 h 15 min".'
+assert _try(59) == (0, 59, "0 h 59 min"), "I tested 59 minutes. Make sure you calculate from total_minutes instead of typing numbers."
+assert _try(600) == (10, 0, "10 h 0 min"), "I tested 600 minutes and got the wrong answer."
+```
 
 ```vocab
 Notebook: A document that mixes writing with runnable code cells.

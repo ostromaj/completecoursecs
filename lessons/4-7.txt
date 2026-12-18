@@ -34,6 +34,36 @@ print("Warm days:", len(warm), " median cups:", warm["units_sold"].median())
 
 Do this with every number in your draft. Put the code that makes a number right next to the sentence that uses it.
 
+```task 4-7a | Check every number
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# A draft paragraph says:
+#   "Over 30 school days the stand sold 812 cups of lemonade. On days above 80°F
+#    it sold a median of 43 cups, more than twice the 19-cup median on days below 65°F.
+#    Lemonade made up exactly a quarter of all units sold."
+#
+# Check each number with code. Set each to True if the draft is right, False if not.
+checks = {
+    "812 cups of lemonade": None,
+    "median of 43 cups above 80°F": None,
+    "median of 19 cups below 65°F": None,
+    "exactly a quarter of all units": None,
+}
+--- hint
+Filter to Lemonade first. Then filter by temperature and take the median.
+For the last one, divide lemonade units by all units. Is it exactly 0.25?
+--- check
+t = pd.read_csv("snacks.csv"); l = t[t.item == "Lemonade"]
+want = [l.units_sold.sum() == 812, l[l.temp_f > 80].units_sold.median() == 43, l[l.temp_f < 65].units_sold.median() == 19, l.units_sold.sum() / t.units_sold.sum() == 0.25]
+got = list(checks.values())
+assert all(g in (True, False) for g in got), "Set every check to True or False."
+wrong = [k for k, g, w in zip(checks, got, want) if g != w]
+assert not wrong, "Check again: " + "; ".join(wrong)
+```
+
+One wrong number, even a small one, makes readers doubt the rest. Check them all.
+
 ## Limits aren't apologies
 
 Weak limits sound like excuses: "I'm not very good at coding." Strong limits help the reader:
@@ -54,6 +84,18 @@ As the writer, say thank you and write it down. You don't have to take every sug
 
 ```try Read it aloud
 Read your draft out loud to yourself. Mark every place you stumble or run out of breath. Those sentences are too long. Cut them in two.
+```
+
+```write 4-7w1 | Your strongest paragraph
+Write the paragraph that explains your most important chart, using the four moves: point, evidence, meaning, limit. Label each part in brackets.
+```
+
+```write 4-7w2 | Peer review notes
+Review a classmate's draft using the three prompts: "Your main point seems to be...", "I believed you least when...", "I'd like to see...". Then write one sentence about the most useful feedback YOU received and what you'll change.
+```
+
+```write 4-7w3 | Strengthen your limits | challenge
+Write three limitations for your capstone: one about who is missing, one about uncertainty, and one about another explanation. Make each specific enough that a reader learns something.
 ```
 
 ```vocab

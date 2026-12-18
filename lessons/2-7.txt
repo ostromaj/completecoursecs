@@ -74,6 +74,25 @@ assert how_many == len(e), "how_many should be the number of rows in group."
 assert abs(mean_sleep - e.sleep_hours.mean()) < 0.051, "mean_sleep should be the average sleep of this group only."
 ```
 
+### Worked example: build a filter one piece at a time
+
+Question: *How many grade 10 students who ride the bus sleep less than 7 hours?*
+
+Don't write it all at once. Build it, checking each piece.
+
+```text
+grade10 = survey["grade"] == 10
+print(grade10.sum())                    # 65 students in grade 10
+
+bus = survey["transport"] == "Bus"
+print((grade10 & bus).sum())            # 37 of them ride the bus
+
+short = survey["sleep_hours"] < 7
+print((grade10 & bus & short).sum())    # how many of those sleep less than 7?
+```
+
+Each line checks one idea. If the final number looks wrong, you can see which piece went wrong. Naming the masks also makes the final line read almost like the question.
+
 ## Rows and columns together with loc
 
 `loc` takes rows first, then columns: `df.loc[rows, columns]`.
@@ -123,6 +142,91 @@ assert winner == "Popcorn", "Look at by_item again. Which total is largest?"
 ```
 
 Lemonade sold the most *cups*. Popcorn earned the most *money*. "Best seller" depends on what you measure, so always say which.
+
+```task 2-7c | Songs that made it
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+
+# 1. Store the number of Pop songs released in 2022 or later with more than 50,000 plays in hits
+# 2. Store a table of just the title and plays of those songs, most plays first, in hit_list
+# 3. Store the title of the Hip-hop song with the most plays in top_hiphop
+
+--- hint
+Build three masks, one for each condition, and join them with &.
+Select two columns with [["title", "plays"]] and sort with sort_values.
+For top_hiphop, filter to Hip-hop, sort by plays, and take the first title.
+--- check
+t = pd.read_csv("songs.csv")
+m = (t.genre == "Pop") & (t.year >= 2022) & (t.plays > 50000)
+assert hits == m.sum(), "Check hits. Use all three conditions, and >= for the year."
+assert list(hit_list.columns) == ["title", "plays"], "hit_list should have exactly two columns: title and plays."
+assert list(hit_list["title"]) == list(t[m].sort_values("plays", ascending=False).title), "hit_list should hold the same songs, most plays first."
+assert top_hiphop == t[t.genre == "Hip-hop"].sort_values("plays").title.iloc[-1], "Check top_hiphop."
+```
+
+```task 2-7d | Which grade sleeps least?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Use groupby to find the mean sleep_hours for each grade. Store it in by_grade.
+# 2. Store the grade with the LOWEST mean sleep in sleepiest_grade.
+# 3. Store how many students are in that grade in group_size.
+
+--- hint
+survey.groupby("grade")["sleep_hours"].mean() gives one mean per grade.
+.idxmin() returns the label with the smallest value.
+--- check
+t = pd.read_csv("survey.csv"); g = t.groupby("grade").sleep_hours.mean()
+assert abs(by_grade[10] - g[10]) < 0.01, "by_grade should hold the mean sleep for each grade."
+assert sleepiest_grade == g.idxmin(), "Look at by_grade. Which grade has the smallest mean?"
+assert group_size == (t.grade == g.idxmin()).sum(), "group_size should count the students in that grade."
+```
+
+```task 2-7e | Who might need support?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# A counselor wants a short list of students who sleep under 6 hours,
+# with the most screen time first.
+# 1. Use loc to keep students with sleep_hours under 6, and only the columns
+#    student_id, sleep_hours and screen_hours. Store it in short_sleepers.
+# 2. Sort it by screen_hours, highest first.
+# 3. Store the student_id at the top of the list in first_id.
+
+--- hint
+survey.loc[condition, [list of columns]] does rows and columns in one step.
+After sorting, .iloc[0] gives the first row, and ["student_id"] picks from it.
+--- check
+t = pd.read_csv("survey.csv"); e = t.loc[t.sleep_hours < 6, ["student_id", "sleep_hours", "screen_hours"]].sort_values("screen_hours", ascending=False)
+assert list(short_sleepers.columns) == ["student_id", "sleep_hours", "screen_hours"], "Keep exactly these three columns, in this order."
+assert len(short_sleepers) == len(e), f"You have {len(short_sleepers)} rows. Keep only sleep_hours under 6."
+assert list(short_sleepers.student_id) == list(e.student_id), "Sort by screen_hours, highest first."
+assert first_id == e.student_id.iloc[0], "first_id should be the student_id in the top row."
+```
+
+```write 2-7w1 | How big is the group?
+Grade 10 has the lowest mean sleep in our survey. Before you announce "Sophomores sleep the least," what else should you check, and why? Use your group_size answer and what you learned about samples in lesson 1.5.
+```
+
+```task 2-7f | The biggest crowd | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Group by TWO columns at once: grade and transport.
+# 1. Store the number of students in every grade-and-transport group in sizes
+# 2. Store the biggest group's grade in big_grade and its transport in big_transport
+# 3. Store the mean commute_min of that group in big_commute
+
+--- hint
+survey.groupby(["grade", "transport"]).size() counts each pair.
+.idxmax() on it returns a pair, like (10, "Bus"). You can unpack it: big_grade, big_transport = ...
+Then filter the survey to that pair to find the mean commute.
+--- check
+t = pd.read_csv("survey.csv"); s = t.groupby(["grade", "transport"]).size(); gg, tt = s.idxmax()
+assert sizes.max() == s.max() and len(sizes) == len(s), "sizes should count every grade-and-transport pair."
+assert (big_grade, big_transport) == (gg, tt), "Check the biggest group with idxmax()."
+assert abs(big_commute - t[(t.grade == gg) & (t.transport == tt)].commute_min.mean()) < 0.06, "Filter to that grade AND transport, then average commute_min."
+```
 
 ```vocab
 Mask: A column of True and False values used to pick rows.

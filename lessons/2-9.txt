@@ -18,6 +18,14 @@ q2-project.ipynb | Quarter 2 project starter
 6. **One new finding** that would have been hard in a spreadsheet
 7. A **conclusion** with a limit
 
+```write 2-9w1 | Checkpoint 1: the match check
+After rebuilding your Quarter 1 statistics in Python, list each one with both values (Sheets and Python). If any don't match, explain why. If they all match, explain how you know your Python code used the same rows.
+```
+
+```write 2-9w2 | Checkpoint 2: your new finding
+Describe the new finding you made in Python that would have been hard in a spreadsheet. Give the number, say how you found it, and explain why it matters for your question.
+```
+
 ## Writing in Markdown
 
 Text cells use **Markdown**, a quick way to format writing.
@@ -62,6 +70,26 @@ GitHub shows notebooks right in the browser, so anyone can read yours.
 | **Filtering** | Filters or groups chosen to fit the question | Two correct filters or groups | One correct | None |
 | **Writing** | Story is clear without the code | Most cells explained | A few notes | No text cells |
 | **Limits** | Specific to this data | Present | Generic | Missing |
+
+```task 2-9a | Prove it runs top to bottom | challenge
+import pandas as pd
+
+# This notebook cell is a test for your project.
+# Paste in the essential lines from your project, in order, so that this ONE cell:
+#   1. loads your CSV into a DataFrame named df
+#   2. makes at least one filter or groupby
+#   3. stores your main finding (a number) in finding
+# If it runs here with nothing above it, your notebook will run top to bottom too.
+
+--- hint
+Copy only what your finding needs. Leave out charts and printouts.
+Use one of the course files, such as survey.csv or snacks.csv.
+--- check
+import re as _re
+assert isinstance(df, pd.DataFrame) and len(df) > 0, "Load a CSV into a DataFrame named df."
+assert _re.search(r"groupby|\[\s*df\[|\.loc\[|\.query\(", code), "Include at least one filter or groupby on df."
+assert isinstance(finding, (int, float)) or hasattr(finding, "item"), "Store your main finding as a single number in finding."
+```
 
 ```quiz
 ? Why restart and run everything before sharing?

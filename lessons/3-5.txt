@@ -51,6 +51,47 @@ assert abs(gap_minutes - (o-b)*60) < 0.6, "Subtract bus from other, then multipl
 
 Now that you know the gap in minutes, would you still write that headline? What would a fair one say?
 
+### Worked example: rescuing an overreaching headline
+
+**Original:** *"Screens Are Destroying Teen Sleep"*
+
+Take it apart:
+
+| Word | Problem | Better |
+|---|---|---|
+| Screens | Fine, that's what we measured | Screen time |
+| Destroying | Huge claim, and it implies cause | "goes with" or "tracks with" |
+| Teen | We asked 200 at one imaginary school | "students in our survey" |
+| Sleep | Fine | Sleep |
+
+**Rewrite:** *"Students With More Screen Time Report Less Sleep"*
+
+It's still interesting. It still makes a reader want to know more. It just doesn't promise more than the data can deliver. You can add a number to make it sharper: *"Each extra hour of screen time goes with about 15 fewer minutes of sleep."*
+
+```task 3-5b | Fact-check the claims
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# A student's draft makes four claims. Check each one with code,
+# then set each value to True if the data supports it, or False if not.
+claims = {
+    "Most students ride the bus": None,
+    "More than half the students sleep less than 7.5 hours": None,
+    "Pizza got more than twice as many votes as Salad": None,
+    "Every grade averages at least 7 hours of sleep": None,
+}
+--- hint
+"Most" means more than half. Check the share of students who ride the bus.
+For the last one, look at the smallest of the grade means.
+--- check
+t = pd.read_csv("survey.csv"); v = t.favorite_lunch.value_counts()
+want = [(t.transport == "Bus").mean() > 0.5, (t.sleep_hours < 7.5).mean() > 0.5, v["Pizza"] > 2 * v["Salad"], t.groupby("grade").sleep_hours.mean().min() >= 7]
+got = list(claims.values())
+assert all(g in (True, False) for g in got), "Set every claim to True or False."
+wrong = [k for k, g, w in zip(claims, got, want) if g != w]
+assert not wrong, "Check again: " + "; ".join(wrong)
+```
+
 ## The shape of a data story
 
 Strong data stories often have four beats:
@@ -68,6 +109,59 @@ Each chart should answer the question raised by the one before it. If you can sh
 
 ```try Data journalism dig
 Choose a news article with at least one chart. Write its question, evidence and claim. Then write one sentence the author *could* have added to be more honest about the limits. Share it with a partner who hasn't read the article and see if they can guess the headline.
+```
+
+```task 3-5c | Put a face on it
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Write a function in_a_class(share) that turns a share (0 to 1) into
+# "about N students in a class of 30", rounding N to the nearest whole number.
+# Example: in_a_class(0.2) returns "about 6 students in a class of 30"
+# Then use it to fill:
+#   screen_line: for the share of students with MORE than 6 hours of screen time
+#   short_line:  for the share who sleep LESS than 7 hours
+
+--- hint
+round(share * 30) gives N.
+Return an f-string: f"about {n} students in a class of 30".
+--- check
+t = pd.read_csv("survey.csv")
+assert in_a_class(0.2) == "about 6 students in a class of 30", 'in_a_class(0.2) should return "about 6 students in a class of 30".'
+assert screen_line == in_a_class((t.screen_hours > 6).mean()), "Check screen_line: the share with MORE than 6 hours."
+assert short_line == in_a_class((t.sleep_hours < 7).mean()), "Check short_line: the share sleeping LESS than 7 hours."
+```
+
+```write 3-5w1 | Rewrite a headline
+Choose one: "Bus Riders Are Exhausted", "Pizza Is the Best Lunch" or "Hot Days Make Lemonade Sell Out". Using the course data, explain what's wrong with it and write a better headline with a number in it.
+```
+
+```write 3-5w2 | Storyboard your story
+Plan a four-beat data story about the snack stand. Write one sentence for each beat (hook, context, finding, so what), and name the chart you'd use for the finding.
+```
+
+```task 3-5d | Which link is stronger? | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Two possible stories: "Long commutes cut sleep" or "Screens cut sleep".
+# 1. Store the correlation of commute_min with sleep_hours in r_commute
+# 2. Store the correlation of screen_hours with sleep_hours in r_screen
+# 3. Set stronger to "commute" or "screen", whichever has the larger SIZE (ignore the sign)
+# 4. Write a careful headline in headline that names the stronger link
+#    without claiming it causes anything (avoid "causes", "makes", "ruins")
+
+--- hint
+abs(r) gives the size, ignoring the sign.
+Careful verbs: "goes with", "tracks with", "is linked to".
+--- check
+import re as _re
+t = pd.read_csv("survey.csv"); rc = t.commute_min.corr(t.sleep_hours); rs = t.screen_hours.corr(t.sleep_hours)
+assert abs(r_commute - rc) < 0.01 and abs(r_screen - rs) < 0.01, "Check r_commute and r_screen."
+assert stronger.strip().lower() == ("screen" if abs(rs) > abs(rc) else "commute"), "Compare the sizes with abs()."
+h = headline.lower()
+assert "screen" in h and "sleep" in h, "Your headline should mention screen time and sleep."
+assert not _re.search(r"\b(causes?|caused|makes?|ruins?|destroys?|kills?)\b", h), "Avoid words that claim cause, like causes, makes or ruins."
 ```
 
 ```vocab

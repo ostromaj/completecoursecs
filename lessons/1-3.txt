@@ -37,6 +37,16 @@ Star ratings are ordinal too. People average them all the time, but be careful. 
 
 There's also a middle kind, **semi-structured data**, such as an email. The sender and date are tidy. The message is not.
 
+### Worked example: same column, different questions
+
+Grade level holds the numbers 9, 10, 11 and 12. Which type is it?
+
+- If your question is "Which grade sleeps the most?", you're using grade to **name groups**. Treat it as categorical.
+- If your question is "Do students sleep less as they get older?", the **order** matters. Treat it as ordinal.
+- If your question is "What's the average grade of bus riders?", that answer (10.3) is a little strange, because nobody is in grade 10.3. That's a hint that grade isn't truly numerical.
+
+The type of a column depends partly on **the question you ask**. Strong data scientists say which type they chose and why.
+
 ## Let Python guess
 
 Python labels each column with a type. Run this, then look for a label that disagrees with the average test.
@@ -71,6 +81,83 @@ assert c == {"transport","favorite_lunch","student_id"}, "Close. One or more col
 ```try Away from the screen: type-sort relay
 Write 16 examples on index cards, such as jersey number, shoe size, T-shirt size, a playlist, hourly temperature and a selfie. In teams, sort them into categorical, ordinal, discrete, continuous, time series and unstructured. Some cards could fit in two places. Be ready to defend your choice.
 ```
+
+```task 1-3b | Type sort, eight cards
+# Give each example a type. Use exactly one of these words:
+#   "categorical", "ordinal", "discrete", "continuous", "time series", "unstructured"
+
+types = {
+    "number of siblings": "",
+    "height in centimeters": "",
+    "T-shirt size (S, M, L, XL)": "",
+    "favorite color": "",
+    "the high temperature each day in March": "",
+    "a voice memo": "",
+    "phone area code": "",
+    "minutes spent on homework": "",
+}
+--- hint
+Use the average test for the ones made of digits.
+Ask "Does it have a natural order?" to separate ordinal from categorical.
+--- check
+want = {"number of siblings": "discrete", "height in centimeters": "continuous", "T-shirt size (S, M, L, XL)": "ordinal", "favorite color": "categorical", "the high temperature each day in March": "time series", "a voice memo": "unstructured", "phone area code": "categorical", "minutes spent on homework": "continuous"}
+norm = lambda s: str(s).strip().lower().replace("-", " ")
+assert set(types) == set(want), "Keep all eight examples exactly as written."
+wrong = [k for k in want if norm(types[k]) != want[k]]
+assert not wrong, f"{8 - len(wrong)} of 8 are right. Look again at: " + ", ".join(wrong)
+```
+
+```task 1-3c | Count the categories
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# value_counts() counts how many times each category appears.
+print(survey["favorite_lunch"].value_counts())
+
+# 1. Which lunch is most popular? Store its name in top_lunch.
+# 2. How many students chose it? Store the number in top_votes.
+# 3. How many students chose the LEAST popular lunch? Store it in fewest.
+
+--- hint
+value_counts() lists the most common category first.
+Type the name with quotation marks, like top_lunch = "Tacos".
+--- check
+v = pd.read_csv("survey.csv").favorite_lunch.value_counts()
+assert top_lunch == v.index[0], "Check top_lunch. It's the first name in the list."
+assert top_votes == v.iloc[0], "top_lunch is right. top_votes is the number beside it."
+assert fewest == v.iloc[-1], "Check fewest. It's at the bottom of the list."
+```
+
+```write 1-3w1 | Can you average a star rating?
+A pizza place has these reviews: 1, 5, 5, 5 and 1 stars. Its average is 3.4 stars. Explain why the average might give someone the wrong idea, and suggest a better way to describe these reviews.
+```
+
+```task 1-3d | Turn words into data | challenge
+# Unstructured data: five short reviews of the snack stand.
+reviews = [
+    "Lemonade was great but way too expensive.",
+    "Popcorn was stale. Never again.",
+    "Best pretzel ever, and cheap!",
+    "Cocoa was fine. Nothing special.",
+    "Loved the fruit cup. Worth the price.",
+]
+
+# Make the reviews structured by reading each one.
+# mood: "positive", "negative" or "neutral" for each review, in order
+# mentions_price: True or False for each review, in order
+mood = []
+mentions_price = []
+--- hint
+Each list needs five items, one for each review, in the same order.
+True and False have capital letters and no quotation marks.
+--- check
+assert len(mood) == 5 and len(mentions_price) == 5, "Both lists need five items, one per review."
+m = [str(x).strip().lower() for x in mood]
+assert m == ["negative", "negative", "positive", "neutral", "positive"] or m == ["neutral", "negative", "positive", "neutral", "positive"], "Read each review again for its mood. Review 1 has good and bad parts."
+assert mentions_price == [True, False, True, False, True], "Look for words about cost, such as expensive, cheap and price."
+```
+
+Notice you had to make choices. Is review 1 negative or mixed? People who turn unstructured data into structured data make calls like that all the time, and their choices shape the results. Computers do it too, at a much bigger scale.
 
 ```vocab
 Categorical data: Data that names groups or labels.

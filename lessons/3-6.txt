@@ -54,6 +54,50 @@ assert best_guess == "pizza", "Which word shows up most after like?"
 assert abs(chance - 2/3) < 0.006, "chance is the count of your best guess divided by how many words follow like."
 ```
 
+### Worked example: turning counts into chances
+
+Your tiny model counted which words follow "the" in its training text. Suppose it found:
+
+| Next word | Times seen | Chance |
+|---|---|---|
+| cat | 5 | 5 ÷ 12 ≈ 0.42 |
+| fish | 4 | 4 ÷ 12 ≈ 0.33 |
+| dog | 2 | 2 ÷ 12 ≈ 0.17 |
+| mat | 1 | 1 ÷ 12 ≈ 0.08 |
+
+That table is a **probability distribution** over the next word. A model can use it two ways:
+
+- **Always pick the top word.** It writes "the cat" every time. Safe, but repetitive. It can even get stuck repeating itself forever.
+- **Pick randomly, weighted by chance.** It writes "the cat" 42% of the time and "the mat" 8% of the time. More varied, but sometimes odd.
+
+Chatbots have a setting, often called **temperature**, that slides between these. Low temperature sticks to likely words. High temperature takes more risks. That's one reason you can ask the same question twice and get different answers.
+
+```task 3-6b | Look back two words
+text = """i like pizza on friday i like tacos on tuesday
+i want pizza on friday i like pizza on monday"""
+words = text.split()
+
+# Your model in the lesson looked back ONE word.
+# Build follows2, which looks back TWO words: its keys are pairs like ("i", "like").
+# Then:
+#   after_i_like: the list of words that follow ("i", "like")
+#   after_on: the list of words that follow just "on" in a one-word model (follows1)
+
+follows1 = {}
+follows2 = {}
+
+--- hint
+For one word back, zip(words, words[1:]) gives pairs.
+For two words back, zip(words, words[1:], words[2:]) gives triples (a, b, c). Use (a, b) as the key and append c.
+--- check
+assert follows2.get(("i", "like")) == ["pizza", "tacos", "pizza"], "follows2[('i', 'like')] should be ['pizza', 'tacos', 'pizza']."
+assert after_i_like == ["pizza", "tacos", "pizza"], "after_i_like should be follows2[('i', 'like')]."
+assert after_on == ["friday", "tuesday", "friday", "monday"], "after_on should come from follows1, the one-word model."
+assert follows2.get(("pizza", "on")) == ["friday", "friday", "monday"], "Check how you built follows2: every pair of words should be a key."
+```
+
+More context means better guesses. Real models look back thousands of tokens, which is what attention makes possible.
+
 ## What the big models add
 
 ### 1. Tokens
@@ -113,6 +157,71 @@ If you can't explain your own code, it isn't yours yet.
 ```try Catch the mistake
 With your teacher's approval, or with your teacher driving on the projector, ask a chatbot a question you already know well: your neighborhood, your sport, your favorite game. Mark what's right, what's wrong, and what sounds sure but can't be checked. Report your findings as a small table.
 ```
+
+```task 3-6c | Nearest neighbor words
+import math
+
+# A make-believe embedding map with two directions:
+spots = {"cat": (2, 8), "dog": (2.6, 7.6), "hamster": (1.7, 7.1),
+         "pizza": (8, 2.4), "taco": (8.5, 2.9), "noodle": (7.6, 1.7),
+         "bus": (7.5, 8.2), "bike": (8.2, 7.7)}
+
+# Write a function distance(a, b) that returns the straight-line distance
+# between two words' spots: the square root of (dx squared + dy squared).
+# Then store the word closest to "taco" (not taco itself) in nearest_taco,
+# and the word closest to "bus" in nearest_bus.
+
+--- hint
+x1, y1 = spots[a] unpacks a word's position.
+math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) is the distance.
+Loop over every other word and keep the one with the smallest distance.
+--- check
+assert callable(distance), "Define a function named distance."
+assert abs(distance("cat", "dog") - ((0.6 ** 2 + 0.4 ** 2) ** 0.5)) < 0.001, "distance('cat', 'dog') isn't right yet."
+assert nearest_taco == "pizza", "Check nearest_taco. Compare the distance from taco to every other word."
+assert nearest_bus == "bike", "Check nearest_bus."
+```
+
+```write 3-6w1 | Why do chatbots make things up?
+Using what you learned about next-word prediction, explain to a classmate why a chatbot might give a confident but false answer, such as a fake book title or a fake source. Then suggest one habit that protects you from it.
+```
+
+```write 3-6w2 | Your AI rules
+Write three rules you'll follow for using AI in this class, in your own words. For each, give the reason behind it.
+```
+
+```task 3-6d | Greedy versus random | challenge
+import random
+
+text = """the cat sat on the mat the cat ate the fish
+the dog sat on the rug the dog chased the cat
+the fish swam in the bowl the cat watched the fish"""
+words = text.split()
+follows = {}
+for now, nxt in zip(words, words[1:]):
+    follows.setdefault(now, []).append(nxt)
+
+# 1. Write greedy(start, n): start with one word, then n times add the MOST
+#    common next word. Return the words joined with spaces.
+#    (If there's a tie, use whichever max() picks.)
+# 2. Store greedy("the", 8) in greedy_story.
+# 3. Set loops to True if greedy_story repeats a word pair over and over, False if not.
+
+--- hint
+max(set(options), key=options.count) finds the most common word in a list.
+Look at your greedy_story. Does it get stuck?
+--- check
+assert callable(greedy), "Define a function named greedy."
+s = greedy("the", 8).split()
+assert len(s) == 9, "greedy('the', 8) should return 9 words: the start plus 8 more."
+for a, b in zip(s, s[1:]):
+    opts = follows[a]
+    assert opts.count(b) == max(opts.count(o) for o in opts), f"After '{a}' you chose '{b}', but it's not the most common next word."
+assert greedy_story == greedy("the", 8), "greedy_story should be greedy('the', 8)."
+assert loops is True, "Read greedy_story again. Does the same pair of words keep coming back?"
+```
+
+Always choosing the single likeliest word gets a model stuck in a loop. That's one reason real chatbots add some randomness.
 
 ```vocab
 Large language model: A program trained on huge amounts of text to predict what comes next.

@@ -46,6 +46,20 @@ B9 | 12 | MODE | Use MODE with B2:B6.
 
 Try changing Eli's 58 to 14. Watch which answers move.
 
+### Worked example: mean or median, step by step
+
+Here are ten students' minutes of homework last night:
+
+**0, 15, 20, 20, 25, 30, 30, 35, 40, 180**
+
+1. **Mean:** the total is 395, and 395 ÷ 10 = **39.5 minutes**.
+2. **Median:** there are ten values, so take the two middle ones, 25 and 30. Their mean is **27.5 minutes**.
+3. **Compare:** the mean is 12 minutes higher. Why? The 180 pulls it up.
+4. **Decide:** if someone asks "How much homework does a typical student have?", the median, 27.5, is more honest. Eight of the ten students did 40 minutes or less.
+5. **Report both, with a reason:** "The median was 27.5 minutes. One student did 3 hours, which pushes the mean up to 39.5."
+
+That last step is the habit to build. Don't just pick a number. Explain why.
+
 ## How spread out is it?
 
 Two classes both average 80 on a quiz. In one, everybody scored between 78 and 82. In the other, scores ran from 45 to 100. Same center, very different rooms. You need a measure of **spread**.
@@ -94,6 +108,42 @@ B8 | 1.5811 | STDEV | Use STDEV with B2:B6.
 C8 | 13.5831 | STDEV | Use STDEV with C2:C6.
 ```
 
+### Worked example: quartiles by hand
+
+Here are nine ordered values: **4, 7, 8, 9, 10, 11, 12, 14, 30**.
+
+1. The median is the middle value, the 5th one: **10**.
+2. **Q1** is a quarter of the way through. Spreadsheets find it at position 1 + (9 − 1) × 0.25 = 3, so Q1 is the 3rd value: **8**.
+3. **Q3** is three quarters of the way, at position 1 + (9 − 1) × 0.75 = 7: **12**.
+4. **IQR** = 12 − 8 = **4**.
+5. The usual outlier rule draws a **fence** 1.5 IQRs above Q3: 12 + 1.5 × 4 = **18**. The value 30 is past the fence, so it's a possible outlier.
+
+```sheet 1-5c | Fences and outliers
+Use QUARTILE to find Q1 and Q3 for B2:B10. Then find the IQR, the upper fence, and how many values are above the fence.
+--- grid
+Day | Cups
+1 | 4
+2 | 7
+3 | 8
+4 | 9
+5 | 10
+6 | 11
+7 | 12
+8 | 14
+9 | 30
+Q1 | 
+Q3 | 
+IQR | 
+Upper fence | 
+Above fence | 
+--- check
+B11 | 8 | QUARTILE | Use =QUARTILE(B2:B10,1).
+B12 | 12 | QUARTILE | Use QUARTILE with 3 for Q3.
+B13 | 4 | B12 | Subtract Q1 from Q3, using your cells.
+B14 | 18 | B13 | Q3 plus 1.5 times the IQR. Use your cells.
+B15 | 1 | COUNTIF | Use COUNTIF on B2:B10 with ">"&B14 as the test, or type the fence into the test.
+```
+
 ## One viral song
 
 Our songs dataset has 60 invented songs. One went viral. Run this and compare the two centers.
@@ -110,6 +160,62 @@ If a musician asks, "How many plays does a normal song get?" which number is hon
 
 ```try Away from the screen: human box plot
 Ten or more students line up by how long it took them to get to school. The person in the middle is the median. Find the middle of each half for Q1 and Q3. Hold a rope around the middle half. That rope is the IQR. Now ask the person at the far end to pretend they came from California. What moves?
+```
+
+```task 1-5d | The honest number for songs
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+
+# 1. Store the mean and median of the plays column in plays_mean and plays_median
+# 2. Store the mean and median of the minutes column in minutes_mean and minutes_median
+# 3. For each column, decide which center is more honest for a "typical song."
+#    Set plays_best and minutes_best to "mean", "median" or "either"
+
+--- hint
+Write songs["plays"].mean() and so on, four times.
+When the mean and median are close, either one tells the same story.
+--- check
+t = pd.read_csv("songs.csv")
+assert abs(plays_mean - t.plays.mean()) < 1 and abs(plays_median - t.plays.median()) < 1, "Check plays_mean and plays_median."
+assert abs(minutes_mean - t.minutes.mean()) < 0.01 and abs(minutes_median - t.minutes.median()) < 0.01, "Check minutes_mean and minutes_median."
+assert plays_best.strip().lower() == "median", "Plays: compare the mean and median. One viral song is pulling on one of them."
+assert minutes_best.strip().lower() in ("either", "mean", "median"), "minutes_best should be mean, median or either."
+assert minutes_best.strip().lower() == "either", "Minutes: the mean and median are nearly equal. Does it matter which you pick?"
+```
+
+```write 1-5w1 | Explain it to a musician
+A musician asks, "How many plays does a normal song get?" Using your answers from task 1-5d, write a short reply. Give a number, explain why you chose it over the other center, and mention the viral song.
+```
+
+```write 1-5w2 | Two snack stands
+Stand A and Stand B both average 20 sales a day, but Stand B's standard deviation is about 13.6 and Stand A's is about 1.6. Explain what that difference means in everyday words, and which stand would be easier to order supplies for.
+```
+
+```task 1-5e | Standard deviation by hand | challenge
+# Find the standard deviation of 3, 5, 7 and 9 one step at a time.
+# Fill in each blank. Python does the arithmetic.
+
+values = [3, 5, 7, 9]
+
+mean = 0                       # Step 1: the mean
+distances = [0, 0, 0, 0]       # Step 2: each value minus the mean
+squares = [0, 0, 0, 0]         # Step 3: each distance squared
+total = 0                      # Step 4: add the squares
+variance = 0                   # Step 5: divide by one less than the count
+sd = variance ** 0.5           # Step 6: square root (already done)
+
+print(sd)
+--- hint
+The mean is (3 + 5 + 7 + 9) / 4.
+Squares are always positive: (-3) squared is 9.
+Divide total by 3, because there are 4 values.
+--- check
+assert mean == 6, "Step 1: add the four values and divide by 4."
+assert list(distances) == [-3, -1, 1, 3], "Step 2: subtract the mean from each value, in order."
+assert list(squares) == [9, 1, 1, 9], "Step 3: square each distance. Negatives become positive."
+assert total == 20, "Step 4: add the four squares."
+assert abs(variance - 20 / 3) < 0.01, "Step 5: divide the total by one less than the count."
+assert abs(sd - 2.582) < 0.01, "Almost there. Check your variance."
 ```
 
 ```vocab
