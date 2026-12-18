@@ -1,0 +1,79 @@
+rules_version = '2';
+// CompleteCourseCS security rules.
+// Teachers see only their own classes. Students write only their own work.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // To allow only school accounts, change the pattern, for example:
+    //   return signedIn() && request.auth.token.email_verified == true
+    //          && request.auth.token.email.matches('.*@(mcpsmd[.]net|mcpsmd[.]org)$');
+    function allowedUser() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function me() { return request.auth.uid; }
+    function classDoc(c) { return get(/databases/$(database)/documents/classes/$(c)).data; }
+    function teaches(c) { return me() in classDoc(c).teacherUids; }
+    function cleanString(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
+
+    // A student's own saved progress, so it follows them to any device.
+    match /users/{uid}/private/{docId} {
+      allow read, write: if allowedUser() && me() == uid && docId == 'state';
+    }
+    // Which classes a student has joined.
+    match /users/{uid} {
+      allow read, write: if allowedUser() && me() == uid;
+    }
+
+    match /classes/{c} {
+      allow read: if allowedUser() && me() in resource.data.teacherUids;
+      allow create: if allowedUser()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.teacherUids == [me()]
+        && cleanString(request.resource.data.name, 80)
+        && request.resource.data.code is string && request.resource.data.code.size() == 6
+        && request.resource.data.keys().hasOnly(['name', 'code', 'ownerUid', 'ownerEmail', 'teacherUids', 'created', 'archived']);
+      allow update: if allowedUser() && resource.data.ownerUid == me()
+        && request.resource.data.ownerUid == me()
+        && me() in request.resource.data.teacherUids
+        && cleanString(request.resource.data.name, 80)
+        && request.resource.data.keys().hasOnly(['name', 'code', 'ownerUid', 'ownerEmail', 'teacherUids', 'created', 'archived']);
+      allow delete: if allowedUser() && resource.data.ownerUid == me();
+
+      // Membership: a student may join only by knowing the class's current code.
+      match /members/{uid} {
+        allow read: if allowedUser() && (me() == uid || teaches(c));
+        allow create: if allowedUser() && me() == uid
+          && request.resource.data.code == classDoc(c).code
+          && cleanString(request.resource.data.name, 120)
+          && request.resource.data.keys().hasOnly(['name', 'email', 'code', 'joined']);
+        allow update: if allowedUser() && me() == uid
+          && request.resource.data.code == resource.data.code
+          && cleanString(request.resource.data.name, 120)
+          && request.resource.data.keys().hasOnly(['name', 'email', 'code', 'joined']);
+        allow delete: if allowedUser() && (me() == uid || teaches(c));
+      }
+
+      // One progress document per student per class.
+      match /progress/{uid} {
+        allow read: if allowedUser() && (me() == uid || teaches(c));
+        allow create, update: if allowedUser() && me() == uid
+          && exists(/databases/$(database)/documents/classes/$(c)/members/$(uid))
+          && request.resource.data.keys().hasOnly(['name', 'email', 'updated', 'lessons', 'answers'])
+          && request.resource.data.lessons is map && request.resource.data.lessons.size() <= 60
+          && request.resource.data.answers is map && request.resource.data.answers.size() <= 150;
+        allow delete: if allowedUser() && teaches(c);
+      }
+    }
+
+    // Class codes point to a class. Anyone signed in can look one up, but not list them.
+    match /codes/{code} {
+      allow get: if allowedUser();
+      allow list: if false;
+      allow create: if allowedUser()
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.ownerUid == me()
+        && request.resource.data.keys().hasOnly(['classId', 'className']);
+      allow delete: if allowedUser() && classDoc(resource.data.classId).ownerUid == me();
+    }
+  }
+}

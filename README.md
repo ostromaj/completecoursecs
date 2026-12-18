@@ -15,7 +15,11 @@ Never upload the teacher guide to this repository. The site is public.
 
 ## Collecting student work
 
-The Teachers page explains how to connect a Google Sheet. The script it uses is `teacher/completecoursecs-gradebook.gs`. It contains no answers or secrets, so it's safe to keep here. Each teacher deploys their own copy in their own Google account, and student results go only to that teacher's sheet.
+There are two ways. Both can be used at once.
+
+**Google Sheet (one teacher, no setup beyond Google).** The Teachers page explains how to connect a Google Sheet. The script it uses is `teacher/completecoursecs-gradebook.gs`. It contains no answers or secrets, so it's safe to keep here. Each teacher deploys their own copy in their own Google account, and student results go only to that teacher's sheet. Students click "Send to my teacher".
+
+**Class saving with Firebase (many teachers, fully automatic).** Students sign in with Google and type a class code. Their work saves on its own and follows them to any device, and teachers get a live dashboard with scores, minutes, written answers and a CSV export. It's off until `firebase-config.js` is filled in. Follow `firebase/SETUP.md` (about 15 minutes).
 
 ## What's here
 
@@ -29,6 +33,7 @@ The Teachers page explains how to connect a Google Sheet. The script it uses is 
 | `assets/` | Fonts and open-source display code |
 | `worker.js`, `driver.py` | Run the code |
 | `submit.js`, `teacher/` | Class links, time tracking and the Google Sheets gradebook script |
+| `cloud.js`, `firebase-config.js`, `firebase/`, `assets/firebase.js` | Sign-in, class codes, the teacher dashboard and the database security rules |
 | `app.js`, `blocks.js`, `lab.js`, `py.js`, `styles.css` | The pages |
 
 ## Open-source parts

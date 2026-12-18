@@ -63,7 +63,7 @@ async function lesson(id) {
   const side = h('nav', { class: 'side', 'aria-label': 'Lessons in this quarter' }); const drawSide = () => side.replaceChildren(h('a', { class: 'up', href: '#/course/' + l.q }, 'Quarter ' + l.q), h('ol', {}, L.filter((x) => x.q === l.q).map((x) => h('li', {}, h('a', { href: '#/lesson/' + x.id, 'aria-current': x === l ? 'page' : null, class: state(x).done ? 'd' : '' }, h('b', {}, num(x.id)), ' ' + x.title))))); drawSide(); document.addEventListener('progress', drawSide);
   const el = h('article', { class: 'lesson q' + l.q }, h('header', { class: 'band' }, h('div', { class: 'wrap' }, h('p', {}, `Lesson ${num(id)}, ${weeks(l.weeks)}`, ...tags(l)), h('h1', {}, l.title), h('p', { class: 'blurb' }, l.blurb))),
     h('div', { class: 'wrap cols' }, side, h('div', { class: 'body' }, h('section', { class: 'goals' }, h('h2', {}, 'By the end, you can'), h('ul', {}, l.goals.map((g) => h('li', {}, g)))), l.added ? h('p', { class: 'addnote' }, 'This lesson was added to the county draft to cover a topic in the state’s July 2025 draft guide.') : null, blocks,
-      sendBar(l),
+      cloudNote(), sendBar(l),
       h('div', { class: 'endbar' }, read, h('button', { class: 'btn plain', onclick: () => download(`lesson-${id}.ipynb`, lessonNotebook(l, src), 'application/x-ipynb+json') }, 'Download as notebook')),
       h('nav', { class: 'pager', 'aria-label': 'Next and previous lessons' }, prev ? h('a', { href: '#/lesson/' + prev.id }, h('small', {}, 'Previous'), prev.title) : h('span'), next ? h('a', { class: 'next', href: '#/lesson/' + next.id }, h('small', {}, 'Next'), next.title) : h('a', { class: 'next', href: '#/progress' }, h('small', {}, 'Finished'), 'See your progress')))));
   el.onshow = () => blocks.forEach((b) => b.refresh?.()); return el;
@@ -104,19 +104,19 @@ function glossary() {
   return h('div', { class: 'wrap' }, h('h1', {}, 'Glossary'), h('label', { class: 'search' }, 'Search words', h('input', { type: 'search', oninput: (e) => draw(e.target.value.trim().toLowerCase()) })), count, list);
 }
 // ---------- Progress ----------
-function progress() {
+function progress(code) {
   const done = L.filter((l) => state(l).done).length, tasks = L.flatMap((l) => l.tasks), tdone = tasks.filter((i) => Store.get('tasks', {})[i]).length, wr = L.flatMap((l) => l.writes || []), wdone = wr.filter((i) => words(Store.get('writes', {})[i] || '') >= MIN_WORDS).length;
   const rest = h('input', { type: 'file', accept: '.json', hidden: true, onchange: async () => { try { const d = JSON.parse(await rest.files[0].text()); if (d.site !== 'CompleteCourseCS') throw 0; if (!confirm('Replace the progress on this device with this backup?')) return; for (const k of ['tasks', 'quiz', 'read', 'code', 'lab', 'writes', 'time', 'opened', 'finished', 'sent', 'student', 'class']) if (d[k]) Store.set(k, d[k]); Lab.nb = null; route(); say('Progress restored.'); } catch { alert("That file isn't a CompleteCourseCS backup."); } } });
   return h('div', { class: 'wrap' }, h('h1', {}, 'Your progress'), h('p', { class: 'lede' }, `${done} of ${L.length} lessons done, ${tdone} of ${tasks.length} tasks solved, and ${wdone} of ${wr.length} written answers.`),
     h('div', { class: 'bar noprint' }, h('button', { class: 'btn', onclick: () => print() }, 'Print or save as PDF'), h('button', { class: 'btn plain', onclick: () => { const d = { site: 'CompleteCourseCS' }; for (const k of ['tasks', 'quiz', 'read', 'code', 'lab', 'writes', 'time', 'opened', 'finished', 'sent', 'student', 'class']) d[k] = Store.get(k); download('completecoursecs-backup.json', JSON.stringify(d), 'application/json'); } }, 'Download a backup'), h('button', { class: 'btn plain', onclick: () => rest.click() }, 'Restore a backup'), rest, h('button', { class: 'btn plain', onclick: () => { if (confirm('Erase all progress and saved code on this device? This can’t be undone.')) { for (const k of ['tasks', 'quiz', 'read', 'code', 'lab', 'writes', 'time', 'opened', 'finished', 'sent', 'student', 'class', 'pad.python', 'pad.sql', 'pad.lang']) { try { localStorage.removeItem('ccs.' + k); } catch {} delete Store.mem[k]; } Lab.nb = null; route(); } } }, 'Erase everything')),
-    h('p', { class: 'quiet noprint' }, 'This is saved only in this browser. On a shared computer, download a backup and then erase.'), classPanel(), h('label', { class: 'printname' }, 'Name for the printout (not saved) ', h('input', { type: 'text', autocomplete: 'off' })),
+    h('p', { class: 'quiet noprint' }, 'This is saved only in this browser. On a shared computer, download a backup and then erase.'), cloudPanel(code), classPanel(), h('label', { class: 'printname' }, 'Name for the printout (not saved) ', h('input', { type: 'text', autocomplete: 'off' })),
     h('label', { class: 'noprint printopt' }, h('input', { type: 'checkbox', onchange: (e) => document.body.classList.toggle('printwrites', e.target.checked) }), ' Include my written answers when I print'),
     Q.map((q) => h('section', { class: 'prog q' + q.n }, h('h2', {}, `Quarter ${q.n}: ${q.title}`), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Lesson', 'Tasks and writing', 'Best quiz score', 'Minutes', 'Status'].map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, L.filter((l) => l.q === q.n).map((l) => { const s = state(l); return h('tr', {}, h('td', {}, h('a', { href: '#/lesson/' + l.id }, `${num(l.id)} ${l.title}`)), h('td', {}, s.work ? `${s.did} of ${s.work}` : 'None'), h('td', {}, `${s.q} of ${l.quiz}`), h('td', {}, String(Klass.minutes(l.id))), h('td', {}, s.done ? 'Done' : s.full ? 'Started' : 'Not started')); })))), h('div', { class: 'pwrites' }, L.filter((l) => l.q === q.n).flatMap((l) => (l.writes || []).filter((i) => Store.get('writes', {})[i]).map((i) => h('div', {}, h('h3', {}, `${num(l.id)}: written answer ${i.slice(-1)}`), h('p', {}, Store.get('writes', {})[i]))))))));
 }
 // ---------- Teachers ----------
 function teachers() {
   const n = (x) => x ? String(x) : 'Not in draft';
-  return h('div', { class: 'wrap teach' }, h('h1', {}, 'For teachers'), setupPanel(), h('div', { class: 'prose', html: md(`This site covers **Machine Learning and Data Science I** in 36 weeks. It's a draft for teachers to review, and it hasn't been approved by MCPS or MSDE.
+  return h('div', { class: 'wrap teach' }, h('h1', {}, 'For teachers'), Cloud.on() ? h('section', { class: 'setup' }, h('h2', {}, 'Teacher dashboard'), h('p', {}, 'Sign in with Google, make a class, and give students its code. Their scores, minutes and written answers appear live, and their progress follows them to any device.'), h('a', { class: 'btn big', href: '#/dashboard' }, 'Open the dashboard')) : null, setupPanel(), h('div', { class: 'prose', html: md(`This site covers **Machine Learning and Data Science I** in 36 weeks. It's a draft for teachers to review, and it hasn't been approved by MCPS or MSDE.
 
 ## Using it in class
 
@@ -156,9 +156,9 @@ let turn = 0;
 async function route() {
   const me = ++turn, [, rawPage = '', arg] = location.hash.split('?')[0].split('/'), page = rawPage, main = $('#main');
   Track.stop();
-  const make = { '': home, course, lesson: () => lesson(arg), lab: () => Lab.page(arg), join: joinPage, code: pad, data: dataPage, glossary, progress, teachers }[page] || lost;
+  const make = { '': home, course, lesson: () => lesson(arg), lab: () => Lab.page(arg), join: joinPage, dashboard, code: pad, data: dataPage, glossary, progress: () => progress(new URLSearchParams(location.hash.split('?')[1] || '').get('code')), teachers }[page] || lost;
   const el = await make(); if (me !== turn) return;
-  main.replaceChildren(el); el.onshow?.(); const t = $('h1', main)?.textContent; document.title = page ? `${t} | CompleteCourseCS` : 'CompleteCourseCS: Machine Learning and Data Science I';
+  main.firstChild?.onleave?.(); main.replaceChildren(el); el.onshow?.(); const t = $('h1', main)?.textContent; document.title = page ? `${t} | CompleteCourseCS` : 'CompleteCourseCS: Machine Learning and Data Science I';
   $$('#nav a').forEach((a) => { const k = a.hash.split('/')[1]; a.toggleAttribute('aria-current', k === page || (k === 'course' && page === 'lesson')); }); $('#nav').classList.remove('open'); $('.menu').setAttribute('aria-expanded', 'false');
   const q = page === 'course' && arg && $('#q' + arg); if (q) q.scrollIntoView(); else scrollTo(0, 0); if (route.ran) main.focus({ preventScroll: true }); route.ran = true;
 }
