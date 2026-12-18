@@ -13,6 +13,10 @@ Opening `index.html` by double-clicking won't work, because browsers block Pytho
 
 Never upload the teacher guide to this repository. The site is public.
 
+## Collecting student work
+
+The Teachers page explains how to connect a Google Sheet. The script it uses is `teacher/completecoursecs-gradebook.gs`. It contains no answers or secrets, so it's safe to keep here. Each teacher deploys their own copy in their own Google account, and student results go only to that teacher's sheet.
+
 ## What's here
 
 | Folder or file | What it holds |
@@ -24,6 +28,7 @@ Never upload the teacher guide to this repository. The site is public.
 | `engine/` | Python for the browser (Pyodide) and its libraries |
 | `assets/` | Fonts and open-source display code |
 | `worker.js`, `driver.py` | Run the code |
+| `submit.js`, `teacher/` | Class links, time tracking and the Google Sheets gradebook script |
 | `app.js`, `blocks.js`, `lab.js`, `py.js`, `styles.css` | The pages |
 
 ## Open-source parts
