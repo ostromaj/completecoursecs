@@ -31,11 +31,12 @@ function crowd(rows) {
   };
   svg.ask(null); return svg;
 }
-async function home() {
+async function home(code) {
   const started = L.find((l) => !state(l).done), any = L.some((l) => state(l).full), p = h('p', { class: 'finding', role: 'status' }, 'Each dot is one student in our practice survey. Ask them something.'), stage = h('div', { class: 'stage' });
   const el = h('div', {}, h('section', { class: 'hero' }, h('div', { class: 'wrap' }, h('div', { class: 'heroside' }, h('h1', {}, 'Ask 200 students anything.'), h('p', {}, 'Then learn to find the answer yourself. This is a full year of data science, with code that runs on the page and nothing to install.'),
     h('div', { class: 'bar' }, h('a', { class: 'btn big', href: started ? '#/lesson/' + started.id : '#/course' }, any ? `Continue with ${started ? num(started.id) : 'the course'}` : 'Start lesson 1.1'), h('a', { class: 'btn big plain', href: '#/course' }, 'See the whole year'))),
     h('div', { class: 'herodata' }, h('div', { class: 'asks', role: 'group', 'aria-label': 'Questions' }), stage, p, h('p', { class: 'legend' }, 'Dot colors show how each student travels: ', ...Object.entries(PALETTE).map(([k, c]) => h('span', {}, h('i', { style: 'background:' + c }), k.toLowerCase())))))),
+    Cloud.on() ? h('section', { class: 'wrap homejoin', id: 'join' }, cloudPanel(code, 'Join your class')) : null,
     h('section', { class: 'wrap' }, h('h2', { class: 'bigh' }, 'Four quarters, 36 weeks'), h('div', { class: 'quarters' }, Q.map((q) => h('a', { class: 'qcard q' + q.n, href: '#/course/' + q.n }, h('span', {}, 'Quarter ' + q.n), h('strong', {}, q.title), h('p', {}, q.blurb))))),
     h('section', { class: 'wrap two' }, h('div', {}, h('h2', {}, 'Bring your Colab notebooks'), h('p', {}, 'Open any .ipynb file in the Notebook Lab, run it, change it, and download it again. Python, Pandas, charts, scikit-learn and SQL all work in the browser.'), h('a', { class: 'btn', href: '#/lab' }, 'Open the Notebook Lab')), h('div', {}, h('h2', {}, 'No accounts needed'), h('p', {}, 'Your code and progress are saved in this browser. If your teacher gives you a class link, you can send your scores to their spreadsheet. Nothing is sent until you press Send.'), h('a', { class: 'btn plain', href: '#/progress' }, 'See your progress'))));
   text('data/survey.csv').then((t) => {
@@ -156,7 +157,7 @@ let turn = 0;
 async function route() {
   const me = ++turn, [, rawPage = '', arg] = location.hash.split('?')[0].split('/'), page = rawPage, main = $('#main');
   Track.stop();
-  const make = { '': home, course, lesson: () => lesson(arg), lab: () => Lab.page(arg), join: joinPage, dashboard, code: pad, data: dataPage, glossary, progress: () => progress(new URLSearchParams(location.hash.split('?')[1] || '').get('code')), teachers }[page] || lost;
+  const make = { '': () => home(new URLSearchParams(location.hash.split('?')[1] || '').get('code')), course, lesson: () => lesson(arg), lab: () => Lab.page(arg), join: joinPage, dashboard, code: pad, data: dataPage, glossary, progress: () => progress(new URLSearchParams(location.hash.split('?')[1] || '').get('code')), teachers }[page] || lost;
   const el = await make(); if (me !== turn) return;
   main.firstChild?.onleave?.(); main.replaceChildren(el); el.onshow?.(); const t = $('h1', main)?.textContent; document.title = page ? `${t} | CompleteCourseCS` : 'CompleteCourseCS: Machine Learning and Data Science I';
   $$('#nav a').forEach((a) => { const k = a.hash.split('/')[1]; a.toggleAttribute('aria-current', k === page || (k === 'course' && page === 'lesson')); }); $('#nav').classList.remove('open'); $('.menu').setAttribute('aria-expanded', 'false');

@@ -79,14 +79,14 @@ The rules in step 5 are what protect the data.
 1. Wait about 2 minutes, then open the site with `?fresh=1` at the end of the address.
 2. Go to **Teachers → Open the dashboard**. Type your email and a password, then click
    **Create teacher account**. Make a class.
-3. In a private or incognito window, open the **Copy join link** link, type a name, and click
+3. In a private or incognito window, open the **Copy join link** link (it goes to the front page), type a name, and click
    **Join class**. Do one task on a lesson, then click **Save now** on the Progress page.
 4. The student should appear on your dashboard within a few seconds, without reloading.
 
 ## How students use it
 
 - Give them the join link, or put the code up with **Show code full screen**. They type the
-  code and their first and last name on the **Progress** page.
+  code and their first and last name in the **Join your class** box on the front page (or on the **Progress** page).
 - Their work saves every couple of minutes and when they leave a page.
 - On a different computer, they join again with the same code and the same name. The dashboard
   combines rows with the same name, adding up minutes and keeping their best scores.
