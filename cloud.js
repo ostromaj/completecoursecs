@@ -213,4 +213,4 @@ async function student(panel, k, r) {
     h('button', { class: 'btn plain danger', onclick: async () => { if (confirm(`Remove ${r.name} from ${k.name}? Their work in this class is deleted from the dashboard. They keep their own copy and could join again with the class code, so make a new code if you need to keep them out.`)) { await Cloud.removeStudent(k.id, r.uids); drawClass(panel); } } }, 'Remove from class'));
   panel.replaceChildren(d); d.querySelector('h2').scrollIntoView();
 }
-if (!Cloud.on()) document.addEventListener('DOMContentLoaded', () => { const f = [...document.querySelectorAll('footer p')].find((p) => p.textContent.includes('unless you sign in')); if (f) f.textContent = 'Practice data is simulated. Your work stays in this browser.'; });
+if (!Cloud.on()) document.addEventListener('DOMContentLoaded', () => { const f = [...document.querySelectorAll('footer p')].find((p) => p.textContent.includes('unless you join')); if (f) f.textContent = 'Practice data is simulated. Your work stays in this browser.'; });
