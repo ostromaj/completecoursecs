@@ -1,5 +1,5 @@
-// Paste your Firebase project's web config here to turn on Google sign-in, class codes,
-// automatic syncing and the teacher dashboard. Leave apiKey empty to keep these off.
+// Your Firebase project's web settings. They turn on class codes, automatic saving and the teacher dashboard.
+// Leave apiKey empty to keep these off. These values aren't secret; firebase/firestore.rules protects the data.
 // Setup steps: see firebase/SETUP.md in this repository.
 window.CCS_FIREBASE = {
   apiKey: "AIzaSyBLGeGGHtbcfCXKLYr8EdpKiuF6w2FRmB8",
