@@ -36,7 +36,7 @@ def reset_scope(name):
 
 def _input(prompt=""):
     if not can_run_sync():
-        raise RuntimeError("input() needs a recent version of Chrome or Edge. For now, store the value in a variable instead.")
+        raise RuntimeError("This browser can't pause for typed answers. Use Chrome or Edge, or store the value in a variable instead, like name = \"Sam\".")
     answer = run_sync(_ccs.ask(str(prompt)))
     print(f"{prompt}{answer}")
     return answer

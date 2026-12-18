@@ -2,6 +2,7 @@
 import { loadPyodide } from './engine/pyodide.mjs';
 
 const post = (m) => self.postMessage(m);
+const jspi = typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
 const base = new URL('./', self.location.href).href;
 let py, driver, waitingInput = null;
 
@@ -60,7 +61,9 @@ async function handle(m) {
   self.currentId = m.id;
   await packages(m.code + '\n' + (m.check || ''), m.lang === 'sql' || (m.check || '').includes('pd.'));
   post({ type: 'status', text: 'Running.' });
-  const run = driver.callPromising ? driver.callPromising.bind(driver) : driver;
+  // Stack switching (needed only for input()) exists in recent Chrome and Edge. Elsewhere, run normally.
+  let run = driver;
+  if (jspi && driver.callPromising) run = driver.callPromising.bind(driver);
   const res = await run(m.code, m.lang || 'python', m.scope || '', m.check || '');
   const r = res && res.toJs ? res.toJs({ dict_converter: Object.fromEntries }) : res;
   if (res && res.destroy) res.destroy();
