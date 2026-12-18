@@ -40,6 +40,123 @@ Before you analyze anything, write: which dataset you chose, your question in on
 Name the measure of center and the measure of spread you chose, give their values, and explain why they fit your data better than the alternatives. Mention any outliers you noticed.
 ```
 
+## Warm up with the survey
+
+Before you start your own brief, practice every step on one question: **do bus riders have longer commutes than walkers?** These tasks walk through the same moves you'll make in Google Sheets.
+
+```task 1-9a | Step 1: the columns you need
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+print(survey.columns)
+
+# Question: "Do bus riders have longer commutes than walkers?"
+# 1. Which two columns does this question need? List them.
+needed = []
+
+# 2. What does one row stand for? "a" one bus  "b" one student  "c" one school day
+one_row = ""
+--- hint
+One column tells you how a student travels. Another tells you how long the trip takes.
+--- check
+assert set(needed) == {"transport", "commute_min"}, "Which column says how students travel, and which says how long it takes?"
+assert one_row.strip().lower() == "b", "Each row is one survey answer sheet. Who filled it out?"
+```
+
+```task 1-9b | Step 2: compare the groups
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+bus = survey[survey["transport"] == "Bus"]
+walk = survey[survey["transport"] == "Walk"]
+
+# Find the MEDIAN commute for each group, and how many students are in each
+bus_median = 0
+walk_median = 0
+bus_count = 0
+walk_count = 0
+
+# How many minutes longer is the typical bus commute?
+difference = 0
+--- hint
+bus["commute_min"].median() gives the bus riders' median.
+len(bus) counts the rows in the bus table.
+--- check
+t = pd.read_csv("survey.csv")
+b = t[t.transport == "Bus"].commute_min; w = t[t.transport == "Walk"].commute_min
+assert abs(bus_median - b.median()) < 0.01 and abs(walk_median - w.median()) < 0.01, "Use .median() on the commute_min column of each table."
+assert bus_count == len(b) and walk_count == len(w), "Use len() on each table to count the students."
+assert abs(difference - (b.median() - w.median())) < 0.01, "Subtract the walkers' median from the bus riders' median."
+```
+
+```task 1-9c | Step 3: the spread
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+bus = survey[survey["transport"] == "Bus"]["commute_min"]
+
+# 1. Find the IQR of bus commutes: 75th percentile minus 25th percentile
+bus_iqr = 0
+
+# 2. Find the range: the longest minus the shortest bus commute
+bus_range = 0
+
+# 3. If one student rode 90 minutes, which would describe a typical spread better? "iqr" or "range"
+better_spread = ""
+--- hint
+bus.quantile(0.75) gives the 75th percentile.
+The range uses the very biggest and smallest values, so one extreme rider changes it a lot.
+--- check
+t = pd.read_csv("survey.csv"); b = t[t.transport == "Bus"].commute_min
+assert abs(bus_iqr - (b.quantile(.75) - b.quantile(.25))) < 0.01, "Subtract the 25th percentile from the 75th percentile."
+assert abs(bus_range - (b.max() - b.min())) < 0.01, "Subtract the smallest bus commute from the largest."
+assert better_spread.strip().lower() == "iqr", "Which measure ignores the most extreme values?"
+```
+
+```task 1-9d | Step 4: a chart with a finding
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+medians = survey.groupby("transport")["commute_min"].median()
+
+# Draw a bar chart of medians (one bar per way of traveling).
+# The title must state the finding, and must mention the bus.
+# Label the y-axis with what is measured and its unit.
+
+plt.show()
+--- hint
+plt.bar(medians.index, medians.values) makes one bar per group.
+A finding title sounds like a sentence: "Bus riders have the longest commutes."
+--- check
+axs = plt.gcf().axes
+assert axs and axs[0].patches, "Use plt.bar to draw the bars."
+ax = axs[0]
+assert len(ax.patches) == pd.read_csv("survey.csv")["transport"].nunique(), "Make one bar for each way of traveling, using medians."
+assert "bus" in ax.get_title().lower() and len(ax.get_title().split()) >= 4, "Write a title of at least four words that says what you found about the bus."
+assert "min" in ax.get_ylabel().lower(), "Label the y-axis, including the unit: minutes."
+```
+
+```task 1-9e | Step 5: limits and ethics
+# Mark each sentence True if it's an honest limit or ethics note for this brief,
+# or False if it claims more than the data can show.
+
+notes = {
+    "The data is simulated, so it doesn't describe a real school.": None,
+    "Riding the bus causes students to sleep less.": None,
+    "The survey doesn't say why students chose how to travel.": None,
+    "Every student in Maryland has the same commute as these students.": None,
+    "Students who didn't answer the survey are missing from the data.": None,
+}
+--- hint
+True and False have capital letters and no quotation marks.
+A limit says what the data can't tell you. Watch out for words like "causes" and "every".
+--- check
+want = [True, False, True, False, True]
+got = list(notes.values())
+assert None not in got, "Replace every None with True or False."
+wrong = [k for k, g, w in zip(notes, got, want) if g is not w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
 ## Show what a strong paragraph looks like
 
 > **Weak:** "The data shows sales were good and the weather affected it."

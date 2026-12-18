@@ -250,6 +250,42 @@ for y, want in [(2024, True), (2023, False), (1900, False), (2000, True), (2100,
     assert got == want, f"I tested {y} and got {got}. It should be {want}."
 ```
 
+## Practice: decisions with two conditions
+
+```task 2-3g | Movie night tickets
+# The school movie night sets prices this way:
+#   Students pay 3 dollars. Everyone else pays 6 dollars.
+#   On Friday, everyone pays 2 dollars less.
+#   Anyone 5 or younger gets in free, any day.
+
+age = 15
+is_student = True
+day = "Fri"
+
+price = 0
+# Write if, elif and else statements that set price.
+
+print(price)
+--- hint
+Check the free case first, so it wins over the others.
+Set the base price with if/else, then subtract 2 if day == "Fri".
+--- check
+import re as _re
+def run(a, s, d):
+    src = _re.sub(r"(?m)^age\s*=.*$", f"age = {a}", code)
+    src = _re.sub(r"(?m)^is_student\s*=.*$", f"is_student = {s}", src)
+    src = _re.sub(r"(?m)^day\s*=.*$", f'day = "{d}"', src)
+    g = {}
+    exec(src, g)
+    return g["price"]
+assert run(15, True, "Fri") == 1, "A student on Friday pays 3 minus 2."
+assert run(15, True, "Mon") == 3, "A student on Monday pays 3."
+assert run(40, False, "Mon") == 6, "An adult on Monday pays 6."
+assert run(40, False, "Fri") == 4, "An adult on Friday pays 6 minus 2."
+assert run(4, False, "Fri") == 0, "Anyone 5 or younger gets in free, even on Friday."
+assert run(5, True, "Mon") == 0, "Is 5 included in free? Use <= 5."
+```
+
 ```vocab
 Conditional: Code that runs only when a test is true.
 Comparison operator: A symbol like > or == that compares two values.

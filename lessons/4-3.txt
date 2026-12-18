@@ -219,6 +219,35 @@ assert list(out2.index) == [0, 1, 2], "Reset the index with reset_index(drop=Tru
 assert len(tidy) == 54, "On messy_survey.csv your function should keep 54 rows."
 ```
 
+## Practice: did cleaning change the answer?
+
+```task 4-3f | Before and after
+import pandas as pd
+messy = pd.read_csv("messy_survey.csv")
+
+# 1. BEFORE cleaning: count the rows where transport is exactly "Bus"
+bus_before = 0
+
+# 2. Clean the labels: strip spaces and use title case, like task 4-3c.
+#    messy["transport"].str.strip().str.title()
+#    Then count "Bus" again.
+bus_after = 0
+
+# 3. How many bus riders would your analysis have missed without cleaning?
+missed = 0
+# 4. What percent of the real bus riders is that?
+pct_missed = 0
+--- hint
+(messy["transport"] == "Bus").sum() counts exact matches.
+Save the cleaned labels back into the column before counting again.
+--- check
+m = pd.read_csv("messy_survey.csv"); b0 = (m.transport == "Bus").sum(); b1 = (m.transport.str.strip().str.title() == "Bus").sum()
+assert bus_before == b0, "Count exact matches of \"Bus\" before you change anything."
+assert bus_after == b1, "Clean with .str.strip().str.title(), then count \"Bus\" again."
+assert missed == b1 - b0, "missed is the difference between after and before."
+assert abs(pct_missed - (b1 - b0) / b1 * 100) < 0.1, "Divide missed by bus_after, then multiply by 100."
+```
+
 ```vocab
 NaN: How Pandas shows a missing value. Short for "not a number."
 Duplicate: A row entered more than once.

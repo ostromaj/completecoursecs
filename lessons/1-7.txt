@@ -126,6 +126,81 @@ assert int(alone_4) == c4, "alone_3 is right. Now add favorite_lunch for alone_4
 
 With just four ordinary answers, many students in a "nameless" survey stand alone. Anyone who knows one of them could find their sleep and screen time.
 
+## Practice: check who the numbers leave out
+
+```task 1-7d | Who's in the training photos?
+# A company trained face software on these photos:
+photos = {"Group A": 7200, "Group B": 1500, "Group C": 900, "Group D": 400}
+
+# 1. Find the total number of photos
+total = 0
+
+# 2. Find Group A's and Group D's share of the photos, as a percent
+share_a = 0
+share_d = 0
+
+# 3. Group D is 15% of the people who will use the software.
+#    How many times bigger is its share of users than its share of photos?
+times_smaller = 0
+--- hint
+Share as a percent is the group's photos divided by the total, times 100.
+For times_smaller, divide 15 by share_d.
+--- check
+assert total == 10000, "Add all four groups' photos together."
+assert abs(share_a - 72) < 0.01 and abs(share_d - 4) < 0.01, "Divide each group's photos by the total, then multiply by 100."
+assert abs(times_smaller - 3.75) < 0.01, "Divide Group D's share of users (15) by its share of photos."
+```
+
+```task 1-7e | Locked out
+# A door camera sometimes fails to recognize people who ARE allowed in.
+# That's a false reject. Out of 500 tries per group:
+rejects = {"Group A": 6, "Group B": 9, "Group C": 41}
+tries = 500
+
+# 1. Find each group's false reject rate as a percent
+rate_a = 0
+rate_b = 0
+rate_c = 0
+
+# 2. Which group gets locked out most? Store its name.
+worst_group = ""
+
+# 3. How many percentage points higher is the worst rate than the best?
+gap_points = 0
+--- hint
+Rate as a percent is rejects divided by tries, times 100.
+Percentage points means subtract one percent from the other.
+--- check
+assert abs(rate_a - 1.2) < 0.01 and abs(rate_b - 1.8) < 0.01 and abs(rate_c - 8.2) < 0.01, "Divide each group's rejects by 500, then multiply by 100."
+assert worst_group.strip() == "Group C", "Which rate is the biggest? Copy the group name exactly."
+assert abs(gap_points - 7.0) < 0.01, "Subtract the smallest rate from the biggest rate."
+```
+
+```task 1-7f | Collect only what you need | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# You're studying commute and sleep. Keep only what you need.
+# Make a new table, safer, that keeps ONLY these columns:
+#   grade, transport, commute_min, sleep_hours
+# Use: survey[["column1", "column2", ...]]   (note the two pairs of brackets)
+safer = survey
+
+# How many columns did you remove?
+removed = 0
+--- hint
+Inside the double brackets, list the four column names in quotes, with commas.
+Compare survey.shape and safer.shape to count what you removed.
+--- check
+assert list(safer.columns) == ["grade", "transport", "commute_min", "sleep_hours"], "safer should have exactly these four columns, in this order: grade, transport, commute_min, sleep_hours."
+assert len(safer) == 200, "Keep all 200 rows. Only remove columns."
+assert removed == 5, "The survey has 9 columns. How many are left out of safer?"
+```
+
+```write 1-7w2 | Helps some, hurts others
+A school wants to use attendance data to send an automatic text to families when a student misses three days in a month. Using the four questions from this lesson, explain who this would help, who it might hurt or miss, and one change that would make it fairer.
+```
+
 ```vocab
 Bias: A pattern of error that pushes results in one direction or treats some groups unfairly.
 Training data: The examples used to teach a computer program.

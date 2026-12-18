@@ -91,6 +91,106 @@ Write your prediction as a sentence that could be proven wrong, then describe ex
 Here's a weak proposal: "My question is about sports. I'll use data from the internet and show it's interesting." Rewrite it into a strong one. Then list the three biggest problems you fixed.
 ```
 
+## Practice: sharpen and test questions
+
+```task 4-2b | Make it measurable
+# Each fuzzy question has three rewrites. Choose the one data can answer best: "a", "b" or "c".
+
+best = {
+    "Are students tired?": "",
+    "Is the snack stand doing well?": "",
+    "Is music getting longer?": "",
+}
+# Are students tired?
+#   a: Do students feel tired?   b: What share of students sleep under 8 hours?   c: Why are students tired?
+# Is the snack stand doing well?
+#   a: Did revenue rise from the first two weeks to the last two?   b: Do people like the snacks?   c: Is the stand good?
+# Is music getting longer?
+#   a: Is music better now?   b: Do people prefer long songs?   c: Is the median song length higher for 2026 songs than 2024 songs?
+--- hint
+A measurable question names a number you could calculate from columns you have.
+--- check
+want = ["b", "a", "c"]
+got = [str(v).strip().lower() for v in best.values()]
+wrong = [k for k, g, w in zip(best, got, want) if g != w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
+```task 4-2c | Predict, then look
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Question: Do 12th graders sleep less than 9th graders?
+# 1. FIRST write your prediction: "less", "more" or "same"
+prediction = ""
+
+# 2. THEN find the median sleep_hours for grade 9 and for grade 12
+median_9 = 0
+median_12 = 0
+
+# 3. What did the data say? "less", "more" or "same" (for 12th graders compared with 9th)
+actual = ""
+
+# 4. Were you right? True or False
+was_right = None
+--- hint
+survey[survey["grade"] == 9]["sleep_hours"].median() gives grade 9's median.
+was_right should be True only if prediction matches actual.
+--- check
+t = pd.read_csv("survey.csv"); m9 = t[t.grade == 9].sleep_hours.median(); m12 = t[t.grade == 12].sleep_hours.median()
+assert prediction.strip().lower() in ("less", "more", "same"), "Write your prediction first: less, more or same."
+assert abs(median_9 - m9) < 0.01 and abs(median_12 - m12) < 0.01, "Filter to each grade, then use .median() on sleep_hours."
+want = "less" if m12 < m9 else "more" if m12 > m9 else "same"
+assert actual.strip().lower() == want, "Compare median_12 with median_9."
+assert was_right == (prediction.strip().lower() == want), "was_right should say whether your prediction matched what the data showed."
+```
+
+```task 4-2d | Which variable explains which?
+# In a "connect" question, the explanatory variable is the one you think affects the other.
+# The response variable is the one being affected.
+# Name both for each question, using column names.
+
+variables = {
+    "Do warmer days sell more lemonade?": {"explanatory": "", "response": ""},
+    "Do students with longer commutes sleep less?": {"explanatory": "", "response": ""},
+    "Do longer songs get fewer plays?": {"explanatory": "", "response": ""},
+}
+--- hint
+Ask: which one could change the other? The temperature can change sales, but sales can't change the temperature.
+Use the real column names: temp_f, units_sold, commute_min, sleep_hours, minutes, plays.
+--- check
+want = [("temp_f", "units_sold"), ("commute_min", "sleep_hours"), ("minutes", "plays")]
+for (q, v), (e, r) in zip(variables.items(), want):
+    got = (str(v.get("explanatory", "")).strip(), str(v.get("response", "")).strip())
+    assert got != (r, e), f"You have them swapped for: {q}"
+    assert got == (e, r), f"Look again at: {q} Use the exact column names."
+```
+
+```task 4-2e | Enough data in every group? | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Proposed question: "Does each grade have a different favorite lunch?"
+# Make a table counting students for every grade and lunch:
+table = pd.crosstab(survey["grade"], survey["favorite_lunch"])
+print(table)
+
+# 1. What's the smallest count in any cell of the table?
+smallest_cell = 0
+# 2. How many cells have fewer than 5 students?
+cells_under_5 = 0
+# 3. Which grade has the most students?
+biggest_grade = 0
+--- hint
+table.values.min() finds the smallest cell. (table < 5).values.sum() counts small cells.
+survey["grade"].value_counts().idxmax() finds the biggest grade.
+--- check
+t = pd.read_csv("survey.csv"); x = pd.crosstab(t.grade, t.favorite_lunch)
+assert smallest_cell == x.values.min(), "Find the smallest number anywhere in the table."
+assert cells_under_5 == (x < 5).values.sum(), "Count every cell that is less than 5."
+assert biggest_grade == t.grade.value_counts().idxmax(), "Which grade has the most rows in the survey?"
+```
+
 ```vocab
 Hypothesis: A prediction you make before looking at the data.
 Measurable: Able to be counted or recorded.

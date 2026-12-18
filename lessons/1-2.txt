@@ -156,6 +156,56 @@ assert any(w in dictionary["price"].lower() for w in ["dollar", "$", "cost"]), "
 assert any(w in dictionary["temp_f"].lower() for w in ["fahrenheit", "°f", "degrees", "temperature"]), "Say what temp_f measures, and its unit."
 ```
 
+## Size up two more tables
+
+```task 1-2e | One row of songs
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+print(songs.shape)
+songs.head()
+
+# 1. Replace the zeros with the number of rows and columns
+rows = 0
+columns = 0
+
+# 2. What does one row stand for? Set one_row to "a", "b" or "c"
+#    a: one artist      b: one song      c: one year of music
+one_row = ""
+
+# 3. Which column would you use to ask "Which songs were most popular?"
+popular_column = ""
+--- hint
+Run it first. shape shows (rows, columns).
+Can one artist appear in two rows? Look at the column names for one that measures popularity.
+--- check
+s = pd.read_csv("songs.csv")
+assert (rows, columns) == s.shape, "Check rows and columns against what shape printed. Rows come first."
+assert one_row.strip().lower() == "b", "Each row has its own title. What is a title the title of?"
+assert popular_column.strip() == "plays", "Which column counts how many times people listened?"
+```
+
+```task 1-2f | Data or metadata?
+# For each statement, write "data" if it's a value inside the survey table,
+# or "metadata" if it describes the survey itself.
+
+kinds = {
+    "Student 1001 sleeps 6.6 hours": "",
+    "The survey was given in October": "",
+    "commute_min is measured in minutes": "",
+    "Student 1002's favorite lunch is Salad": "",
+    "200 students answered the survey": "",
+    "The answers were made up by a computer for practice": "",
+}
+--- hint
+Data is what sits in a cell. Metadata describes the dataset: who, when, how, and what the columns mean.
+--- check
+want = ["data", "metadata", "metadata", "data", "metadata", "metadata"]
+got = [str(v).strip().lower() for v in kinds.values()]
+assert len(got) == 6, "Keep all six statements."
+wrong = [k for k, g, w in zip(kinds, got, want) if g != w]
+assert not wrong, f"{6 - len(wrong)} of 6 are right. Look again at: " + "; ".join(wrong)
+```
+
 ```vocab
 Observation: One thing you recorded facts about. Usually one row of a table.
 Variable: One characteristic recorded for every observation. Usually one column.

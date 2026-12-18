@@ -101,6 +101,106 @@ Write the three questions you're most likely to get, and a two-sentence answer f
 Write your entire capstone as a 60-second talk, about 150 words, for someone who will never see your slides. Then read it aloud with a timer and note your time.
 ```
 
+## Practice: plan the talk
+
+```task 4-8b | Budget your six minutes
+# People speak about 130 words per minute when presenting.
+words_per_minute = 130
+
+plan = {"hook": 0.5, "question and data": 1.0, "three charts": 3.0, "answer and limits": 1.0, "thank you": 0.5}
+
+# 1. How many minutes does the plan add up to?
+total_minutes = 0
+# 2. How many words can you say in the "three charts" part?
+chart_words = 0
+# 3. A full script of 1,000 words: how many minutes would it take? Round to 1 decimal.
+script_minutes = 0
+# 4. Is that script too long for 6 minutes? True or False
+too_long = None
+--- hint
+sum(plan.values()) adds the minutes.
+Words = minutes times words_per_minute. Minutes = words divided by words_per_minute.
+--- check
+assert total_minutes == 6, "Add every part of the plan."
+assert chart_words == 390, "Multiply the three charts minutes by 130."
+assert abs(script_minutes - 7.7) < 0.01, "Divide 1000 by 130 and round to 1 decimal place."
+assert too_long is True, "Compare script_minutes with 6."
+```
+
+```task 4-8c | Find the crowded slides
+# The words on each slide of a draft deck:
+slides = [
+    "Do bus riders sleep less?",
+    "Data: 200 students, simulated survey, one row per student",
+    "Bus riders commute 17 minutes longer than walkers, and the median bus rider spends 28 minutes getting to school every day, which adds up to more than two hours every single week",
+    "Chart: median commute by transport",
+    "Screen time is linked to sleep more strongly than commute time, which surprised me because I expected the bus to be the biggest factor in how much students sleep each night",
+    "Thank you! Questions?",
+]
+
+# 1. Make a list of how many words are on each slide
+word_counts = []
+# 2. Which slide NUMBERS (starting at 1) have more than 20 words?
+crowded = []
+--- hint
+len(slide.split()) counts the words on one slide. Loop over slides.
+Use enumerate(slides, start=1) to get slide numbers that start at 1.
+--- check
+assert word_counts == [len(s.split()) for s in slides], "Count the words on every slide, in order."
+assert crowded == [3, 5], "Which slides have more than 20 words? Number them starting at 1."
+```
+
+```write 4-8w6 | Three questions you'll be asked
+Write the three questions you think your audience is most likely to ask about your capstone, and a one- or two-sentence answer to each. Include at least one question you can't fully answer, and say honestly what data you would need.
+```
+
+```task 4-8d | One color tells the story
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+med = survey.groupby("transport")["commute_min"].median().sort_values()
+
+# On a big screen, highlight the one bar your story is about.
+# Make every bar gray ("#b9c0d4") except Bus, which should be "#d6246e".
+# Hint: build a list of colors with one color per bar, in the order of med.index.
+colors = []
+
+plt.figure(figsize=(10, 5))
+plt.barh(med.index, med.values, color=colors)
+plt.title("Bus riders have the longest commutes", fontsize=24)
+plt.show()
+--- hint
+colors = ["#d6246e" if name == "Bus" else "#b9c0d4" for name in med.index]
+--- check
+import matplotlib.colors as _mc
+ax = plt.gcf().axes[0]
+names = list(med.index)
+cols = [_mc.to_hex(p.get_facecolor()) for p in ax.patches]
+assert len(cols) == len(names), "Keep one bar per way of traveling."
+for n, c in zip(names, cols):
+    want = "#d6246e" if n == "Bus" else "#b9c0d4"
+    assert c == want, f"The {n} bar should be {want}."
+```
+
+```task 4-8e | Rehearsal log
+# Your rehearsal times, in minutes:
+times = [7.4, 6.9, 6.6, 6.2, 5.9, 6.1]
+
+# 1. Your average rehearsal time, rounded to 1 decimal
+average = 0
+# 2. How many rehearsals fit in 6 minutes or less?
+on_time = 0
+# 3. How many seconds did you cut from your first to your last rehearsal?
+seconds_cut = 0
+--- hint
+sum(times) / len(times) is the average. Count with a loop or a list.
+(first - last) * 60 turns minutes into seconds.
+--- check
+assert abs(average - 6.5) < 0.01, "Add the times, divide by 6 and round to 1 decimal."
+assert on_time == 1, "Count the times that are 6.0 or less."
+assert abs(seconds_cut - 78) < 0.01, "Subtract the last time from the first, then multiply by 60."
+```
+
 ```quiz
 ? What belongs on a slide?
 - Everything you plan to say

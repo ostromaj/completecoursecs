@@ -204,6 +204,33 @@ assert 93 < hit_rate <= 100, f"hit_rate is {hit_rate}. It should be about 95 or 
 
 You should land close to, or a bit above, 95%. That's what a margin of error promises: most polls done the same way land inside it. Sampling from only 200 students makes polls slightly less wobbly than sampling from a huge population, so you may land even higher.
 
+## Practice: plan a poll
+
+```task 3-3f | How many people should you ask?
+# A quick rule for the margin of error of a poll, as a percent:
+#   margin = 100 / sqrt(n)     where n is the number of people asked
+import math
+
+# 1. Find the margin of error for each sample size
+margin_100 = 0
+margin_400 = 0
+margin_1600 = 0
+
+# 2. How many times bigger must a sample be to cut the margin in HALF?
+times_bigger = 0
+
+# 3. What's the smallest n that gives a margin of 3 points or less?
+#    Rearranged: n = (100 / 3) ** 2. Round UP with math.ceil.
+n_for_3 = 0
+--- hint
+math.sqrt(400) is 20, so margin_400 is 100 / 20.
+Compare margin_100 with margin_400: the sample is 4 times bigger.
+--- check
+assert abs(margin_100 - 10) < 0.01 and abs(margin_400 - 5) < 0.01 and abs(margin_1600 - 2.5) < 0.01, "Use 100 / math.sqrt(n) for each sample size."
+assert times_bigger == 4, "Going from 100 to 400 people cut the margin in half. How many times bigger is 400 than 100?"
+assert n_for_3 == 1112, "Use math.ceil((100 / 3) ** 2). Rounding down would leave the margin just over 3."
+```
+
 ```vocab
 Population: Everyone or everything you want to know about.
 Sample: The part of the population you actually measure.

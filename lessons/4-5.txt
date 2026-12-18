@@ -157,6 +157,60 @@ assert worth_it == (ma - la >= 0.05), "Compare the two accuracies. Is the gap at
 
 Always compare a model with a lazy guess. A model that's "70% accurate" sounds good until you learn that guessing the same answer every time gets 60%.
 
+## Practice: judging a model
+
+```task 4-5d | Grade the predictions by hand
+# A model predicted whether each of 12 days would be "busy" at the snack stand.
+predicted = ["busy", "quiet", "busy", "busy", "quiet", "quiet", "busy", "quiet", "busy", "quiet", "busy", "quiet"]
+actual    = ["busy", "quiet", "quiet", "busy", "quiet", "busy", "busy", "quiet", "busy", "quiet", "quiet", "quiet"]
+
+# 1. How many predictions were right? Use a loop or zip(predicted, actual).
+right = 0
+# 2. Accuracy as a percent
+accuracy = 0
+# 3. False alarms: predicted "busy" but it was actually "quiet"
+false_alarms = 0
+# 4. Misses: predicted "quiet" but it was actually "busy"
+misses = 0
+--- hint
+for p, a in zip(predicted, actual): compares one day at a time.
+Check each kind of mistake with an if: if p == "busy" and a == "quiet".
+--- check
+assert right == 9, "Count the days where predicted and actual match."
+assert abs(accuracy - 75) < 0.01, "Accuracy is right divided by 12, times 100."
+assert false_alarms == 2, "Count days predicted busy that were actually quiet."
+assert misses == 1, "Count days predicted quiet that were actually busy."
+```
+
+```task 4-5e | How far off, on average? | challenge
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]
+
+# Train on the first 20 days, then test on the last 10 days the model has never seen.
+train = lemonade.iloc[:20]
+test = lemonade.iloc[20:]
+
+# 1. Fit a LinearRegression named model on train, using temp_f to predict units_sold
+# 2. Predict units_sold for the test days. Store them in guesses.
+# 3. Find the mean absolute error: the average of |guess - actual|, in cups.
+mae = 0
+--- hint
+model.fit(train[["temp_f"]], train["units_sold"]) trains it. Note the double brackets for temp_f.
+(guesses - test["units_sold"]).abs().mean() gives the mean absolute error.
+--- check
+from sklearn.linear_model import LinearRegression as _LR
+s = pd.read_csv("snacks.csv"); l = s[s.item == "Lemonade"]; tr, te = l.iloc[:20], l.iloc[20:]
+m = _LR().fit(tr[["temp_f"]], tr.units_sold); e = (m.predict(te[["temp_f"]]) - te.units_sold).abs().mean()
+assert len(guesses) == 10, "Make one guess for each of the 10 test days."
+assert abs(mae - e) < 0.01, f"You got {mae}. Train on train only, predict the test days, then average the absolute differences."
+```
+
+```write 4-5w6 | Which mistake costs more?
+Look at task 4-5d. For the snack stand, a false alarm means making too much lemonade, and a miss means running out. Which mistake would cost the stand more, and why? Then name one real-world model (such as a spam filter or a medical test) where the other kind of mistake is worse.
+```
+
 ```vocab
 Machine learning: Programs that find patterns from examples rather than following hand-written rules.
 Label: The answer attached to a training example.

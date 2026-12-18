@@ -87,6 +87,118 @@ Write three résumé bullet points about projects from this course. Each needs a
 Write five informational-interview questions for someone in the job you researched. At least two must be about something specific you read in your research, not generic questions.
 ```
 
+## Practice: the numbers behind a career
+
+```task 4-6b | Hourly or yearly?
+# A job posting says 38 dollars an hour, full time.
+hourly = 38
+hours_per_week = 40
+weeks_per_year = 52
+
+# 1. Yearly pay before taxes
+yearly = 0
+
+# 2. Another posting offers 72,000 dollars a year. What hourly pay is that?
+#    Round to 2 decimal places with round(..., 2).
+offer_hourly = 0
+
+# 3. Which pays more per year? "hourly job" or "salary job"
+better = ""
+--- hint
+Yearly pay is hourly times hours per week times weeks per year.
+To go the other way, divide the yearly salary by hours per week and by weeks per year.
+--- check
+assert yearly == 79040, "Multiply hourly by hours_per_week by weeks_per_year."
+assert abs(offer_hourly - 34.62) < 0.01, "Divide 72000 by 40 and then by 52, and round to 2 places."
+assert better.strip().lower() == "hourly job", "Compare yearly with 72000."
+```
+
+```task 4-6c | Is the field growing?
+# Pretend counts of data jobs in one county:
+jobs = {2020: 1200, 2022: 1500, 2024: 1950, 2026: 2400}
+
+# 1. Percent growth from 2020 to 2026: (new - old) / old * 100
+growth_total = 0
+
+# 2. Which two-year step grew the most, in percent? Store the END year, such as 2022.
+best_step = 0
+
+# 3. If the 2024 to 2026 percent growth repeats, how many jobs in 2028? Round to a whole number.
+jobs_2028 = 0
+--- hint
+Steps are 2020 to 2022, 2022 to 2024 and 2024 to 2026. Find each step's percent growth.
+For 2028, multiply 2400 by (1 + that step's growth / 100).
+--- check
+assert abs(growth_total - 100) < 0.01, "Use (2400 - 1200) / 1200 * 100."
+assert best_step == 2024, "Work out the percent growth for each two-year step. 1500 to 1950 is 30%."
+assert jobs_2028 == 2954, "The 2024 to 2026 step grew about 23.1%. Multiply 2400 by 2400 / 1950, then round."
+```
+
+```task 4-6d | A résumé line with a number
+# Strong résumé lines start with an action verb and include a number.
+# Weak:   "Was responsible for the snack stand."
+# Strong: "Analyzed 150 days of snack sales and found that hot days doubled lemonade sales."
+
+# Write a strong line about your work in this course. It must:
+#   start with one of the verbs below, include at least one number,
+#   and be 25 words or fewer.
+verbs = ["Analyzed", "Built", "Cleaned", "Created", "Designed", "Presented", "Wrote", "Found", "Led", "Tested"]
+line = "Was responsible for a data project."
+print(line)
+--- hint
+Name what you did, how much, and what came of it: "Cleaned 63 survey rows and fixed 20 mislabeled answers."
+--- check
+assert line.split() and line.split()[0] in verbs, "Start with one of the action verbs in the list, with a capital letter."
+assert any(c.isdigit() for c in line), "Include at least one number."
+assert len(line.split()) <= 25, f"Keep it to 25 words or fewer. Yours has {len(line.split())}."
+assert len(line.split()) >= 7, "Say a little more: what you did, and what came of it."
+```
+
+```task 4-6e | Who does this job?
+# Match each task to the data job that does it most:
+#   "analyst", "engineer", "scientist" or "designer"
+#   analyst: answers business questions with reports and charts
+#   engineer: builds the pipelines and databases that move data
+#   scientist: builds models that predict or classify
+#   designer: makes dashboards and charts that people understand at a glance
+
+jobs = {
+    "Build a model that predicts which customers will cancel": "",
+    "Make the weekly sales report for the store manager": "",
+    "Set up a system that copies every sale into a database each night": "",
+    "Redesign a confusing dashboard so nurses can read it in 5 seconds": "",
+    "Find out why sales dropped in March": "",
+}
+--- hint
+Predicting means a model. Moving and storing data means pipelines. Answering a question for a manager means reports.
+--- check
+want = ["scientist", "analyst", "engineer", "designer", "analyst"]
+got = [str(v).strip().lower() for v in jobs.values()]
+wrong = [k for k, g, w in zip(jobs, got, want) if g != w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
+```task 4-6f | When does training pay off? | challenge
+# Pretend numbers for two paths after high school:
+#   Path A: start work now at 38,000 dollars a year.
+#   Path B: a 2-year certificate costing 9,000 dollars in total, earning nothing during those 2 years,
+#           then 52,000 dollars a year.
+# Use a loop over years 1, 2, 3 ... to track each path's TOTAL money (pay minus costs).
+
+# 1. Total money for each path after 10 years
+total_a_10 = 0
+total_b_10 = 0
+# 2. The first year when Path B's total catches up with or passes Path A's
+catch_up_year = 0
+--- hint
+Path B starts at -9000. In years 1 and 2 it earns 0. From year 3 it earns 52000 a year.
+Inside the loop, check if total_b >= total_a and catch_up_year is still 0.
+--- check
+assert total_a_10 == 380000, "Path A earns 38,000 every year for 10 years."
+assert total_b_10 == 8 * 52000 - 9000, "Path B pays 9,000, earns nothing for 2 years, then 52,000 for each of the other 8 years."
+assert catch_up_year == 9, "Track both totals year by year and find the first year B is at least as big as A."
+```
+
 ```vocab
 Portfolio: A collection of your best work that others can see.
 Résumé: A one-page summary of your education, skills and experience.

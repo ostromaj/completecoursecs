@@ -164,6 +164,54 @@ assert "screen" in h and "sleep" in h, "Your headline should mention screen time
 assert not _re.search(r"\b(causes?|caused|makes?|ruins?|destroys?|kills?)\b", h), "Avoid words that claim cause, like causes, makes or ruins."
 ```
 
+## Practice: honest numbers, honest words
+
+```task 3-5e | Totals or rates?
+# A headline says: "Westfield has the most late buses in the county!"
+late = {"Westfield": 120, "Oak Hill": 45, "Riverside": 60}
+trips = {"Westfield": 3000, "Oak Hill": 500, "Riverside": 1200}
+
+# 1. Find each school's late buses per 100 trips
+rate_westfield = 0
+rate_oak_hill = 0
+rate_riverside = 0
+
+# 2. Which school has the WORST rate? Store its name.
+worst = ""
+
+# 3. Is the headline's claim about TOTALS true? True or False
+headline_true = None
+--- hint
+Rate per 100 trips is late divided by trips, times 100.
+The headline talks about the most late buses, which is a total, not a rate.
+--- check
+assert abs(rate_westfield - 4) < 0.01 and abs(rate_oak_hill - 9) < 0.01 and abs(rate_riverside - 5) < 0.01, "Divide each school's late buses by its trips, then multiply by 100."
+assert worst == "Oak Hill", "Compare the three rates. Copy the school name exactly."
+assert headline_true is True, "Westfield does have the most late buses in total. The headline is true, but misleading."
+```
+
+```task 3-5f | Words that match the evidence
+# Our survey is observational: we asked students, we didn't change anything.
+# Mark each sentence True if it fits that evidence, or False if it claims too much.
+
+claims = {
+    "Students with more screen time tend to sleep less.": None,
+    "Screen time causes students to lose sleep.": None,
+    "In this survey, bus riders had longer commutes than walkers.": None,
+    "Cutting screen time by an hour will add 30 minutes of sleep.": None,
+    "Screen time and sleep are linked in this survey.": None,
+}
+--- hint
+Survey data shows that things go together. It can't show that one thing causes another.
+Watch for causes, will, and promises about what would happen.
+--- check
+want = [True, False, True, False, True]
+got = list(claims.values())
+assert None not in got, "Replace every None with True or False."
+wrong = [k for k, g, w in zip(claims, got, want) if g is not w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
 ```vocab
 Claim: A statement someone wants you to accept.
 Evidence: The data that supports a claim.

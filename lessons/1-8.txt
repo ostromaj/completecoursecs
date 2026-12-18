@@ -137,6 +137,106 @@ assert found_key == 9, "Look through the printout again. Which line is real Engl
 assert found_message.strip().upper() == "LOOPS SAVE TIME", "found_key is right. Copy that line's message exactly."
 ```
 
+## Practice: thinking like a defender
+
+```task 1-8d | How long to guess it?
+# A computer can try 1,000 guesses every second.
+guesses_per_second = 1000
+
+# How many possible keys or codes does each one have?
+shift_keys = 0          # a shift cipher (keys 1 to 25)
+pin_4 = 0               # a 4-digit PIN (0000 to 9999)
+pin_6 = 0               # a 6-digit PIN
+
+# How many SECONDS would it take to try every possible 6-digit PIN?
+seconds_pin_6 = 0
+
+# How many DAYS would it take to try every 8-letter lowercase password (26 ** 8 of them)?
+days_password = 0
+--- hint
+Each digit has 10 choices, so a 4-digit PIN has 10 ** 4 codes.
+Divide the number of codes by guesses_per_second to get seconds. A day has 60 * 60 * 24 seconds.
+--- check
+assert shift_keys == 25, "A shift cipher has keys 1 through 25."
+assert pin_4 == 10 ** 4 and pin_6 == 10 ** 6, "Each digit has 10 choices. Multiply 10 by itself once for each digit."
+assert abs(seconds_pin_6 - 1000) < 0.01, "Divide the number of 6-digit PINs by guesses_per_second."
+assert abs(days_password - 26 ** 8 / 1000 / 86400) < 0.1, "Divide 26 ** 8 by 1000 to get seconds, then by 86400 to get days."
+```
+
+```task 1-8e | Build a strong password
+# This checker grades a password. Don't change it.
+def check(pw):
+    problems = []
+    if len(pw) < 12: problems.append("use at least 12 characters")
+    if not any(c.isupper() for c in pw): problems.append("add a capital letter")
+    if not any(c.isdigit() for c in pw): problems.append("add a number")
+    if not any(not c.isalnum() for c in pw): problems.append("add a symbol such as ! or #")
+    if "password" in pw.lower(): problems.append("don't use the word password")
+    return problems
+
+# Make up a password that passes every test. Don't use a real one!
+my_password = "snack"
+print(check(my_password))
+--- hint
+Run it and fix the problems one at a time.
+A long phrase is easy to remember: "Purple-Lemonade-77!" has everything.
+--- check
+def _check(pw):
+    problems = []
+    if len(pw) < 12: problems.append("use at least 12 characters")
+    if not any(c.isupper() for c in pw): problems.append("add a capital letter")
+    if not any(c.isdigit() for c in pw): problems.append("add a number")
+    if not any(not c.isalnum() for c in pw): problems.append("add a symbol such as ! or #")
+    if "password" in pw.lower(): problems.append("don't use the word password")
+    return problems
+assert isinstance(my_password, str), "my_password should be text in quotation marks."
+assert _check(my_password) == [], "Run it and read the list. Still to fix: " + ", ".join(_check(my_password))
+```
+
+```task 1-8f | Who can open the file?
+# Your class survey file holds students' names and answers.
+# For each person, choose the least access they need to do their job:
+#   "none", "read" or "edit"
+
+access = {
+    "you, the person cleaning the data": "",
+    "your teacher, who grades your analysis": "",
+    "a classmate who wants to copy your chart": "",
+    "a company that wants to sell ads to students": "",
+}
+--- hint
+Use the rule of least access: give each person only what their job needs, and nothing more.
+Your classmate needs your chart, not the file with everyone's answers.
+--- check
+want = ["edit", "read", "none", "none"]
+got = [str(v).strip().lower() for v in access.values()]
+assert len(got) == 4, "Keep all four people."
+wrong = [k for k, g, w in zip(access, got, want) if g != w]
+assert not wrong, "Think about least access for: " + "; ".join(wrong)
+```
+
+```task 1-8g | Hide the student IDs | challenge
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# Replace each student_id with a code name like "S1", "S2", "S3" ...
+# so nobody can match a row to a real student.
+# Hint: "S" + str(n) makes a code name for number n.
+codes = []
+for n in range(1, len(survey) + 1):
+    pass   # replace pass with a line that adds a code name to codes
+
+survey["student_id"] = codes
+print(survey.head())
+--- hint
+codes.append("S" + str(n)) adds one code name to the list.
+The loop runs once for each student, so codes ends up with 200 names.
+--- check
+assert len(codes) == 200, "codes needs one name for each of the 200 students."
+assert codes[0] == "S1" and codes[-1] == "S200", "The names should go S1, S2, and so on up to S200."
+assert list(survey["student_id"][:3]) == ["S1", "S2", "S3"], "Keep the line that puts codes into the student_id column."
+```
+
 ```vocab
 Access control: Rules about who may see or change data.
 Least privilege: Giving people only the access they need.

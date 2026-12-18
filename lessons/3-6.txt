@@ -223,6 +223,33 @@ assert loops is True, "Read greedy_story again. Does the same pair of words keep
 
 Always choosing the single likeliest word gets a model stuck in a loop. That's one reason real chatbots add some randomness.
 
+## Practice: make your model a function
+
+```task 3-6e | A next-word function
+text = """the cat sat on the mat . the cat ate the fish . the dog sat on the log .
+the dog ate the bone . the cat saw the dog . the dog saw the cat ."""
+words = text.split()
+
+# 1. Build follows, like in task 3-6a: each word maps to the list of words after it.
+follows = {}
+
+# 2. Write a function next_word(w) that RETURNS the most common word after w.
+#    If two words tie, return either one.
+#    If w never appears, return "?"
+
+# 3. Use it: store next_word("the") in after_the
+--- hint
+Copy the loop from task 3-6a to build follows.
+In next_word, use max(options, key=options.count) to find the most common word. Check if w in follows first.
+--- check
+assert follows.get("sat") == ["on", "on"], "Build follows with the same loop as task 3-6a."
+assert callable(next_word), "Define a function named next_word."
+assert next_word("sat") == "on", "next_word(\"sat\") should be \"on\"."
+assert next_word("ate") == "the", "next_word(\"ate\") should be \"the\"."
+assert next_word("pizza") == "?", "If the word never appears, return \"?\"."
+assert after_the in ("cat", "dog"), "Store next_word(\"the\") in after_the."
+```
+
 ```vocab
 Large language model: A program trained on huge amounts of text to predict what comes next.
 Token: A chunk of text, often a word or part of a word.

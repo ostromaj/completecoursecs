@@ -303,6 +303,34 @@ assert sum(sum(p.get_height() for p in a.patches) for a in axs) == 200, "Togethe
 
 Small multiples let readers compare groups at a glance. Because the axes match, the eye can jump between charts without re-reading the numbers.
 
+## Practice: two lines, one story
+
+```task 3-4g | Lemonade versus cocoa
+import pandas as pd
+import matplotlib.pyplot as plt
+snacks = pd.read_csv("snacks.csv")
+lemonade = snacks[snacks["item"] == "Lemonade"]["units_sold"].values
+cocoa = snacks[snacks["item"] == "Hot cocoa"]["units_sold"].values
+days = range(1, 31)
+
+# Draw BOTH as lines on one chart, each with a label= so the legend can name it.
+# Add plt.legend(), a title that states the pattern, and label both axes.
+
+plt.show()
+--- hint
+plt.plot(days, lemonade, label="Lemonade") draws one line. Do the same for cocoa.
+plt.legend() reads the labels and shows a key.
+--- check
+axs = plt.gcf().axes
+assert axs and len(axs[0].lines) == 2, "Draw exactly two lines: one for lemonade and one for cocoa."
+ax = axs[0]
+assert ax.get_legend() is not None, "Call plt.legend() so readers know which line is which."
+names = [t.get_text().lower() for t in ax.get_legend().get_texts()]
+assert any("lemon" in n for n in names) and any("cocoa" in n for n in names), "Give each line a label: label=\"Lemonade\" and label=\"Hot cocoa\"."
+assert ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Label both axes."
+assert len(ax.get_title().split()) >= 4, "Write a title of at least four words that states the pattern."
+```
+
 ```vocab
 Matplotlib: Python's most widely used charting library.
 Five-number summary: Minimum, Q1, median, Q3 and maximum.

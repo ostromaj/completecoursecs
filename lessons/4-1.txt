@@ -103,6 +103,100 @@ NOAA Climate Data Online | https://www.ncei.noaa.gov/cdo-web/ | Weather records
 After the "Grade a sample" activity, choose the rubric row where your group disagreed most. Write the score you gave, the score another group gave, and quote the words in the rubric that you think settle it.
 ```
 
+## Practice: size up a dataset like a pro
+
+Before you commit to your own data, practice the checks on the course files.
+
+```task 4-1b | Find the holes
+import pandas as pd
+messy = pd.read_csv("messy_survey.csv")
+
+# .isna().sum() counts the missing values in each column.
+print(messy.isna().sum())
+
+# 1. How many values are missing in total?
+total_missing = 0
+# 2. Which column has the most missing values?
+worst_column = ""
+# 3. What percent of the rows are missing a sleep_hours value? (missing / rows * 100)
+pct_sleep_missing = 0
+--- hint
+messy.isna().sum().sum() adds up every column's count.
+len(messy) is the number of rows.
+--- check
+m = pd.read_csv("messy_survey.csv"); n = m.isna().sum()
+assert total_missing == n.sum(), "Add up the missing values in every column."
+assert worst_column == n.idxmax(), "Which column has the biggest count in the printout?"
+assert abs(pct_sleep_missing - n["sleep_hours"] / len(m) * 100) < 0.1, "Divide the missing sleep_hours count by the number of rows, then multiply by 100."
+```
+
+```task 4-1c | Are the groups big enough?
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+
+# You want to compare plays across genres.
+# A rule of thumb: every group you compare needs at least 5 rows.
+counts = songs["genre"].value_counts()
+print(counts)
+
+# 1. Store the size of the smallest group in smallest
+smallest = 0
+# 2. List the genres that are too small (fewer than 5 songs)
+too_small = []
+# 3. Is the comparison fair as it stands? True or False
+fair = None
+--- hint
+counts.min() gives the smallest count.
+Read the printout for any genre with a count under 5.
+--- check
+c = pd.read_csv("songs.csv").genre.value_counts()
+assert smallest == c.min(), "smallest is the lowest number in the printout."
+assert set(too_small) == set(c[c < 5].index), "List every genre with fewer than 5 songs."
+assert fair is False, "At least one genre has too few songs, so a comparison isn't fair yet."
+```
+
+```task 4-1d | Which columns does each question need?
+# Using snacks.csv, list the columns each question needs.
+# Columns: date, day, item, category, price, units_sold, temp_f
+
+needs = {
+    "Do warmer days sell more lemonade?": [],
+    "Which day of the week earns the most money?": [],
+    "Which category sells the most units?": [],
+}
+--- hint
+Money earned needs both price and units_sold.
+"Lemonade" is a value in the item column, so you need item to pick it out.
+--- check
+want = [{"temp_f", "units_sold", "item"}, {"day", "price", "units_sold"}, {"category", "units_sold"}]
+got = [set(v) for v in needs.values()]
+assert len(got) == 3, "Keep all three questions."
+for q, g, w in zip(needs, got, want):
+    assert g == w, f"Look again at: {q} " + ("You're missing: " + ", ".join(sorted(w - g)) if w - g else "You only need: " + ", ".join(sorted(w)))
+```
+
+```task 4-1e | Score yourself on the rubric | challenge
+# The capstone rubric has five parts, each worth a different amount.
+weights = {"question": 15, "data": 20, "analysis": 30, "charts": 20, "story": 15}
+
+# Score your first draft from 1 to 4 on each part (4 is best). These are sample scores:
+draft = {"question": 4, "data": 3, "analysis": 2, "charts": 3, "story": 2}
+
+# 1. Calculate the weighted score out of 100:
+#    for each part, (score / 4) * weight, then add them all up.
+score = 0
+
+# 2. Which part would raise your score the MOST if you improved it by one level?
+#    (One level is worth weight / 4 points.)
+biggest_gain = ""
+--- hint
+Loop over weights: for part in weights: score += draft[part] / 4 * weights[part]
+One level is worth more for parts with bigger weights. Leave out parts that are already at 4.
+--- check
+assert abs(score - 67.5) < 0.01, f"You got {score}. For each part, divide the score by 4, multiply by the weight, and add them up."
+assert biggest_gain == "analysis", "Which part that isn't already at 4 has the biggest weight?"
+```
+
 ```quiz
 ? What's the best reason to choose a topic?
 - It's the easiest

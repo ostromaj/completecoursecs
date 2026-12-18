@@ -26,6 +26,117 @@ After rebuilding your Quarter 1 statistics in Python, list each one with both va
 Describe the new finding you made in Python that would have been hard in a spreadsheet. Give the number, say how you found it, and explain why it matters for your question.
 ```
 
+## Warm up: a mini project on the snack stand
+
+These tasks practice every step of the project on one question: **which snack earns the most, and does the weather matter?** Do them before you start your own notebook.
+
+```task 2-9b | Load it and size it up
+import pandas as pd
+
+# 1. Load snacks.csv into a table named snacks
+# 2. Store its number of rows in n_rows
+# 3. Store the list of different items in items, using snacks["item"].unique()
+--- hint
+pd.read_csv("snacks.csv") loads the file. len(snacks) counts rows.
+Wrap .unique() in list() to get a normal list.
+--- check
+s = pd.read_csv("snacks.csv")
+assert len(snacks) == len(s), "Load snacks.csv into a variable named snacks."
+assert n_rows == len(s), "n_rows is the number of rows in snacks."
+assert sorted(items) == sorted(s["item"].unique()), "items should list each snack name once."
+```
+
+```task 2-9c | Group and compare
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+snacks["revenue"] = snacks["price"] * snacks["units_sold"]
+
+# 1. Find the total revenue for each item, biggest first. Store it in by_item.
+by_item = None
+
+# 2. Store the name of the top-earning item in top_item
+top_item = ""
+--- hint
+snacks.groupby("item")["revenue"].sum() totals each item.
+Add .sort_values(ascending=False) to put the biggest first. The top item is by_item.index[0].
+--- check
+s = pd.read_csv("snacks.csv"); s["revenue"] = s.price * s.units_sold; e = s.groupby("item").revenue.sum().sort_values(ascending=False)
+assert by_item is not None and list(by_item.index) == list(e.index), "Group by item, sum the revenue, and sort biggest first."
+assert all(abs(a - b) < 0.01 for a, b in zip(by_item.values, e.values)), "Sum the revenue column for each item."
+assert top_item == e.index[0], "top_item is the first name in by_item."
+```
+
+```task 2-9d | The match check
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# A classmate's Google Sheet says lemonade's mean is 27.1 cups and its median is 25.5.
+sheet_mean = 27.1
+sheet_median = 25.5
+
+# 1. Calculate both in Python for Lemonade only
+py_mean = 0
+py_median = 0
+
+# 2. Do they match when rounded to 1 decimal place? True or False for each.
+mean_matches = None
+median_matches = None
+--- hint
+lemonade = snacks[snacks["item"] == "Lemonade"]["units_sold"] picks the right numbers.
+round(py_mean, 1) == sheet_mean compares them.
+--- check
+s = pd.read_csv("snacks.csv"); l = s[s.item == "Lemonade"].units_sold
+assert abs(py_mean - l.mean()) < 0.01 and abs(py_median - l.median()) < 0.01, "Filter to Lemonade first, then use .mean() and .median() on units_sold."
+assert mean_matches == (round(l.mean(), 1) == 27.1), "Compare round(py_mean, 1) with sheet_mean."
+assert median_matches == (round(l.median(), 1) == 25.5), "Compare round(py_median, 1) with sheet_median."
+```
+
+```task 2-9e | A finding Sheets makes hard | challenge
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# Split days into "hot" (80 or more) and "not hot" (under 80) with a new column, weather.
+# Then find the average units_sold for every item on hot days and on other days.
+# Hint: snacks.groupby(["item", "weather"])["units_sold"].mean()
+
+# Store the table in by_weather, then answer:
+# Which item sells MORE on days that are not hot? Store its name in cold_favorite.
+by_weather = None
+cold_favorite = ""
+--- hint
+snacks["weather"] = "not hot" makes the column. Then set the hot rows: snacks.loc[snacks["temp_f"] >= 80, "weather"] = "hot".
+Add .unstack() after the mean to see hot and not hot side by side.
+--- check
+s = pd.read_csv("snacks.csv"); s["weather"] = (s.temp_f >= 80).map({True: "hot", False: "not hot"}); e = s.groupby(["item", "weather"]).units_sold.mean().unstack()
+assert "weather" in snacks.columns and set(snacks["weather"]) == {"hot", "not hot"}, "Make a weather column with the words hot and not hot."
+assert (snacks["weather"] == s["weather"]).all(), "Days of 80 or more are hot. Everything under 80 is not hot."
+assert by_weather is not None, "Store the grouped averages in by_weather."
+assert cold_favorite == (e["not hot"] - e["hot"]).idxmax(), "Compare each item's not-hot average with its hot average. Which one is bigger when it's cooler?"
+```
+
+```task 2-9f | Write the introduction cell
+# A notebook's first text cell is written in Markdown.
+# Write it as a string here. It must have:
+#   a heading line that starts with "# "
+#   a sentence with your question that ends with "?"
+#   the word "row", saying what one row stands for
+#   at least one **bold** phrase
+intro = """
+"""
+print(intro)
+--- hint
+Triple quotes let a string run over several lines.
+Start the first line with # and a space. Put ** on both sides of the words you want bold.
+--- check
+lines = [l for l in intro.strip().split("\n") if l.strip()]
+assert lines and lines[0].startswith("# "), "Start with a heading line: # and a space, then a title."
+assert "?" in intro, "Include your question, ending with a question mark."
+assert "row" in intro.lower(), "Say what one row stands for."
+import re as _re
+assert _re.search(r"\*\*[^*]+\*\*", intro), "Make at least one phrase bold with ** on both sides."
+assert len(intro.split()) >= 25, "Write at least 25 words, so a reader knows what the notebook is about."
+```
+
 ## Writing in Markdown
 
 Text cells use **Markdown**, a quick way to format writing.

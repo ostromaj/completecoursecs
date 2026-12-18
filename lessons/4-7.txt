@@ -98,6 +98,105 @@ Review a classmate's draft using the three prompts: "Your main point seems to be
 Write three limitations for your capstone: one about who is missing, one about uncertainty, and one about another explanation. Make each specific enough that a reader learns something.
 ```
 
+## Practice: write it so a stranger gets it
+
+```task 4-7b | Four moves, in order
+# These sentences explain one chart, but they're scrambled.
+# Put them in the four-move order: what it shows, the pattern, the number, so what.
+sentences = [
+    "So the stand should make extra lemonade whenever the forecast is above 80.",
+    "This scatter plot shows lemonade sales against the temperature for 30 school days.",
+    "On days above 80 degrees, the median was 43 cups, compared with 19 below 65.",
+    "Warmer days clearly sell more lemonade.",
+]
+in_order = []
+--- hint
+Start by telling the reader what they're looking at. End with what someone should do about it.
+Put the four sentences into in_order, copying them exactly.
+--- check
+assert sorted(in_order) == sorted(sentences), "Use each of the four sentences exactly once."
+assert in_order[0].startswith("This scatter"), "Move 1 says what the chart shows."
+assert in_order[-1].startswith("So "), "Move 4 is the so what."
+assert in_order[1].startswith("Warmer"), "Move 2 is the pattern in words, before the exact number."
+```
+
+```task 4-7c | Limits, not apologies
+# Mark each sentence "limit" if it clearly says what the data can't show,
+# or "apology" if it just says sorry or sounds unsure without saying why.
+
+kinds = {
+    "Sorry if my data isn't very good.": "",
+    "The survey only includes students who were in class that day.": "",
+    "I'm not sure this is right.": "",
+    "The data covers one month, so it can't show what happens in winter.": "",
+    "This might be wrong, I guess.": "",
+}
+--- hint
+A limit names the gap and why it matters. An apology just lowers your reader's trust.
+--- check
+want = ["apology", "limit", "apology", "limit", "apology"]
+got = [str(v).strip().lower() for v in kinds.values()]
+wrong = [k for k, g, w in zip(kinds, got, want) if g != w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
+```task 4-7d | Numbers people can read
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+lemon = snacks[snacks["item"] == "Lemonade"]["units_sold"]
+
+# Raw numbers like 27.066666666 are hard to read. Make three reader-friendly strings.
+# 1. The mean, rounded to a whole number, followed by " cups", like "27 cups"
+mean_text = ""
+# 2. Lemonade's share of ALL units sold, as a whole-number percent, like "18%"
+share_text = ""
+# 3. The total lemonade units with a comma for thousands, like "1,234"
+#    f"{number:,}" adds the comma.
+total_text = ""
+--- hint
+str(round(lemon.mean())) + " cups" makes the first one.
+For the share, divide lemon.sum() by snacks["units_sold"].sum(), multiply by 100, round, and add "%".
+--- check
+s = pd.read_csv("snacks.csv"); l = s[s.item == "Lemonade"].units_sold
+assert mean_text == f"{round(l.mean())} cups", f"mean_text should look like \"{round(l.mean())} cups\"."
+assert share_text == f"{round(l.sum() / s.units_sold.sum() * 100)}%", "Divide the lemonade total by all units, multiply by 100, round to a whole number and add %."
+assert total_text == f"{int(l.sum()):,}", "Use f\"{number:,}\" on the lemonade total."
+```
+
+```task 4-7e | Cut it down
+# This sentence is 41 words long. Readers skim.
+draft = ("After carefully looking at all of the data that I collected over the course of the month, "
+         "it seems that it is basically true that on hot days, which are days above 80 degrees, "
+         "lemonade sells a median of 43 cups.")
+
+# Rewrite it in 15 words or fewer. Keep the number 43 and the temperature 80.
+short = draft
+print(len(short.split()), "words")
+--- hint
+Cut everything about how you looked. Start with the finding: "On days above 80 degrees ..."
+--- check
+assert len(short.split()) <= 15, f"Cut it to 15 words or fewer. Yours has {len(short.split())}."
+assert "43" in short and "80" in short, "Keep both numbers: 43 cups and 80 degrees."
+assert "lemonade" in short.lower(), "Keep the word lemonade, so readers know what sold."
+```
+
+```task 4-7f | Spot the overclaims
+# A draft conclusion, one sentence per item:
+draft = [
+    "In this simulated survey, bus riders commuted a median of 17 minutes longer than walkers.",
+    "This proves that the bus makes students tired.",
+    "Bus riders also slept slightly less, on average.",
+    "Every school in America has this problem.",
+    "A survey that tracked students before and after switching to the bus could test whether the bus is the cause.",
+]
+# List the item NUMBERS (starting at 1) that claim more than the data can show.
+overclaims = []
+--- hint
+Look for words like proves, every and makes. A survey of one school can't prove a cause or speak for every school.
+--- check
+assert sorted(overclaims) == [2, 4], "Two sentences overclaim. Look for a claimed cause and a claim about everyone."
+```
+
 ```vocab
 Narrative: The written story that connects your findings.
 Peer review: Feedback from classmates on unfinished work.

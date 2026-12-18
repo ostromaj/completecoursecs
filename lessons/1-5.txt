@@ -218,6 +218,33 @@ assert abs(variance - 20 / 3) < 0.01, "Step 5: divide the total by one less than
 assert abs(sd - 2.582) < 0.01, "Almost there. Check your variance."
 ```
 
+## Practice: choose your statistics
+
+```task 1-5f | Which numbers describe plays?
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+plays = songs["plays"]
+
+# 1. Find the mean and the median of plays
+plays_mean = 0
+plays_median = 0
+
+# 2. Find the IQR: the 75th percentile minus the 25th percentile.
+#    plays.quantile(0.75) gives the 75th percentile.
+plays_iqr = 0
+
+# 3. Which center gives the more honest "typical song"? "mean" or "median"
+honest_center = ""
+--- hint
+.mean() and .median() work on plays just like on any column.
+Look at how far apart the mean and median are. One viral song pulls one of them up.
+--- check
+p = pd.read_csv("songs.csv").plays
+assert abs(plays_mean - p.mean()) < 1 and abs(plays_median - p.median()) < 1, "Check plays_mean and plays_median."
+assert abs(plays_iqr - (p.quantile(.75) - p.quantile(.25))) < 1, "For the IQR, subtract the 25th percentile from the 75th."
+assert honest_center.strip().lower() == "median", "Which center ignores how huge the viral song is?"
+```
+
 ```vocab
 Mean: The sum of the values divided by how many there are.
 Median: The middle value when the data is in order.

@@ -182,6 +182,47 @@ assert iqr([10, 3, 7, 1]) == 6.5, "I tried an unsorted list. Did you sort first?
 
 Your answer of 5.5 for that second list doesn't match the 4 the spreadsheet gave in lesson 1.5. Both are correct! They use different quartile methods. That's why reports should say which method they used.
 
+## Practice: more functions
+
+```task 2-5f | A sleep label function
+# Write a function named sleep_label that takes hours of sleep and RETURNS:
+#   "short" if hours is under 8
+#   "healthy" if hours is 8 to 10, including both
+#   "long" if hours is over 10
+
+# Then use it in a loop to count how many of these students are "short".
+week = [6.5, 8.0, 7.2, 10.0, 11.5, 9.1, 5.8]
+short_count = 0
+--- hint
+Use if, elif and else inside the function, and return a word in each branch.
+In the loop: if sleep_label(h) == "short": short_count += 1
+--- check
+assert callable(sleep_label), "Define a function named sleep_label."
+assert [sleep_label(x) for x in (7.9, 8, 9.5, 10, 10.1)] == ["short", "healthy", "healthy", "healthy", "long"], "Check the edges: 8 and 10 both count as healthy."
+assert sleep_label(6) == "short" and sleep_label(12) == "long", "Make sure every branch returns a word."
+assert short_count == 3, "Loop over week and count the hours that sleep_label calls short."
+```
+
+```task 2-5g | Percent change, with a default
+# Write a function named pct_change(old, new, digits=1) that RETURNS
+# the percent change from old to new, rounded to digits decimal places.
+# Percent change = (new - old) / old * 100
+
+# Examples:
+#   pct_change(40, 50) should give 25.0
+#   pct_change(30, 20) should give -33.3
+#   pct_change(30, 20, 3) should give -33.333
+--- hint
+Write def pct_change(old, new, digits=1): and put the formula inside.
+round(number, digits) rounds to that many decimal places.
+--- check
+assert callable(pct_change), "Define a function named pct_change."
+assert pct_change(40, 50) == 25.0, "pct_change(40, 50) should be 25.0. Check the formula: (new - old) / old * 100."
+assert pct_change(30, 20) == -33.3, "pct_change(30, 20) should be -33.3. Did you round to 1 place by default?"
+assert pct_change(30, 20, 3) == -33.333, "When digits is given, round to that many places."
+assert pct_change(50, 50) == 0, "No change should give 0."
+```
+
 ```vocab
 Function: A named block of code you can reuse.
 Parameter: A name in a function's definition that stands for an input.

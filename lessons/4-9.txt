@@ -88,6 +88,96 @@ Write your reflection by answering at least four of the six reflection questions
 Write a short letter to a student starting this course next year. Give them three pieces of specific advice you wish you'd had in September, and one thing they should look forward to.
 ```
 
+## Practice: finish strong
+
+```task 4-9b | Fix the README
+# This README is missing parts. Add what's missing so it has:
+#   a "# " title line, and "## " headings for Question, Data, Findings and Limits,
+#   at least one Markdown link like [text](https://...), and at least 80 words.
+readme = """
+# My capstone
+I looked at snacks. Lemonade sells more when it's hot.
+"""
+--- hint
+Each heading goes on its own line, starting with ## and a space.
+A Markdown link looks like [Data page](https://ostromaj.github.io/completecoursecs/#/data).
+--- check
+import re as _re
+lines = readme.strip().split("\n")
+assert lines[0].startswith("# "), "Start with a title line: # and a space."
+heads = [l[3:].strip().lower() for l in lines if l.startswith("## ")]
+missing = [h for h in ["question", "data", "findings", "limits"] if not any(h in x for x in heads)]
+assert not missing, "Add ## headings for: " + ", ".join(missing)
+assert _re.search(r"\[[^\]]+\]\(https?://[^)]+\)", readme), "Add a Markdown link: [text](https://...)."
+assert len(readme.split()) >= 80, f"Write at least 80 words. Yours has {len(readme.split())}."
+```
+
+```task 4-9c | Look back at the numbers
+# Fill in your own numbers from this year. (The sample values are just placeholders.)
+lessons_done = 0        # how many lessons you finished (see your Progress page)
+charts_made = 0         # about how many charts you made this year
+favorite_lesson = ""    # the number of your favorite lesson, like "2.7"
+
+# 1. What percent of the 34 lessons did you finish? Round to a whole number.
+pct_done = 0
+# 2. A sentence that uses at least two of your numbers
+summary = ""
+print(summary)
+--- hint
+pct_done = round(lessons_done / 34 * 100)
+"I finished " + str(lessons_done) + " lessons and made about " + str(charts_made) + " charts." uses two numbers.
+--- check
+assert lessons_done > 0 and charts_made > 0, "Fill in your own numbers for lessons_done and charts_made."
+assert favorite_lesson.strip(), "Name your favorite lesson."
+assert pct_done == round(lessons_done / 34 * 100), "Divide lessons_done by 34, multiply by 100, and round."
+assert str(lessons_done) in summary and str(charts_made) in summary, "Put at least lessons_done and charts_made into your summary sentence."
+```
+
+```write 4-9w6 | Advice for next year's class
+Write a short note to a student starting this course next fall. Give them three pieces of specific advice: one about coding, one about working with data, and one about the capstone. Use an example from your own year for at least one of them.
+```
+
+```task 4-9d | Make it run top to bottom
+# These notebook cells are in the wrong order, so "Restart and run all" fails.
+cells = [
+    "print(top)",
+    "import pandas as pd",
+    "top = by_item.idxmax()",
+    "snacks = pd.read_csv('snacks.csv')",
+    "by_item = snacks.groupby('item')['units_sold'].sum()",
+]
+# Put the cells in an order that runs, by listing their positions (0 to 4).
+order = []
+
+# This tries your order:
+if order:
+    exec("\n".join(cells[i] for i in order))
+--- hint
+Something has to exist before you can use it: import first, then load the data, then group, then pick the top, then print.
+--- check
+assert sorted(order) == [0, 1, 2, 3, 4], "Use each position 0 to 4 exactly once."
+assert order == [1, 3, 4, 2, 0], "Put each cell after the cells it needs."
+```
+
+```task 4-9e | The final checklist
+# Before you publish, answer each one honestly. True means done.
+checklist = {
+    "My notebook runs with Restart and run all": None,
+    "Every chart has a title that states a finding": None,
+    "Every chart has labeled axes with units": None,
+    "My README says where the data came from": None,
+    "I wrote at least one limit": None,
+    "I removed any personal information": None,
+}
+# Count how many items are done
+done = 0
+--- hint
+Replace every None with True or False, then count the Trues: sum(checklist.values()) works.
+--- check
+assert None not in checklist.values(), "Answer every item with True or False."
+assert done == sum(1 for v in checklist.values() if v is True), "done should count the items you marked True."
+```
+
 ```quiz
 ? What's the purpose of a README?
 - To store passwords

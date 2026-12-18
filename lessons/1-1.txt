@@ -91,9 +91,9 @@ Error messages look scary. They aren't grades. They're the computer telling you 
 
 ## Where your work lives
 
-This site has no accounts and never asks for your name. Your code and progress are saved **only in this browser on this device**. That has two effects:
+This site has no accounts. Your code and progress are saved **in this browser on this device**. If your teacher gives you a class code, type it with your name in the **Join your class** box on the front page, and your scores will also go to your teacher. Either way, keep two things in mind:
 
-- Nobody else can see your work unless you give it to them.
+- Nobody else can see your work, except your teacher if you join your class.
 - If you switch computers or clear your browser, your work won't follow you.
 
 So download anything important. Every lesson has a **Download as notebook** button, and the Progress page can save a backup file.
@@ -126,6 +126,72 @@ assert bigger.strip().lower() == "median", "Compare the two numbers again. Which
 ```
 
 You'll learn in lesson 1.5 why these two numbers can disagree, and when that matters.
+
+## More dials to turn
+
+You now know two dials: the column name and the method after the dot. These tasks give you more practice reading what the code says and making it say something else.
+
+```task 1-1d | The other end
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# 1. Change this so least_sleep is the SMALLEST value in sleep_hours
+least_sleep = survey["sleep_hours"].mean()
+
+# 2. Change this so most_screen is the LARGEST value in screen_hours
+most_screen = survey["sleep_hours"].mean()
+
+print(least_sleep, most_screen)
+--- hint
+.min() finds the smallest value and .max() finds the largest.
+For most_screen, both the column and the method need to change.
+--- check
+t = pd.read_csv("survey.csv")
+assert least_sleep == t.sleep_hours.min(), "Check least_sleep. Keep the sleep_hours column and use .min()."
+assert most_screen == t.screen_hours.max(), "least_sleep is right. For most_screen, use the screen_hours column with .max()."
+```
+
+Red text is coming next, on purpose. Remember: read the **last line** first.
+
+```task 1-1e | Read the error, fix the typo
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# This code has a typo, so it crashes. Run it and read the LAST line of the error.
+# Fix the typo so the code finds the average weekend wake-up time.
+answer = survey["weekend_wakeup"].mean()
+print(round(answer, 1))
+--- hint
+The last line of the error names the column it couldn't find.
+Print survey.columns to see how each column name is really spelled.
+--- check
+assert abs(answer - pd.read_csv("survey.csv").weekend_wake.mean()) < 0.01, "Look at the real column names with print(survey.columns). The name ends differently."
+```
+
+```task 1-1f | How do students get to school?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# value_counts() counts how many students gave each answer.
+print(survey["transport"].value_counts())
+
+# Read the output, then replace the zeros.
+bus_riders = 0      # how many students ride the bus
+walkers = 0         # how many students walk
+total = 0           # add up ALL the counts. It should match the number of students.
+--- hint
+Run it first. Each line of output is an answer and how many students gave it.
+Add every count for total. It should equal the number of students in the survey.
+--- check
+v = pd.read_csv("survey.csv").transport.value_counts()
+assert bus_riders == v["Bus"], "Check bus_riders. Find the Bus line in the output."
+assert walkers == v["Walk"], "bus_riders is right. Now find the Walk line."
+assert total == v.sum(), "Add all the counts together for total. You should get the number of students in the survey."
+```
+
+```write 1-1w2 | A question for this survey
+Look at the nine columns of the survey (you can print survey.columns to see them). Write one question about students at this school that these columns could answer, and one question they could NOT answer. For the second one, say what extra column you would need.
+```
 
 ```vocab
 Data: Facts, measurements or observations that have been recorded.

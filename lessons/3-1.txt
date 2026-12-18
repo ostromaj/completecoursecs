@@ -192,6 +192,32 @@ assert sum(p.get_height() for p in ax.patches) == 200, "Together the two histogr
 assert ax.get_title().strip() and ax.get_xlabel().strip(), "Add a title and an x-axis label."
 ```
 
+## Practice: read a new shape
+
+```task 3-1f | The shape of a commute
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# 1. Draw a histogram of commute_min with 12 bins. Label both axes.
+# 2. Describe its shape: "symmetric", "skewed right", "skewed left" or "two hills"
+shape = ""
+# 3. Find the mean and median of commute_min. Which is bigger? "mean" or "median"
+bigger = ""
+
+plt.show()
+--- hint
+plt.hist(survey["commute_min"], bins=12) draws it.
+A long tail stretching to the right means skewed right. The tail pulls the mean toward it.
+--- check
+axs = plt.gcf().axes
+assert axs and len(axs[0].patches) == 12, "Draw a histogram of commute_min with bins=12."
+assert axs[0].get_xlabel().strip() and axs[0].get_ylabel().strip(), "Label both axes."
+assert shape.strip().lower() == "skewed right", "Look at where the long tail is. Which side does it stretch toward?"
+c = pd.read_csv("survey.csv").commute_min
+assert bigger.strip().lower() == ("mean" if c.mean() > c.median() else "median"), "Print both numbers and compare."
+```
+
 ```vocab
 Histogram: A chart that shows how many values fall into each section of a number line.
 Bin: One section of the number line in a histogram.

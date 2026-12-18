@@ -22,6 +22,120 @@ Example using our survey:
 
 Notice how chart 3 answers the question raised by chart 2.
 
+## Warm up: three charts, one story
+
+Practice the three roles on the survey before you build your own. Use the example story in the table above.
+
+```task 3-7b | Chart 1: set the scene
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+# Draw a histogram of sleep_hours, 15 bins.
+# Add a vertical line at 8 hours, the low end of what doctors recommend:
+#   plt.axvline(8, color="black", linestyle="--")
+# Title it with the finding. Label both axes.
+
+plt.show()
+--- hint
+plt.hist(...) first, then plt.axvline(...), then the title and labels.
+A finding title: "Most students sleep less than 8 hours."
+--- check
+axs = plt.gcf().axes
+assert axs and len(axs[0].patches) == 15, "Draw a histogram of sleep_hours with bins=15."
+ax = axs[0]
+xs = [l.get_xdata()[0] for l in ax.lines]
+assert 8 in xs, "Add a vertical line at 8 with plt.axvline(8)."
+assert ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Label both axes."
+assert "8" in ax.get_title() or "eight" in ax.get_title().lower(), "Make the title state the finding about the 8-hour mark."
+```
+
+```task 3-7c | Chart 2: show the twist
+import pandas as pd
+import matplotlib.pyplot as plt
+survey = pd.read_csv("survey.csv")
+
+order = ["Walk", "Bike", "Car", "Bus"]
+groups = [survey[survey["transport"] == t]["commute_min"] for t in order]
+
+# Draw box plots of groups, one box per way of traveling.
+#   plt.boxplot(groups)
+#   plt.xticks([1, 2, 3, 4], order)
+# Title it with the twist, mentioning the bus. Label the y-axis with its unit.
+
+plt.show()
+--- hint
+plt.boxplot draws the boxes. plt.xticks puts the names under them.
+A twist title: "Bus riders face the longest mornings."
+--- check
+axs = plt.gcf().axes
+assert axs, "Draw the box plots with plt.boxplot(groups)."
+ax = axs[0]
+assert [t.get_text() for t in ax.get_xticklabels()] == order, "Name the boxes with plt.xticks([1, 2, 3, 4], order)."
+assert len(ax.lines) >= 20, "Use plt.boxplot(groups) to draw four boxes."
+assert "bus" in ax.get_title().lower(), "Make the title say what's different about bus riders."
+assert "min" in ax.get_ylabel().lower(), "Label the y-axis with the unit: minutes."
+```
+
+```task 3-7d | Chart 3: which link is stronger?
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+
+# The third chart lands the point. First, check which number goes with sleep more closely.
+# .corr() gives a correlation from -1 to 1. Further from 0 means a stronger link.
+
+r_screen = 0     # correlation of screen_hours with sleep_hours
+r_commute = 0    # correlation of commute_min with sleep_hours
+
+# Which is the stronger link? "screen" or "commute"
+stronger = ""
+--- hint
+survey["screen_hours"].corr(survey["sleep_hours"]) gives one correlation.
+Compare how far each is from zero. A negative number can still be strong.
+--- check
+t = pd.read_csv("survey.csv")
+rs = t.screen_hours.corr(t.sleep_hours); rc = t.commute_min.corr(t.sleep_hours)
+assert abs(r_screen - rs) < 0.001, "r_screen should be the correlation of screen_hours with sleep_hours."
+assert abs(r_commute - rc) < 0.001, "r_commute should be the correlation of commute_min with sleep_hours."
+assert stronger.strip().lower() == ("screen" if abs(rs) > abs(rc) else "commute"), "Compare the sizes, ignoring the minus signs."
+```
+
+```task 3-7e | Match each chart to its role
+# Choose "scene", "twist" or "point" for each chart in this story about the snack stand.
+
+roles = {
+    "Bar chart: total sales of each snack over the month": "",
+    "Line chart: lemonade and cocoa sales swap places when it gets cold": "",
+    "Scatter plot, lemonade highlighted: every 10 degrees adds about 8 cups": "",
+}
+--- hint
+Scene shows what's normal. Twist shows what changes. Point is the one chart you'd keep.
+--- check
+want = ["scene", "twist", "point"]
+got = [str(v).strip().lower() for v in roles.values()]
+assert len(got) == 3, "Keep all three charts."
+wrong = [k for k, g, w in zip(roles, got, want) if g != w]
+assert not wrong, "Look again at: " + " / ".join(wrong)
+```
+
+```task 3-7f | Write the alt text | challenge
+# Alt text describes a chart for someone who can't see it.
+# Write alt text for the box plot from task 3-7c. It must:
+#   name the chart type, say what's on each axis,
+#   give the main finding, and mention at least one number.
+alt = ""
+print(alt)
+--- hint
+Pattern: "Box plots of [what] for [groups]. [Main finding], with [a number]."
+Run task 3-7c again and read the medians off the chart, or calculate one.
+--- check
+a = alt.lower()
+assert len(alt.split()) >= 20, "Write at least 20 words."
+assert "box" in a, "Name the chart type: box plots."
+assert "bus" in a and ("commute" in a or "minute" in a), "Say what's measured and name the group that stands out."
+assert any(ch.isdigit() for ch in alt), "Include at least one number, such as a median."
+```
+
 ## Choosing data
 
 Use one of the course datasets or bring your own CSV. Good places to look are on the Data page. Check three things first:

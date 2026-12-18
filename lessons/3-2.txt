@@ -179,6 +179,27 @@ assert 0 <= my_guess <= 1, "Store your guess as a decimal between 0 and 1."
 
 Most people guess low. With 30 people there are 435 different pairs, and each pair is a chance for a match.
 
+## Practice: simulate a streak
+
+```task 3-2f | Ten in a row
+import random
+
+# A basketball player makes 70% of her free throws.
+# Simulate 10,000 sets of 10 free throws.
+# Store the share of sets where she makes ALL 10 in perfect_share.
+
+--- hint
+One shot goes in when random.random() < 0.7.
+Count the makes in each set of 10. If the count is 10, add one to your perfect sets.
+--- check
+assert "random" in code, "Use random to simulate the shots."
+assert 0.018 < perfect_share < 0.04, f"You got {perfect_share}. It should be close to 0.028. Check the chance of one make, and that a perfect set needs all 10."
+```
+
+```write 3-2w3 | Is a 10-for-10 game proof of a hot hand?
+Use your simulation result. If this player made all 10 free throws in one game, should a coach believe she suddenly got better? Explain using the share you found, and say how many sets out of 1,000 you'd expect to be perfect just by chance.
+```
+
 ```vocab
 Probability: A number from 0 to 1 that says how likely something is.
 Simulation: Using a computer to act out a chance event many times.

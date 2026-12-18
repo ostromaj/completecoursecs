@@ -206,6 +206,24 @@ assert list(result.iloc[:, 0]) == list(e.index), f"The categories aren't right y
 assert all(abs(a - b) < 0.01 for a, b in zip(result.iloc[:, 1], e.values)), "Check the averages: use AVG(units_sold)."
 ```
 
+## Practice: one more query
+
+```task-sql 2-8f | Pets by grade
+-- Using the survey table, show three columns for each grade:
+--   grade, the number of students named students, and the average pets named avg_pets.
+-- Sort by grade, from 9 to 12.
+
+--- hint
+COUNT(*) counts rows. AVG(pets) averages the pets column.
+GROUP BY grade, then ORDER BY grade.
+--- check
+t = pd.read_csv("survey.csv"); e = t.groupby("grade").agg(students=("pets", "size"), avg_pets=("pets", "mean")).reset_index()
+assert [c.lower() for c in result.columns] == ["grade", "students", "avg_pets"], "Show three columns: grade, students and avg_pets. Use AS to name them."
+assert list(result.iloc[:, 0]) == list(e.grade), "Show one row per grade, sorted from 9 to 12."
+assert list(result.iloc[:, 1]) == list(e.students), "Count the students in each grade with COUNT(*)."
+assert all(abs(a - b) < 0.01 for a, b in zip(result.iloc[:, 2], e.avg_pets)), "Use AVG(pets) for avg_pets."
+```
+
 ```vocab
 Database: An organized system for storing data that many people can use at once.
 Relational database: A database made of tables that connect to each other.

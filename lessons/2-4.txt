@@ -232,6 +232,28 @@ for lst, want in [([31, 32, 33], 3), ([10, 20], 0), ([40, 10, 40, 40], 2), ([35]
     assert got == want, f"I tried {lst} and got {got}. It should be {want}."
 ```
 
+## Practice: loops that collect
+
+```task 2-4g | The hot days
+temps = [80, 68, 56, 75, 60, 83, 88, 71, 64, 79, 85, 58]
+
+# 1. Use a loop to count how many days were 80 degrees or warmer.
+hot_count = 0
+
+# 2. Use a loop to build a list of the day NUMBERS (starting at 1) that were 80 or warmer.
+#    Hint: for i in range(len(temps)) gives you positions 0, 1, 2 ...
+hot_days = []
+
+print(hot_count, hot_days)
+--- hint
+Inside the loop, check if temps[i] >= 80. If so, add 1 to hot_count and append i + 1 to hot_days.
+Day numbers start at 1, but positions start at 0.
+--- check
+assert "for " in code, "Use a for loop."
+assert hot_count == 4, "Count every temperature that is 80 or more. 80 itself counts."
+assert hot_days == [1, 6, 7, 11], "hot_days should hold day numbers. Use i + 1 so the days start at 1, not 0."
+```
+
 ```vocab
 Loop: Code that repeats.
 Iteration: One trip through a loop.

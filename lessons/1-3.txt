@@ -159,6 +159,54 @@ assert mentions_price == [True, False, True, False, True], "Look for words about
 
 Notice you had to make choices. Is review 1 negative or mixed? People who turn unstructured data into structured data make calls like that all the time, and their choices shape the results. Computers do it too, at a much bigger scale.
 
+## Python's types versus yours
+
+```task 1-3e | Where Python and people disagree
+import pandas as pd
+survey = pd.read_csv("survey.csv")
+print(survey.dtypes)
+
+# 1. List every column that Python stores as a number (int64 or float64).
+python_numbers = []
+
+# 2. From that list, which column is really a LABEL, where the average means nothing?
+not_really_numbers = []
+--- hint
+int64 and float64 are number types. str and object are text.
+Use the average test on each one: would the average mean something?
+--- check
+t = pd.read_csv("survey.csv")
+nums = set(t.select_dtypes("number").columns)
+assert set(python_numbers) == nums, "Check python_numbers. You should have " + str(len(nums)) + " columns, all the ones marked int64 or float64."
+assert set(not_really_numbers) in ({"student_id"}, {"student_id", "grade"}), "Try the average test. Which column is just a name tag made of digits?"
+```
+
+```task 1-3f | Types in the song table
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+print(songs.head())
+
+# Give each column a type: "categorical", "discrete" or "continuous"
+song_types = {
+    "title": "",
+    "genre": "",
+    "minutes": "",
+    "plays": "",
+}
+
+# How many different genres are there? Use value_counts() to find out.
+genres = 0
+--- hint
+Song length can be any decimal. Plays are counted one at a time.
+print(songs["genre"].value_counts()) lists each genre once.
+--- check
+want = {"title": "categorical", "genre": "categorical", "minutes": "continuous", "plays": "discrete"}
+got = {k: str(v).strip().lower() for k, v in song_types.items()}
+wrong = [k for k in want if got.get(k) != want[k]]
+assert not wrong, "Look again at: " + ", ".join(wrong)
+assert genres == pd.read_csv("songs.csv").genre.nunique(), "Count the lines in the value_counts() output for genre."
+```
+
 ```vocab
 Categorical data: Data that names groups or labels.
 Numerical data: Data that measures or counts an amount.

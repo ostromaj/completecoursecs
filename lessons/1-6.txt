@@ -240,6 +240,57 @@ assert a.get_title().strip(), "Give the honest chart a title."
 assert "misleading" in b.get_title().lower(), "Put the word misleading in the tricky chart's title, so nobody is fooled."
 ```
 
+## Practice: make the right chart
+
+```task 1-6f | Lunch votes, biggest first
+import pandas as pd
+import matplotlib.pyplot as plt
+
+survey = pd.read_csv("survey.csv")
+votes = survey["favorite_lunch"].value_counts()   # already sorted biggest to smallest
+
+# Draw a BAR chart: one bar per lunch, using votes.index and votes.values.
+# Start the axis at zero, add a title that names the winner, and label the y-axis.
+
+plt.show()
+--- hint
+plt.bar(votes.index, votes.values) draws one bar per lunch.
+Bars start at zero on their own unless you change ylim.
+--- check
+axs = plt.gcf().axes
+assert axs and axs[0].patches, "Use plt.bar to draw the bars."
+ax = axs[0]
+h = [p.get_height() for p in ax.patches]
+v = pd.read_csv("survey.csv").favorite_lunch.value_counts()
+assert len(h) == len(v), "There should be one bar for each lunch."
+assert h == sorted(h, reverse=True), "Keep the bars in order from biggest to smallest. Use votes as it is."
+assert ax.get_ylim()[0] == 0, "Bar charts need an axis that starts at zero."
+assert ax.get_ylabel().strip(), "Label the y-axis so readers know what is counted."
+assert v.index[0].lower() in ax.get_title().lower(), "Make the title name the winning lunch."
+```
+
+```task 1-6g | How spread out is sleep?
+import pandas as pd
+import matplotlib.pyplot as plt
+
+survey = pd.read_csv("survey.csv")
+
+# Draw a HISTOGRAM of sleep_hours with 10 bins.
+# Title it with what you notice, and label both axes.
+
+plt.show()
+--- hint
+plt.hist(survey["sleep_hours"], bins=10) draws a histogram.
+The x-axis is hours of sleep. The y-axis counts students.
+--- check
+axs = plt.gcf().axes
+assert axs and len(axs[0].patches) == 10, "Use plt.hist with bins=10 on the sleep_hours column."
+ax = axs[0]
+assert abs(sum(p.get_height() for p in ax.patches) - 200) < 1, "Every one of the 200 students should be counted. Use the sleep_hours column."
+assert ax.get_xlabel().strip() and ax.get_ylabel().strip(), "Label both axes."
+assert len(ax.get_title().split()) >= 3, "Write a title that says what you notice, in at least three words."
+```
+
 ```vocab
 Axis: A reference line on a chart that shows the scale.
 Scatter plot: A chart with one dot per observation, showing two numerical variables.

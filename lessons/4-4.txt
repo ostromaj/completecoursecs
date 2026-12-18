@@ -201,6 +201,30 @@ assert not _re.search(r"\b(causes?|makes?|ruins?)\b", title), "Avoid words that 
 
 A trend line is a model. You'll learn much more about fitting lines, and when to trust them, in Year 2.
 
+## Practice: a whole summary in one line
+
+```task 4-4f | Summary table by group
+import pandas as pd
+snacks = pd.read_csv("snacks.csv")
+
+# .agg() computes several statistics at once:
+#   snacks.groupby("item")["units_sold"].agg(["mean", "median", "std"])
+# 1. Store that table in summary
+summary = None
+# 2. Which item has the steadiest sales (smallest standard deviation)?
+steadiest = ""
+# 3. For which item are the mean and median furthest apart?
+most_lopsided = ""
+--- hint
+summary["std"].idxmin() finds the item with the smallest standard deviation.
+(summary["mean"] - summary["median"]).abs().idxmax() finds the biggest gap.
+--- check
+e = pd.read_csv("snacks.csv").groupby("item").units_sold.agg(["mean", "median", "std"])
+assert summary is not None and list(summary.columns) == ["mean", "median", "std"], "Use .agg([\"mean\", \"median\", \"std\"])."
+assert steadiest == e["std"].idxmin(), "Find the item with the smallest std."
+assert most_lopsided == (e["mean"] - e["median"]).abs().idxmax(), "Subtract median from mean for each item, ignore the sign, and find the biggest."
+```
+
 ```vocab
 EDA: Exploratory data analysis; looking through data to find patterns, problems and questions.
 Correlation: A number from -1 to 1 that measures how closely two variables follow a straight line.

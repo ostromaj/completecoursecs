@@ -230,6 +230,33 @@ assert _try(59) == (0, 59, "0 h 59 min"), "I tested 59 minutes. Make sure you ca
 assert _try(600) == (10, 0, "10 h 0 min"), "I tested 600 minutes and got the wrong answer."
 ```
 
+## Practice: put it together
+
+```task 2-1g | The weekend car wash
+# The class runs a car wash to raise money.
+price = 8          # dollars per car
+cars = 47
+soap_cost = 35     # dollars spent on soap and sponges
+
+# 1. Calculate the money collected and the profit (collected minus soap_cost)
+collected = 0
+profit = 0
+
+# 2. Store a sentence in message that includes the profit, like:
+#    "We made 341 dollars of profit."
+#    Use str(profit) to turn the number into text.
+message = ""
+print(message)
+--- hint
+collected is price times cars. profit subtracts the soap cost.
+"We made " + str(profit) + " dollars of profit." joins text and a number.
+--- check
+assert collected == 376, "collected should be price times cars."
+assert profit == 341, "profit is collected minus soap_cost."
+assert "341" in message, "Put the profit number inside message. Use str(profit)."
+assert len(message.split()) >= 4, "Make message a full sentence."
+```
+
 ```vocab
 Notebook: A document that mixes writing with runnable code cells.
 Cell: One block of code or text in a notebook.

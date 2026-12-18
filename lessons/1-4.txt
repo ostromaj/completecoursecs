@@ -195,6 +195,29 @@ Your friend typed =2.5*20 instead of =B3*C3. Their answer is right today. Descri
 After you import snacks.csv into Google Sheets and add a revenue column, answer: Which snack earned the most money over all 30 days? Which formulas or tools did you use to find out, and how did you check that your total was right?
 ```
 
+## One more function: SUMIF
+
+COUNTIF counts the rows that pass a test. **SUMIF** adds up the rows that pass a test. `=SUMIF(B2:B7,"Salty",C2:C7)` means "look in B for Salty, and add the matching values in C."
+
+```sheet 1-4g | Totals by category | challenge
+Find the total units sold for Salty snacks, how many rows are Drinks, and the average units sold for one Drink row.
+--- grid
+Item | Category | Units
+Popcorn | Salty | 22
+Lemonade | Drink | 38
+Pretzel | Salty | 20
+Hot cocoa | Drink | 16
+Fruit cup | Fresh | 9
+Chips | Salty | 25
+Salty total | |
+Drink rows | |
+Drink average | |
+--- check
+C8 | 67 | SUMIF | Use =SUMIF(B2:B7,"Salty",C2:C7).
+C9 | 2 | COUNTIF | Use COUNTIF on the Category column with "Drink" as the test.
+C10 | 27 | SUMIF | Find the Drink total with SUMIF, then divide by your Drink rows cell, C9.
+```
+
 ```vocab
 Cell: One box in a spreadsheet, named by its column and row, like B3.
 Range: A block of cells, like B2:B6.

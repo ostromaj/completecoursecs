@@ -174,6 +174,47 @@ assert last_three_reversed == ["Sat", "Fri", "Thu"], "last_three_reversed should
 assert code.count('"Sat"') + code.count("'Sat'") <= 1, "Use slices instead of typing the days."
 ```
 
+## Practice: more list moves
+
+```task 2-2f | Fix the list
+votes = ["Pizza", "Tacos", "Salad", "Pizza", "Burger"]
+
+# 1. A late vote came in for "Tacos". Add it to the end of votes.
+# 2. "Burger" was a mistake. Remove it.
+# 3. Sort the list alphabetically.
+# 4. Count how many votes "Pizza" has, using votes.count("Pizza"), and store it in pizza_votes.
+
+print(votes)
+--- hint
+votes.append("Tacos") adds to the end. votes.remove("Burger") takes one out.
+votes.sort() puts the list in order. Do the steps in order.
+--- check
+assert votes == ["Pizza", "Pizza", "Salad", "Tacos", "Tacos"], "After all four steps, votes should be sorted with no Burger and two Tacos. Yours is " + str(votes)
+assert pizza_votes == 2, "Use votes.count(\"Pizza\") to count the Pizza votes."
+```
+
+```task 2-2g | Slice the school week
+# Cups of lemonade sold over two school weeks, Monday to Friday each week
+cups = [38, 31, 27, 35, 44, 40, 29, 33, 36, 51]
+
+# Use slices, not typing the numbers again.
+week_1 = []          # the first five days
+week_2 = []          # the last five days
+fridays = []         # the two Fridays (day 5 and day 10)
+mid_week = []        # Tuesday, Wednesday and Thursday of week 2
+
+# Which week sold more in total? "week 1" or "week 2"
+better_week = ""
+--- hint
+cups[:5] is the first five items. cups[-5:] is the last five.
+The Fridays are at positions 4 and 9, because Python counts from zero. Week 2's Tuesday is position 6.
+--- check
+assert week_1 == cups[:5] and week_2 == cups[5:], "week_1 is the first five numbers and week_2 is the last five."
+assert fridays == [44, 51], "Fridays are the 5th and 10th days: positions 4 and 9."
+assert mid_week == [29, 33, 36], "Week 2's Tuesday to Thursday are positions 6, 7 and 8. Try cups[6:9]."
+assert better_week.strip().lower() == "week 2", "Use sum() on each week, then compare."
+```
+
 ```vocab
 List: An ordered collection of values in square brackets.
 Index: An item's position number, starting from 0.

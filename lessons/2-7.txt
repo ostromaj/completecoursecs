@@ -228,6 +228,31 @@ assert (big_grade, big_transport) == (gg, tt), "Check the biggest group with idx
 assert abs(big_commute - t[(t.grade == gg) & (t.transport == tt)].commute_min.mean()) < 0.06, "Filter to that grade AND transport, then average commute_min."
 ```
 
+## Practice: filter, sort, answer
+
+```task 2-7g | Long rock songs
+import pandas as pd
+songs = pd.read_csv("songs.csv")
+
+# 1. Keep only Rock songs that are 3.5 minutes or longer. Store the table in long_rock.
+long_rock = songs
+
+# 2. How many are there?
+how_many = 0
+
+# 3. Sort ALL Rock songs by plays, biggest first, and store the top 3 titles in a list.
+top_rock_titles = []
+--- hint
+Combine two conditions with &, and put each one in parentheses.
+songs[songs["genre"] == "Rock"].sort_values("plays", ascending=False)["title"].head(3) gives the titles. Wrap it in list().
+--- check
+s = pd.read_csv("songs.csv"); rock = s[s.genre == "Rock"]
+want = rock[rock.minutes >= 3.5]
+assert len(long_rock) == len(want) and set(long_rock.title) == set(want.title), "long_rock should have only Rock songs with minutes of 3.5 or more. Use >= so 3.5 counts."
+assert how_many == len(want), "how_many is the number of rows in long_rock."
+assert list(top_rock_titles) == list(rock.sort_values("plays", ascending=False).title.head(3)), "Sort the Rock songs by plays, biggest first, and take the first three titles."
+```
+
 ```vocab
 Mask: A column of True and False values used to pick rows.
 Boolean indexing: Filtering a table with a mask.
