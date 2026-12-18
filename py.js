@@ -18,6 +18,7 @@ const Store = {
   mem: {},
   get(k, d) { try { const v = localStorage.getItem('ccs.' + k); return v == null ? (this.mem[k] ?? d) : JSON.parse(v); } catch { return this.mem[k] ?? d; } },
   set(k, v) { this.mem[k] = v; try { localStorage.setItem('ccs.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k) { delete this.mem[k]; try { localStorage.removeItem('ccs.' + k); } catch {} },
   patch(k, id, v) { const o = this.get(k, {}); if (v === undefined) delete o[id]; else o[id] = v; return this.set(k, o); },
 };
 function download(name, content, type = 'text/plain') {
@@ -29,7 +30,7 @@ const Py = {
   start() {
     if (this.worker) return;
     this.ready = false;
-    const w = this.worker = new Worker('worker.js?v=202612180721', { type: 'module' });
+    const w = this.worker = new Worker('worker.js?v=202612180751', { type: 'module' });
     w.onerror = () => this.die("Python couldn't start. If you opened this file from a folder, it needs to be on a web server such as GitHub Pages.");
     w.onmessage = ({ data: m }) => {
       const j = m.id != null && this.jobs.get(m.id);

@@ -61,7 +61,7 @@ function joinPage() {
     h('form', { class: 'joinform', onsubmit: save }, h('label', {}, 'Your first and last name', name), h('p', { id: 'namehelp', class: 'quiet' }, 'Use the name your teacher knows you by. It’s saved on this device and sent only when you press Send.'), h('button', { class: 'btn big' }, 'Join the class')), msg);
 }
 function classPanel() {
-  const k = Klass.get(); if (!k) return h('p', { class: 'quiet noprint' }, 'To send your work to a teacher, open the class link they give you.');
+  const k = Klass.get(); if (!k) return typeof Cloud !== 'undefined' && Cloud.on() ? null : h('p', { class: 'quiet noprint' }, 'To send your work to a teacher, open the class link they give you.');
   const name = h('input', { type: 'text', value: Klass.student(), 'aria-label': 'Your first and last name' }), msg = h('p', { class: 'fb', role: 'status' });
   return h('section', { class: 'sendbox noprint' }, h('h2', {}, k.name ? `Class: ${k.name}` : 'Your class'),
     h('div', { class: 'bar' }, name, h('button', { class: 'btn plain', onclick: () => { const n = name.value.trim(); if (n.split(/\s+/).length < 2) { msg.className = 'fb no'; msg.textContent = 'Type your first and last name.'; return; } Store.set('student', n); msg.className = 'fb yes'; msg.textContent = 'Name saved.'; } }, 'Save name')),

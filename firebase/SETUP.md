@@ -1,24 +1,66 @@
 # Turning on class saving (Firebase)
 
-This adds Google sign-in, class codes and a live teacher dashboard to CompleteCourseCS.
-Without it, the site still works: students' work stays in their browser, and teachers can
-use the Google Sheet gradebook from the Teachers page.
+This adds class codes and a live teacher dashboard to CompleteCourseCS.
 
-It takes about 15 minutes, and you need a Google account. A district or school account is best,
-so student data stays under the district.
+- **Students** type the class code and their first and last name. No account and no email.
+  Their browser remembers the class after that.
+- **Teachers** sign in to the dashboard with an email and password.
+
+Without this, the site still works: students' work stays in their browser, and teachers can use
+the Google Sheet gradebook from the Teachers page.
+
+Setup takes about 10 minutes on a laptop. The Firebase console is hard to use on a phone.
 
 ## 1. Create the project
 
-1. Go to <https://console.firebase.google.com> and choose **Create a project**.
-2. Name it something like `completecoursecs`. You can turn off Google Analytics.
-3. Leave it on the free **Spark** plan. You don't need a card.
+1. Go to <https://console.firebase.google.com> and sign in with any Google account.
+   A school account is best, so student data stays under the district.
+2. Click **Create a project** (it may say *Create a Firebase project*). Name it `completecoursecs`.
+3. Turn Google Analytics off, then finish. It starts on the free **Spark** plan, with no card needed.
 
 ## 2. Add a web app and copy its settings
 
-1. On the project home page, click the **web** icon (`</>`) to add an app. Any nickname is fine.
-   Don't tick Firebase Hosting, since the site is on GitHub Pages.
-2. Firebase shows a block of code with `firebaseConfig`. Copy these four values into
-   **`firebase-config.js`** at the top of this repository:
+1. On the project home page, click the web icon (`</>`). Any nickname is fine.
+   Leave Firebase Hosting unchecked, then click **Register app**.
+2. Firebase shows a block of code with `firebaseConfig`. Copy four values from it:
+   `apiKey`, `authDomain`, `projectId` and `appId`. Ignore the npm instructions and click
+   **Continue to console**.
+
+## 3. Turn on the two sign-in types
+
+1. Open **Build → Authentication** and click **Get started**.
+2. On **Sign-in method**, choose **Email/Password**. Switch on the first switch only
+   (not "Email link"), then **Save**.
+3. Click **Add new provider**, choose **Anonymous**, switch it on, and **Save**.
+   This is how students save work without an account.
+
+## 4. Create the database
+
+1. Open **Build → Firestore Database** and click **Create database**.
+2. If it asks for an edition, pick **Standard**.
+3. Pick a US location, such as `nam5 (United States)`. This can't be changed later.
+4. Choose **Start in production mode**, then **Create**.
+
+## 5. Paste in the security rules
+
+1. In Firestore, open the **Rules** tab and delete everything in it.
+2. Paste the whole of **`firebase/firestore.rules`** from this repository and click **Publish**.
+
+The rules make sure that:
+
+- only a teacher (email and password) can make classes, and only sees their own
+- students can join only with a class's current code, and only write their own work
+- students can't see each other's work, and nobody can list the class codes
+
+**Optional: MCPS teachers only.** As it stands, anyone could make a teacher account, but they'd
+only see classes they made. To allow only `@mcpsmd.org` emails, follow the comment above
+`teacher()` in the rules, then publish again. Teachers then have to click the link in the
+email Firebase sends when they create their account.
+
+## 6. Put the settings on the site
+
+On GitHub, open **`firebase-config.js`**, click the pencil icon, and paste each value between
+its quotes:
 
 ```js
 window.CCS_FIREBASE = {
@@ -29,69 +71,43 @@ window.CCS_FIREBASE = {
 };
 ```
 
-These values are not secret. They only say which project to talk to. The security rules
-in step 5 are what protect the data.
+Click **Commit changes**. These values aren't secret. They only say which project to use.
+The rules in step 5 are what protect the data.
 
-## 3. Turn on Google sign-in
+## 7. Test it
 
-1. In the left menu, open **Build → Authentication** and click **Get started**.
-2. On **Sign-in method**, choose **Google**, switch it on, pick a support email and save.
-3. Open **Settings → Authorized domains** and click **Add domain**. Add `ostromaj.github.io`
-   (or whatever domain the site is served from).
-
-## 4. Create the database
-
-1. Open **Build → Firestore Database** and click **Create database**.
-2. Pick a US location (for example `nam5` or `us-east4`). This can't be changed later.
-3. Start in **production mode**.
-
-## 5. Paste in the security rules
-
-1. In Firestore, open the **Rules** tab.
-2. Delete what's there, paste the whole of **`firebase/firestore.rules`** from this repository,
-   and click **Publish**.
-
-The rules make sure:
-
-- only signed-in users with a verified Google email can use the database
-- students can only join a class with its current code, and only write their own progress
-- only the class's teacher can see its students, scores, minutes and written answers
-- nobody can list all the class codes
-
-**Optional, recommended:** to allow only MCPS accounts, open `firestore.rules`, find the
-`allowedUser()` function, and follow the comment there to require an `@mcpsmd.net` or
-`@mcpsmd.org` email. Then publish again.
-
-## 6. Publish and test
-
-1. Commit the updated `firebase-config.js` to GitHub. Pages updates in a minute or two.
-2. Open the site and go to **Teachers → Teacher dashboard**. Sign in, make a class, and note
-   the 6-character code.
-3. In a private window, sign in as a test student, go to **Progress**, and type the code.
-   Do one task, then click **Save now**.
+1. Wait about 2 minutes, then open the site with `?fresh=1` at the end of the address.
+2. Go to **Teachers → Open the dashboard**. Type your email and a password, then click
+   **Create teacher account**. Make a class.
+3. In a private or incognito window, open the **Copy join link** link, type a name, and click
+   **Join class**. Do one task on a lesson, then click **Save now** on the Progress page.
 4. The student should appear on your dashboard within a few seconds, without reloading.
 
 ## How students use it
 
-- Give them the code, the join link (**Copy join link**), or put the code full screen.
-- They sign in once on **Progress**. After that their work saves every couple of minutes and
-  when they leave a page, and it follows them to any device.
-- If a code gets shared outside the class, click **New code**. The old one stops working and
-  students who already joined stay in.
+- Give them the join link, or put the code up with **Show code full screen**. They type the
+  code and their first and last name on the **Progress** page.
+- Their work saves every couple of minutes and when they leave a page.
+- On a different computer, they join again with the same code and the same name. The dashboard
+  combines rows with the same name, adding up minutes and keeping their best scores.
+- There are no passwords, so anyone with the code could type a classmate's name. If a code
+  gets out, click **New code**. Students already in the class stay in.
+- Clearing the browser's data, or **Erase everything** on the Progress page, disconnects that
+  browser. The student just joins again.
 
 ## Exporting grades
 
-**Download CSV** on the dashboard gives one row per student and one column per lesson,
-in Scores or Minutes, for the whole year or one quarter. Open it in Excel or Google Sheets,
-then copy the columns you need into Synergy or Canvas.
+**Download CSV** gives one row per student and one column per lesson, in Scores or Minutes,
+for the whole year or one quarter. Open it in Excel or Google Sheets, then copy the columns
+into Synergy or Canvas.
 
 ## Free plan limits
 
-The free plan allows 20,000 database writes and 50,000 reads a day. Each save is 2 writes.
-A teacher with about 150 students working every day uses roughly 6,000 to 7,000 writes a day,
-so one or two teachers fit comfortably. For a whole department or district, move the project to
-the pay-as-you-go **Blaze** plan. Extra usage at that size typically costs a few dollars a month,
-and you can set a budget alert in the Google Cloud console.
+The free plan allows 20,000 database writes and 50,000 reads a day. Each save is 1 write.
+A teacher with about 150 students working every day uses roughly 3,000 to 4,000 writes,
+so about five teachers fit. For a whole department or district, move to the pay-as-you-go
+**Blaze** plan, which should cost a few dollars a month at that size. You can set a budget
+alert in the Google Cloud console.
 
 ## Testing locally (for whoever maintains the site)
 
