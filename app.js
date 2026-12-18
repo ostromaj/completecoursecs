@@ -117,7 +117,7 @@ function progress(code) {
 // ---------- Teachers ----------
 function teachers() {
   const n = (x) => x ? String(x) : 'Not in draft';
-  return h('div', { class: 'wrap teach' }, h('h1', {}, 'For teachers'), Cloud.on() ? h('section', { class: 'setup' }, h('h2', {}, 'Teacher dashboard'), h('p', {}, 'Sign in with your email, make a class, and give students its code. Students type the code and their name, with no account. Their scores, minutes and written answers appear live.'), h('a', { class: 'btn big', href: '#/dashboard' }, 'Open the dashboard')) : null, setupPanel(), h('div', { class: 'prose', html: md(`This site covers **Machine Learning and Data Science I** in 36 weeks. It's a draft for teachers to review, and it hasn't been approved by MCPS or MSDE.
+  return h('div', { class: 'wrap teach' }, h('h1', {}, 'For teachers'), Cloud.on() ? h('section', { class: 'setup' }, h('h2', {}, 'Teacher dashboard'), h('p', {}, 'Sign in with your email, make a class, and give students its code. Students type the code and their name, with no account. Their scores, minutes and written answers appear live.'), h('a', { class: 'btn big', href: '#/dashboard' }, 'Open the dashboard')) : null, setupPanel(), h('div', { class: 'prose', html: md(`This site covers **Machine Learning and Data Science I** in 36 weeks. It's a draft for teachers to review, and it hasn't been officially approved.
 
 ## Using it in class
 

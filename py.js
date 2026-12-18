@@ -30,7 +30,7 @@ const Py = {
   start() {
     if (this.worker) return;
     this.ready = false;
-    const w = this.worker = new Worker('worker.js?v=202612181037', { type: 'module' });
+    const w = this.worker = new Worker('worker.js?v=202612181057', { type: 'module' });
     w.onerror = () => this.die("Python couldn't start. If you opened this file from a folder, it needs to be on a web server such as GitHub Pages.");
     w.onmessage = ({ data: m }) => {
       const j = m.id != null && this.jobs.get(m.id);

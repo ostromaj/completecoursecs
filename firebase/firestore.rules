@@ -11,9 +11,10 @@ service cloud.firestore {
     // Any visitor the site signed in (students are anonymous).
     function visitor() { return signedIn(); }
     // A teacher: someone signed in with an email and password.
-    // To allow only MCPS staff, replace the return line with these two lines:
+    // To allow only staff emails from your school district, replace the return line with these two lines,
+    // changing yourdistrict.org to your district's email domain:
     //   return signedIn() && provider() == 'password' && request.auth.token.email_verified == true
-    //          && request.auth.token.email.matches('.*@mcpsmd[.]org$');
+    //          && request.auth.token.email.matches('.*@yourdistrict[.]org$');
     // Teachers then need to click the link in the email Firebase sends when they create an account.
     function teacher() {
       return signedIn() && provider() == 'password';

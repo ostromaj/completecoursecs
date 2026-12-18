@@ -1,6 +1,6 @@
 # CompleteCourseCS
 
-A first-year Machine Learning and Data Science course site: 34 lessons, runnable Python and SQL, and a Notebook Lab that opens Colab `.ipynb` files. It is a draft and is not an official MCPS website.
+A first-year Machine Learning and Data Science course site: 34 lessons, runnable Python and SQL, and a Notebook Lab that opens Colab `.ipynb` files. It is a draft, not an official school district website.
 
 ## Put it online with GitHub Pages
 

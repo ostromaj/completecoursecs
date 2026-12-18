@@ -52,8 +52,8 @@ The rules make sure that:
 - students can join only with a class's current code, and only write their own work
 - students can't see each other's work, and nobody can list the class codes
 
-**Optional: MCPS teachers only.** As it stands, anyone could make a teacher account, but they'd
-only see classes they made. To allow only `@mcpsmd.org` emails, follow the comment above
+**Optional: your district's teachers only.** As it stands, anyone could make a teacher account, but they'd
+only see classes they made. To allow only your district's staff emails, follow the comment above
 `teacher()` in the rules, then publish again. Teachers then have to click the link in the
 email Firebase sends when they create their account.
 
