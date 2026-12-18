@@ -1,5 +1,5 @@
 // Runs Python and SQL inside a background worker, so a runaway loop can't freeze the page.
-import { loadPyodide } from './engine/pyodide.mjs';
+import { loadPyodide } from './engine/pyodide.mjs?v=202612172229';
 
 const post = (m) => self.postMessage(m);
 const jspi = typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
@@ -18,7 +18,7 @@ const boot = (async () => {
     ask: (prompt) => new Promise((ok) => { waitingInput = ok; post({ type: 'input', id: self.currentId, prompt }); }),
     save: (name, bytes) => post({ type: 'save', name, bytes: bytes.toJs ? bytes.toJs() : bytes }),
   });
-  const src = await (await fetch(base + 'driver.py')).text();
+  const src = await (await fetch(base + 'driver.py?v=202612172229')).text();
   py.runPython(src);
   driver = py.globals.get('run_cell');
   py.setStdout({ write: (b) => { post({ type: 'out', id: self.currentId, kind: 'text', data: dec.decode(b, { stream: true }) }); return b.length; } });
